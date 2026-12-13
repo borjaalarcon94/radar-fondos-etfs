@@ -212,8 +212,8 @@ PRODUCTS = [
 ("plata_fisica","WisdomTree Physical Silver ETC","PHAG.L","JE00B1VS3333",0.49,"ETC físico","Acumulación",4),
 ("materias_amplias_petroleo","Invesco Bloomberg Commodity Acc","CMOD.L","IE00BD6FTQ80",0.19,"ETF materias primas","Acumulación",5),
 ("materias_amplias_petroleo","iShares Diversified Commodity Swap Acc","SXRS.DE","IE00BDFL4P12",0.19,"ETF materias primas","Acumulación",4),
-("materias_amplias_petroleo","WisdomTree Brent Crude Oil ETC","BRNT.L","JE00B78CGV99",0.49,"ETC petróleo","Acumulación",3),
-("materias_amplias_petroleo","WisdomTree WTI Crude Oil ETC","CRUD.L","JE00B78CGW07",0.49,"ETC petróleo","Acumulación",3),
+("petroleo_brent_wti","WisdomTree Brent Crude Oil ETC","BRNT.L","JE00B78CGV99",0.49,"ETC petróleo","Acumulación",3),
+("petroleo_brent_wti","WisdomTree WTI Crude Oil ETC","CRUD.L","JE00B78CGW07",0.49,"ETC petróleo","Acumulación",3),
 # Gestión activa global
 ("gestion_activa_global","Fundsmith Equity T USD Acc","0P0001NS39","LU0690375182",0.96,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","Seilern World Growth EUR H R","0P0000GACF.F","IE00B2NXKW18",1.71,"Fondo activo","Acumulación",5),
@@ -280,6 +280,13 @@ PRODUCTS = [
 ("mixtos","Cartesio X FI","0P00000TJ8.F","ES0116567035",0.90,"Fondo mixto activo","Acumulación",4),
 ("rf_flexible","PIMCO GIS Income E EUR Hedged Acc","0P0000X9O0","IE00B87KCF77",1.45,"Fondo renta fija activo","Acumulación",5),
 ("rf_flexible","JPM Global Bond Opportunities A EUR Hedged","0P0000YL2Z.F","LU0890597635",1.15,"Fondo renta fija activo","Acumulación",4),
+# Reparto con opciones (covered call) y materias primas nuevas
+("dividendos_opciones","JPM Nasdaq Equity Premium Income UCITS Dist (JEPQ)","JEPQ.L","IE000U9J8HX9",0.35,"ETF reparto opciones","Reparto",5),
+("dividendos_opciones","JPM US Equity Premium Income UCITS Dist (JEPI)","JEPI.SW","IE000U5MJOZ6",0.35,"ETF reparto opciones","Reparto",5),
+("dividendos_opciones","JPM Global Equity Premium Income UCITS Dist (JEPG)","JEPG.L","IE0003UVYC20",0.35,"ETF reparto opciones","Reparto",5),
+("dividendos_opciones","iShares World Equity High Income Active Dist (WINC)","WINC.AS","IE000KJPDY61",0.35,"ETF reparto opciones","Reparto",4),
+("oro_plata","WisdomTree Physical Precious Metals ETC","PHPM.L","JE00B1VS3W29",0.44,"ETC metales preciosos","Acumulación",4),
+("gas_natural","WisdomTree Natural Gas ETC","NGAS.L","JE00BN7KB334",0.54,"ETC gas natural","Acumulación",3),
 ]
 
 CATEGORIES = {
@@ -356,4 +363,10 @@ CATEGORIES = {
 "cripto_ethereum":("Cripto","Ethereum","ETP respaldados por ether físico."),
 "gestion_activa_espanola":("Estilos y gestión activa","Gestión activa española","Cobas, Azvalor, Magallanes, True Value y otras gestoras españolas conocidas."),
 "rf_flexible":("Renta fija","Renta fija flexible","Fondos activos de bonos que buscan rentabilidad ajustando duración y crédito."),
+"dividendos_opciones":("Dividendos","Reparto con opciones (JEPI/JEPQ)","Venden opciones call para repartir cada mes: reparto alto a cambio de limitar la subida. Historial corto en Europa."),
+"oro_plata":("Materias primas","Oro y plata juntos","Cestas de metales preciosos con oro y plata en un solo producto."),
+"petroleo_brent_wti":("Materias primas","Petróleo Brent y WTI","ETC sobre el precio del crudo. Ojo al coste de renovar futuros (contango)."),
+"gas_natural":("Materias primas","Gas natural","ETC sobre futuros de gas natural: muy volátil."),
+"agricultura":("Materias primas","Agricultura","Cesta de materias primas agrícolas."),
+"platino":("Materias primas","Platino físico","ETC respaldado por platino físico."),
 }

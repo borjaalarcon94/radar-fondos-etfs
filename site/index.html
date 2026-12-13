@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797202169">
+<meta name="build" content="1797202432">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/png" href="favicon.png">
@@ -166,7 +166,7 @@ const TYPES=[
  {id:'dividendos',label:'Dividendos',cats:[
   ['dividendos_global','Dividendos Global'],['dividendos_eeuu','Dividendos EE. UU.'],
   ['dividendos_europa','Dividendos Europa'],['dividendos_emergentes','Dividendos Emergentes'],
-  ['calidad_empresarial','Dividendos de Calidad']]},
+  ['calidad_empresarial','Dividendos de Calidad'],['dividendos_opciones','Reparto con Opciones (JEPI/JEPQ)']]},
  {id:'activa',label:'Gestión Activa',cats:[['gestion_activa_global','Gestión Activa Global'],['gestion_activa_espanola','Gestión Activa Española'],
   ['factores_valor_momentum','Valor y Momentum'],['calidad_empresarial','Calidad Empresarial']]},
  {id:'rf',label:'Renta Fija',cats:[
@@ -181,13 +181,15 @@ const TYPES=[
   ['mineras_oro','Mineras de Oro'],['mineras_plata','Mineras de Plata'],
   ['cobre_fisico','Cobre Físico'],['mineras_cobre','Mineras de Cobre'],
   ['recursos_estrategicos','Uranio y Recursos'],
-  ['materias_amplias_petroleo','Petróleo y Materias Amplias'],
+  ['oro_plata','Oro y Plata Juntos'],['petroleo_brent_wti','Petróleo Brent/WTI'],
+  ['gas_natural','Gas Natural'],['agricultura','Agricultura'],['platino','Platino'],
+  ['materias_amplias_petroleo','Materias Primas Amplias'],
   ['infraestructura_transicion','Infraestructura y Transición']]},
  {id:'cripto',label:'Cripto',cats:[['cripto_bitcoin','Bitcoin'],['cripto_ethereum','Ethereum']]},
  {id:'favs',label:'★ Favoritos',cats:[]}
 ];
 let DATA=null,type='rv',catId='nucleo_global_desarrollado',sort='ranking',dir='desc',query='';
-let favorites=new Set(store.get('favs',[])),openMenu='';
+let favorites=new Set(store.get('favs',[])),openMenu='',compare=[];
 const DEFAULT_HIDDEN_CATS=['nucleo_global_total','rv_espana','rv_japon','rv_china','rv_india',
  'calidad_empresarial','semiconductores','ia_robotica','salud_eeuu','salud_europa','defensa','energia_eeuu','energia_europa','inmobiliario_europa','rv_small_europa','rv_small_emergentes','tecnologia_eeuu',
  'dividendos_europa','dividendos_emergentes','factores_valor_momentum',
@@ -257,6 +259,15 @@ function render(){
   <div><label>Buscador de fondos</label>
    <input id="search" type="search" placeholder="Nombre o ISIN…" autocomplete="off" value="${esc(query)}"></div>
  </div>
+ ${favChanges().length?`<div class="panel" style="border-color:rgba(245,197,66,.5);margin-bottom:14px">
+  <b style="color:var(--gold)">Cambios en tus favoritos</b>
+  ${favChanges().map(x=>`<div style="margin-top:6px">${esc(x)}</div>`).join('')}
+  <button class="btn small" style="margin-top:10px" onclick="saveFavSnap();render()">Entendido</button></div>`:''}
+ ${compare.length?`<div class="panel" style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+  <b>Comparador:</b><span>${compare.map(k=>esc(findProduct(k).p.name)).join('  ⚖  ')}</span>
+  ${compare.length<2?'<span style="color:var(--muted)">elige otro fondo con ⚖</span>':
+   '<button class="btn small primary" onclick="openCompare()">Comparar</button>'}
+  <button class="btn small" onclick="compare=[];render()">Limpiar</button></div>`:''}
  <div class="types"><h3>Tipo de activo <button class="btn small" style="margin-left:8px" onclick="openCustomize()">⚙ Personalizar</button></h3>
   <div class="pills">${visibleTypes().map(x=>`<span class="pillwrap">
    <button class="pill ${type===x.id?'active':''}" onclick="pillClick('${x.id}')">${x.label}${x.cats.length>1?' ▾':''}${x.id==='favs'&&favorites.size?`<span class="count">${favorites.size}</span>`:''}</button>
@@ -283,7 +294,8 @@ function render(){
   ${catId.startsWith('dividendos')?`<td data-col="reparto" data-label="Reparto anual" style="font-weight:900;color:var(--gold)">${m.div_yield!=null?fmt(m.div_yield):'acumula'}</td>`:''}
   <td data-col="ter" data-label="TER" class="neu">${p.ter.toLocaleString('es-ES')} %</td>
   <td data-label="Ranking"><span class="rankpill">${p.score.toLocaleString('es-ES')}</span></td>
-  <td class="starcell"><button class="star ${favorites.has(key)?'on':''}" title="Favorito"
+  <td class="starcell"><button class="star ${compare.includes(key)?'on':''}" title="Comparar"
+    onclick="event.stopPropagation();toggleCompare('${key}')">⚖</button><button class="star ${favorites.has(key)?'on':''}" title="Favorito"
     onclick="event.stopPropagation();toggleFav('${key}')">${favorites.has(key)?'★':'☆'}</button></td>
  </tr>`;}).join('')}
  </tbody></table>`
@@ -343,6 +355,44 @@ function moveType(i,dir){const order=TYPES.map(x=>x.id);moveItem(order,i,dir);
 function moveCat(typeId,i,dir){const t=TYPES.find(x=>x.id===typeId);moveItem(t.cats,i,dir);
  prefs.catOrder[typeId]=t.cats.map(c=>c[0]);savePrefs();render();openCustomize();}
 function resetPrefs(){prefs={hiddenTypes:[],hiddenCats:DEFAULT_HIDDEN_CATS,typeOrder:[],catOrder:{},hiddenCols:[]};savePrefs();render();openCustomize();}
+function toggleCompare(key){
+ compare=compare.includes(key)?compare.filter(k=>k!==key):[...compare.slice(-1),key];
+ render();
+}
+function openCompare(){
+ if(compare.length<2)return;
+ const [a,b]=compare.map(k=>findProduct(k));
+ const rows=[['Nota',x=>x.p.score],['Reparto anual',x=>x.p.metrics.div_yield!=null?fmt(x.p.metrics.div_yield):'acumula'],
+  ['YTD',x=>fmt(x.p.metrics.ytd)],['Rent. 1A',x=>fmt(x.p.metrics.r1)],
+  ['Rent. 3A anual',x=>fmt(x.p.metrics.ann3)],['Rent. 5A anual',x=>fmt(x.p.metrics.ann5)],
+  ['Rent. 10A anual',x=>fmt(x.p.metrics.ann10)],['Volatilidad',x=>fmtPlain(x.p.metrics.vol3)],
+  ['Caída máxima',x=>fmt(x.p.metrics.maxdd5)],['TER',x=>x.p.ter.toLocaleString('es-ES')+' %'],
+  ['Historial',x=>x.p.metrics.history_years.toFixed(1).replace('.',',')+' años']];
+ const d=$('detail');
+ d.innerHTML=`<div class="dlg"><button class="close" onclick="detail.close()">✕</button>
+ <h2>Comparador</h2>
+ <table style="min-width:0"><thead><tr><th style="text-align:left"></th>
+ <th style="text-align:left">${esc(a.p.name)}</th><th style="text-align:left">${esc(b.p.name)}</th></tr></thead>
+ <tbody>${rows.map(r=>`<tr><td style="text-align:left;color:var(--muted)">${r[0]}</td>
+ <td style="text-align:left;font-weight:800">${r[1](a)}</td><td style="text-align:left;font-weight:800">${r[1](b)}</td></tr>`).join('')}
+ </tbody></table>
+ <p style="color:var(--muted);line-height:1.6">${a.p.score>=b.p.score?esc(a.p.name):esc(b.p.name)} sale mejor en la nota global de su categoría. Mira también el reparto y la caída máxima: la nota resume, pero tu objetivo manda.</p>
+ </div>`;
+ d.showModal();
+}
+function favChanges(){
+ const snap=store.get('favSnap',{}),out=[];
+ favorites.forEach(key=>{try{const{c,p}=findProduct(key);const old=snap[key];
+  if(old&&(old.rank!==p.rank||Math.abs(old.score-p.score)>=5))
+   out.push(`${p.name}: antes ${old.rank}º (${old.score}), ahora ${p.rank}º (${p.score})`);
+ }catch(e){}});
+ return out;
+}
+function saveFavSnap(){
+ const snap={};
+ favorites.forEach(key=>{try{const{c,p}=findProduct(key);snap[key]={rank:p.rank,score:p.score};}catch(e){}});
+ store.set('favSnap',snap);
+}
 function toggleFav(key){
  favorites.has(key)?favorites.delete(key):favorites.add(key);
  store.set('favs',[...favorites]);render();
