@@ -307,6 +307,9 @@ PRODUCTS = [
 ("gestion_activa_global","Guardcap Global Equity I EUR","0P0001CSKQ.F","IE00BYQ67K80",0.90,"Fondo activo","Acumulación",3),
 ("gestion_activa_espanola","Cobas Selección FI B","0P0001LFVN.F","ES0119199026",1.56,"Fondo activo","Acumulación",4),
 ("gestion_activa_espanola","Magallanes Microcaps Europe FI","0P0001572Y.F","ES0159259029",1.84,"Fondo activo","Acumulación",3),
+# Refuerzo de categorías finas y renta fija empresarial/activa
+("finanzas_global","iShares Global Financials Acc","QDVH.DE","IE00B4JNQZ49",0.15,"ETF sectorial","Acumulación",3),
+("rf_credito_ig","Amundi EUR Corporate Bond Acc","CC4.PA","LU1681047236",0.14,"ETF renta fija","Acumulación",4),
 ]
 
 CATEGORIES = {
