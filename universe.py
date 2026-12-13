@@ -245,6 +245,18 @@ PRODUCTS = [
 ("plata_fisica","Xtrackers Physical Silver ETC EUR","XAD6.DE","DE000A1E0HS6",0.40,"ETC físico","Acumulación",4),
 ("mineras_oro","Global X Silver Miners Acc","SLVR.DE","IE000UL6CLP7",0.65,"ETF sectorial","Acumulación",4),
 ("cobre","WisdomTree Copper ETC","COPA.L","GB00B15KXQ89",0.49,"ETC cobre","Acumulación",5),
+("rv_japon","iShares Core MSCI Japan IMI Acc","SJPA.L","IE00B4L5YX21",0.15,"ETF indexado","Acumulación",5),
+("rv_japon","Xtrackers MSCI Japan 1C","DBXJ.DE","LU0274209740",0.30,"ETF indexado","Acumulación",4),
+("rv_japon","Amundi MSCI Japan Acc","JPN.PA","LU1681044480",0.12,"ETF indexado","Acumulación",3),
+("rv_japon","HSBC MSCI Japan Acc","HMJP.L","IE00B5VX7566",0.19,"ETF indexado","Acumulación",3),
+("rv_china","HSBC MSCI China Acc","HMCH.L","IE00B44T3H88",0.60,"ETF indexado","Acumulación",4),
+("rv_china","Xtrackers Harvest CSI 300 1C","RQFI.DE","LU0875160326",0.65,"ETF indexado","Acumulación",4),
+("rv_china","iShares MSCI China Acc","ICGA.DE","IE00BJ5JPG56",0.28,"ETF indexado","Acumulación",4),
+("rv_china","Amundi MSCI China Acc","CC1.PA","LU1841731745",0.55,"ETF indexado","Acumulación",3),
+("rv_india","iShares MSCI India Acc","QDV5.DE","IE00BZCQB185",0.65,"ETF indexado","Acumulación",4),
+("rv_india","Franklin FTSE India Acc","FLXI.DE","IE00BHZRQZ17",0.19,"ETF indexado","Acumulación",3),
+("rv_india","Amundi MSCI India Acc","CI2.PA","LU1681043089",0.80,"ETF indexado","Acumulación",3),
+("rv_espana","Amundi IBEX 35 Acc","AMES.DE","FR0010655746",0.30,"ETF indexado","Acumulación",4),
 ]
 
 CATEGORIES = {
@@ -255,6 +267,10 @@ CATEGORIES = {
 # 2. Renta variable por región
 "rv_eeuu":("Renta variable por región","EE. UU.","S&P 500 y mercado estadounidense amplio."),
 "rv_europa":("Renta variable por región","Europa","Europa desarrollada y zona euro."),
+"rv_japon":("Renta variable por región","Japón","Bolsa japonesa."),
+"rv_china":("Renta variable por región","China","Bolsa china continental y offshore."),
+"rv_india":("Renta variable por región","India","Bolsa india."),
+"rv_espana":("Renta variable por región","España","IBEX 35."),
 "rv_emergentes":("Renta variable por región","Mercados emergentes","China, India, Taiwán, Corea y otros emergentes."),
 "rv_small_caps_global_eeuu":("Renta variable por región","Small caps global y EE. UU.","Empresas pequeñas del mundo desarrollado y de EE. UU."),
 "rv_small_caps_europa_em":("Renta variable por región","Small caps Europa y emergentes","Empresas pequeñas europeas y emergentes."),

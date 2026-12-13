@@ -95,12 +95,24 @@ dialog::backdrop{background:rgba(3,5,20,.72);backdrop-filter:blur(4px)}
 @media(max-width:760px){
  .controls{grid-template-columns:1fr}
  .hero img{width:54px;height:54px}
- table{min-width:0}
- th:nth-child(2),td:nth-child(2),th:nth-child(5),td:nth-child(5),th:nth-child(7),td:nth-child(7),th:nth-child(9),td:nth-child(9){display:none}
- .fname{min-width:130px;font-size:14px}
- td,th{padding:10px 7px;font-size:13.5px}
- .kpis{grid-template-columns:1fr 1fr}
  .panel{padding:13px}
+ .tablewrap{overflow:visible;border:0}
+ table{min-width:0;display:block}
+ thead{display:none}
+ tbody{display:block}
+ tbody tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 10px;position:relative;
+  border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;
+  background:linear-gradient(180deg,var(--panel2),var(--panel))}
+ tbody td{display:block;border:0;padding:0;text-align:left;white-space:normal;font-size:14px}
+ tbody td:first-child{grid-column:1/-1;padding-right:38px}
+ tbody td:nth-child(2),tbody td:nth-child(3){display:none}
+ tbody td[data-label]::before{content:attr(data-label);display:block;font-size:10px;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:3px;font-weight:700}
+ tbody td.starcell{position:absolute;top:8px;right:8px}
+ .fname{min-width:0;font-size:15px}
+ .kpis{grid-template-columns:1fr 1fr}
+ .pills{width:100%}
+ .menu{min-width:220px}
 }
 </style>
 </head>
@@ -137,12 +149,16 @@ const TYPES=[
   ['nucleo_global_total','Mundial con Emergentes'],
   ['rv_eeuu','Renta Variable Americana'],['rv_europa','Renta Variable Europea'],['rv_emergentes','Renta Variable Emergentes'],
   ['rv_small_caps_global_eeuu','Renta Variable Small/Mid Cap Mundial'],
-  ['dividendos_global','Dividendos Global'],['dividendos_eeuu','Dividendos EE. UU.'],
-  ['dividendos_europa','Dividendos Europa'],['dividendos_emergentes','Dividendos Emergentes'],
-  ['calidad_empresarial','Calidad Empresarial'],['gestion_activa_global','Gestión Activa Global'],
+  ['rv_espana','Renta Variable España'],['rv_japon','Renta Variable Japón'],
+  ['rv_china','Renta Variable China'],['rv_india','Renta Variable India'],
+  ['calidad_empresarial','Calidad Empresarial'],
   ['tecnologia_nasdaq','Renta Variable Tecnológicas'],['semiconductores_ia','Semiconductores e IA'],
   ['salud','Salud'],['defensa','Defensa'],['energia_petroleo','Energía y Petróleo'],
   ['inmobiliario_reits','Inmobiliario']]},
+ {id:'dividendos',label:'Dividendos',cats:[
+  ['dividendos_global','Dividendos Global'],['dividendos_eeuu','Dividendos EE. UU.'],
+  ['dividendos_europa','Dividendos Europa'],['dividendos_emergentes','Dividendos Emergentes']]},
+ {id:'activa',label:'Gestión Activa',cats:[['gestion_activa_global','Gestión Activa Global']]},
  {id:'rf',label:'Renta Fija',cats:[
   ['rf_global_cubierta','Renta Fija Largo Plazo / Global'],['rf_euro','Renta Fija Medio Plazo'],
   ['rf_euro_corto','Renta Fija Corto Plazo'],['rf_credito_ig','Crédito Grado de Inversión'],
@@ -217,7 +233,7 @@ function render(){
   </div></div>
  <div><span class="catTitle">${title}</span></div>
  <div class="tablewrap">${rows.length?`<table><thead><tr>
-  <th>Nombre</th><th>ISIN</th><th>Tipo</th><th>Rent. 12M</th><th>Volat. 12M</th>
+  <th>Nombre</th><th>ISIN</th><th>Tipo</th><th>YTD</th><th>Rent. 12M</th><th>Volat. 12M</th>
   <th>Rent. 3A</th><th>Volat. 3A</th><th>Rent. 5A</th><th>Volat. 5A</th><th>TER</th><th>Ranking</th><th></th>
  </tr></thead><tbody>
  ${rows.map(({c,p})=>{const key=c.id+'|'+p.ticker,m=p.metrics;return `
@@ -226,12 +242,13 @@ function render(){
    <div class="fsub">${esc(c.title)} · ${p.rank}º de ${c.candidates}${p.provisional?' · nota provisional':''}</div></td>
   <td class="isin">${esc(p.isin)}</td>
   <td class="neu">${esc(p.type.replace('ETF ','ETF · ').replace('Fondo ','Fondo · '))}<div class="fsub">${esc(p.distribution)}</div></td>
-  <td class="${cls(m.r1)}">${fmt(m.r1)}</td><td class="neu">${fmtPlain(m.vol1)}</td>
-  <td class="${cls(m.ann3)}">${fmt(m.ann3)}</td><td class="neu">${fmtPlain(m.vol3)}</td>
-  <td class="${cls(m.ann5)}">${fmt(m.ann5)}</td><td class="neu">${fmtPlain(m.vol5)}</td>
-  <td class="neu">${p.ter.toLocaleString('es-ES')} %</td>
-  <td><span class="rankpill">${p.score.toLocaleString('es-ES')}</span></td>
-  <td><button class="star ${favorites.has(key)?'on':''}" title="Favorito"
+  <td data-label="YTD" class="${cls(m.ytd)}">${fmt(m.ytd)}</td>
+  <td data-label="Rent. 12M" class="${cls(m.r1)}">${fmt(m.r1)}</td><td data-label="Volat. 12M" class="neu">${fmtPlain(m.vol1)}</td>
+  <td data-label="Rent. 3A" class="${cls(m.ann3)}">${fmt(m.ann3)}</td><td data-label="Volat. 3A" class="neu">${fmtPlain(m.vol3)}</td>
+  <td data-label="Rent. 5A" class="${cls(m.ann5)}">${fmt(m.ann5)}</td><td data-label="Volat. 5A" class="neu">${fmtPlain(m.vol5)}</td>
+  <td data-label="TER" class="neu">${p.ter.toLocaleString('es-ES')} %</td>
+  <td data-label="Ranking"><span class="rankpill">${p.score.toLocaleString('es-ES')}</span></td>
+  <td class="starcell"><button class="star ${favorites.has(key)?'on':''}" title="Favorito"
     onclick="event.stopPropagation();toggleFav('${key}')">${favorites.has(key)?'★':'☆'}</button></td>
  </tr>`;}).join('')}
  </tbody></table>`
