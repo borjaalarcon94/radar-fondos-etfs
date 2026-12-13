@@ -287,6 +287,21 @@ PRODUCTS = [
 ("dividendos_opciones","iShares World Equity High Income Active Dist (WINC)","WINC.AS","IE000KJPDY61",0.35,"ETF reparto opciones","Reparto",4),
 ("oro_plata","WisdomTree Physical Precious Metals ETC","PHPM.L","JE00B1VS3W29",0.44,"ETC metales preciosos","Acumulación",4),
 ("gas_natural","WisdomTree Natural Gas ETC","NGAS.L","JE00BN7KB334",0.54,"ETC gas natural","Acumulación",3),
+# Versiones UCITS de estrategias famosas de EE. UU. y sectores que faltaban
+("finanzas_global","Xtrackers MSCI World Financials 1C","XDWF.DE","IE00BM67HL84",0.25,"ETF sectorial","Acumulación",4),
+("finanzas_eeuu","SPDR S&P US Financials Select Acc","ZPDF.DE","IE00BWBXM500",0.15,"ETF sectorial","Acumulación",4),
+("finanzas_eeuu","iShares S&P 500 Financials Acc","QDVR.DE","IE00B4JNQZ49",0.15,"ETF sectorial","Acumulación",4),
+("industriales_global","Xtrackers MSCI World Industrials 1C","XDWI.DE","IE00BM67HN09",0.25,"ETF sectorial","Acumulación",3),
+("industriales_eeuu","SPDR S&P US Industrials Select Acc","ZPDI.DE","IE00BWBXM724",0.15,"ETF sectorial","Acumulación",3),
+("consumo_global","Xtrackers MSCI World Consumer Discretionary 1C","XDWC.DE","IE00BM67HP23",0.25,"ETF sectorial","Acumulación",3),
+("consumo_eeuu","SPDR S&P US Consumer Discretionary Select Acc","ZPDD.DE","IE00BWBXM617",0.15,"ETF sectorial","Acumulación",3),
+("utilities_global","Xtrackers MSCI World Utilities 1C","XDWU.DE","IE00BM67HQ30",0.25,"ETF sectorial","Acumulación",3),
+("utilities_eeuu","SPDR S&P US Utilities Select Acc","ZPDU.DE","IE00BWBXM948",0.15,"ETF sectorial","Acumulación",3),
+("factores_valor_momentum","iShares Edge MSCI USA Momentum Factor Acc","IUMO.L","IE00BD1F4N44",0.20,"ETF factorial","Acumulación",4),
+("factores_valor_momentum","iShares Edge MSCI USA Value Factor Acc","IUVL.L","IE00BD1F4M37",0.20,"ETF factorial","Acumulación",4),
+("factores_valor_momentum","iShares Edge MSCI USA Quality Factor Acc","IUQA.L","IE00BD1F4L20",0.20,"ETF factorial","Acumulación",4),
+("ia_robotica","ARK Innovation UCITS ETF Acc","ARKK.L","IE000KTTA9E0",0.75,"ETF temático","Acumulación",3),
+("rf_credito_ig","iShares $ Corp Bond EUR Hedged Acc","LQDE.L","IE00BYT56Y37",0.25,"ETF renta fija","Acumulación",4),
 ]
 
 CATEGORIES = {
@@ -369,4 +384,13 @@ CATEGORIES = {
 "gas_natural":("Materias primas","Gas natural","ETC sobre futuros de gas natural: muy volátil."),
 "agricultura":("Materias primas","Agricultura","Cesta de materias primas agrícolas."),
 "platino":("Materias primas","Platino físico","ETC respaldado por platino físico."),
+"finanzas_global":("Sectores y temas","Finanzas global","Bancos y aseguradoras de todo el mundo."),
+"finanzas_eeuu":("Sectores y temas","Finanzas EE. UU.","Sector financiero del S&P 500."),
+"industriales_global":("Sectores y temas","Industriales global","Industria de todo el mundo."),
+"industriales_eeuu":("Sectores y temas","Industriales EE. UU.","Industriales del S&P 500."),
+"consumo_global":("Sectores y temas","Consumo global","Consumo discrecional mundial."),
+"consumo_eeuu":("Sectores y temas","Consumo EE. UU.","Consumo discrecional del S&P 500."),
+"utilities_global":("Sectores y temas","Utilities global","Eléctricas y servicios públicos mundiales."),
+"utilities_eeuu":("Sectores y temas","Utilities EE. UU.","Utilities del S&P 500."),
+"inmobiliario_eeuu":("Sectores y temas","Inmobiliario EE. UU.","REITs estadounidenses."),
 }
