@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""Actualiza el radar de fondos/ETF sin usar IA.
+
+Descarga precios diarios públicos de Yahoo Finance, convierte a euros,
+calcula métricas y una puntuación transparente por categoría y genera
+site/data.json. Pensado para ejecutarse a diario en GitHub Actions o
+en un programador local; no llama a ningún modelo de IA.
+"""
+import bisect, concurrent.futures, datetime as dt, json, math, os, statistics, sys, time, urllib.request
+from pathlib import Path
+from universe import PRODUCTS, CATEGORIES
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "site" / "data.json"
+CACHE = ROOT / "data" / "price-cache.json"
+UA = {"User-Agent": "Mozilla/5.0 (compatible; FundRadar/1.0)"}
+
+def fetch_chart(symbol):
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.request.quote(symbol)}?range=10y&interval=1d&events=div,splits"
+    last = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=25) as r:
+                payload = json.load(r)
+            result = payload["chart"]["result"][0]
+            meta = result.get("meta", {})
+            ts = result.get("timestamp", [])
+            indicators = result.get("indicators", {})
+            adj = (indicators.get("adjclose") or [{}])[0].get("adjclose")
+            close = (indicators.get("quote") or [{}])[0].get("close")
+            prices = adj if adj and any(x is not None for x in adj) else close
+            series = []
+            for t, p in zip(ts, prices or []):
+                if p is not None and p > 0:
+                    series.append([dt.datetime.fromtimestamp(t, dt.timezone.utc).date().isoformat(), float(p)])
+            if len(series) < 60:
+                raise ValueError("historial insuficiente")
+            return {"symbol": symbol, "currency": meta.get("currency", "EUR"),
+                    "exchange": meta.get("fullExchangeName") or meta.get("exchangeName"),
+                    "adjusted": bool(adj and any(x is not None for x in adj)),
+                    "series": series, "fetched_at": dt.datetime.now(dt.timezone.utc).isoformat()}
+        except Exception as e:
+            last = e
+            time.sleep(1 + attempt)
+    raise RuntimeError(f"{symbol}: {last}")
+
+def fx_map(symbol):
+    raw = fetch_chart(symbol)
+    return {d: p for d, p in raw["series"]}
+
+def to_eur(raw, fx):
+    cur = raw["currency"]
+    scale = 0.01 if cur == "GBp" else 1.0
+    if cur == "GBp":
+        cur = "GBP"
+    if cur == "EUR":
+        return [(dt.date.fromisoformat(d), p) for d, p in raw["series"]]
+    rates = fx.get(cur)
+    if not rates:
+        raise ValueError(f"sin tipo de cambio para {cur}")
+    out, last_rate = [], None
+    rate_dates = sorted(rates)
+    for d, p in raw["series"]:
+        # EURUSD=X cotiza USD por EUR; EURGBP/EURCHF, divisa por EUR.
+        if d in rates:
+            last_rate = rates[d]
+        else:
+            i = bisect.bisect_right(rate_dates, d) - 1
+            last_rate = rates[rate_dates[i]] if i >= 0 else None
+        if last_rate:
+            out.append((dt.date.fromisoformat(d), p * scale / last_rate))
+    return out
+
+def price_on_or_before(series, target):
+    dates = [d for d, _ in series]
+    i = bisect.bisect_right(dates, target) - 1
+    return series[i] if i >= 0 else None
+
+def ret(series, days=None, start=None):
+    end_date, end_price = series[-1]
+    target = start or (end_date - dt.timedelta(days=days))
+    got = price_on_or_before(series, target)
+    if not got or got[0] == end_date:
+        return None
+    return end_price / got[1] - 1
+
+def ann(cumulative, years):
+    if cumulative is None or cumulative <= -1:
+        return None
+    return (1 + cumulative) ** (1 / years) - 1
+
+def clean_series(series):
+    """Corrige splits no ajustados: saltos diarios extremos y persistentes."""
+    out = list(series)
+    for i in range(1, len(out)):
+        ratio = out[i][1] / out[i-1][1]
+        if ratio < 0.55 or ratio > 1.8:
+            out = [(d, p*ratio) if j < i else (d, p) for j, (d, p) in enumerate(out)]
+    return out
+
+def metrics(series):
+    series = clean_series(series)
+    end = series[-1][0]
+    ytd = ret(series, start=dt.date(end.year - 1, 12, 31))
+    r1, r3, r5 = ret(series, 365), ret(series, 365*3), ret(series, 365*5)
+    a3, a5 = ann(r3, 3), ann(r5, 5)
+    # Volatilidad 3 años con rendimientos diarios.
+    cutoff = end - dt.timedelta(days=365*3)
+    pts = [p for d, p in series if d >= cutoff]
+    daily = [math.log(pts[i]/pts[i-1]) for i in range(1, len(pts)) if pts[i-1] > 0]
+    vol = statistics.pstdev(daily) * math.sqrt(252) if len(daily) > 60 else None
+    # Caída máxima 5 años.
+    pts5 = [(d, p) for d, p in series if d >= end - dt.timedelta(days=365*5)]
+    peak, maxdd = -1, 0
+    for _, p in pts5:
+        peak = max(peak, p)
+        maxdd = min(maxdd, p/peak - 1)
+    # Peor ventana móvil de 12 meses dentro de 5 años.
+    worst12 = None
+    dates = [d for d, _ in series]
+    for d, p in pts5:
+        j = bisect.bisect_right(dates, d - dt.timedelta(days=365)) - 1
+        if j >= 0 and dates[j] >= end - dt.timedelta(days=365*6):
+            v = p / series[j][1] - 1
+            worst12 = v if worst12 is None else min(worst12, v)
+    # Constancia: ventanas móviles de 3 años positivas, muestreo mensual.
+    pos = total = 0
+    for d, p in pts5[::21]:
+        j = bisect.bisect_right(dates, d - dt.timedelta(days=365*3)) - 1
+        if j >= 0:
+            total += 1
+            pos += 1 if p > series[j][1] else 0
+    rolling_pos = pos/total if total else None
+    # Años naturales completos positivos.
+    cal = []
+    for y in range(end.year-5, end.year):
+        a = price_on_or_before(series, dt.date(y-1, 12, 31))
+        b = price_on_or_before(series, dt.date(y, 12, 31))
+        if a and b and a[0].year < y and b[0].year == y:
+            cal.append(b[1]/a[1]-1)
+    cal_pos = sum(1 for x in cal if x > 0)/len(cal) if cal else None
+    consistency = None
+    vals = [x for x in [rolling_pos, cal_pos] if x is not None]
+    if vals:
+        consistency = sum(vals)/len(vals)
+    sharpe = (a5 - 0.02)/vol if a5 is not None and vol else None
+    calmar = a5/abs(maxdd) if a5 is not None and maxdd < 0 else None
+    years = (end - series[0][0]).days/365.25
+    return {"ytd": ytd, "r1": r1, "r3": r3, "r5": r5, "ann3": a3, "ann5": a5,
+            "vol3": vol, "maxdd5": maxdd, "worst12": worst12,
+            "consistency": consistency, "calendar": cal, "sharpe": sharpe,
+            "calmar": calmar, "history_years": years, "last_date": end.isoformat(),
+            "last_price_eur": series[-1][1]}
+
+def percentile(values, value, higher=True):
+    vals = sorted(v for v in values if v is not None)
+    if value is None or not vals:
+        return 50.0
+    below = sum(1 for v in vals if v < value)
+    equal = sum(1 for v in vals if v == value)
+    pct = (below + 0.5*equal) / len(vals) * 100
+    return pct if higher else 100-pct
+
+def score_category(items):
+    def pct(key, item, higher=True):
+        return percentile([x["metrics"].get(key) for x in items], item["metrics"].get(key), higher)
+    for x in items:
+        m = x["metrics"]
+        recent = (pct("r1", x) + pct("ytd", x)) / 2
+        efficiency = (pct("sharpe", x) + pct("calmar", x)) / 2
+        parts = {
+            "Rentabilidad 5 años": pct("ann5", x) * 0.14,
+            "Rentabilidad 3 años": pct("ann3", x) * 0.08,
+            "Constancia": pct("consistency", x) * 0.10,
+            "Momento reciente": recent * 0.05,
+            "Eficiencia riesgo-rentabilidad": efficiency * 0.08,
+            "Volatilidad contenida": pct("vol3", x, False) * 0.12,
+            "Caída máxima contenida": pct("maxdd5", x, True) * 0.15,
+            "Peor año contenido": pct("worst12", x, True) * 0.08,
+            "Comisiones bajas": percentile([y["ter"] for y in items], x["ter"], False) * 0.10,
+        }
+        freshness = 2 if (dt.date.today() - dt.date.fromisoformat(m["last_date"])).days <= 7 else 1
+        quality = x["quality"]/5*6 + min(m["history_years"], 5)/5*2 + freshness
+        if not x["adjusted"] and x["distribution"] == "Reparto":
+            quality = max(0, quality-2)
+        parts["Calidad práctica"] = quality
+        total = sum(parts.values())
+        provisional = m["history_years"] < 5
+        if m["history_years"] < 3:
+            total = min(total, 59)
+        elif provisional:
+            total = min(total, 74)
+        x["score"] = round(total, 1)
+        x["provisional"] = provisional
+        x["components"] = {k: round(v, 1) for k, v in parts.items()}
+        # Fortalezas/debilidades relativas para explicar sin IA.
+        rel = {
+            "rentabilidad a 5 años": pct("ann5", x), "rentabilidad a 3 años": pct("ann3", x),
+            "constancia": pct("consistency", x), "volatilidad contenida": pct("vol3", x, False),
+            "caída máxima contenida": pct("maxdd5", x), "comisiones bajas": percentile([y["ter"] for y in items], x["ter"], False),
+            "eficiencia riesgo-rentabilidad": efficiency,
+        }
+        x["strengths"] = [k for k, v in sorted(rel.items(), key=lambda kv: -kv[1]) if v >= 70][:3]
+        x["weaknesses"] = [k for k, v in sorted(rel.items(), key=lambda kv: kv[1]) if v <= 35][:2]
+    items.sort(key=lambda x: -x["score"])
+    seen, deduped = set(), []
+    for x in items:
+        key = x["name"].lower()
+        for word in [" acc", " dist", " 1c", " 1d", " accumulating", " distributing"]:
+            key = key.replace(word, "")
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append(x)
+    items = deduped
+    for i, x in enumerate(items, 1):
+        x["rank"] = i
+        if x["strengths"]:
+            x["why"] = "Destaca en " + ", ".join(x["strengths"]) + " frente a su categoría."
+        else:
+            x["why"] = "Equilibrio general sin un factor dominante."
+        if x["weaknesses"]:
+            x["why"] += " A vigilar: " + ", ".join(x["weaknesses"]) + "."
+        if x["provisional"]:
+            x["why"] += " Nota provisional por historial inferior a 5 años."
+    return items
+
+def build_payload(previous=None):
+    previous = previous or {}
+    fx = {}
+    for cur, sym in [("USD", "EURUSD=X"), ("GBP", "EURGBP=X"), ("CHF", "EURCHF=X")]:
+        try:
+            fx[cur] = fx_map(sym)
+        except Exception as e:
+            print(f"FX {cur} no disponible: {e}", file=sys.stderr)
+    symbols = sorted({p[2] for p in PRODUCTS})
+    raw_by_symbol, errors = {}, {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        futs = {ex.submit(fetch_chart, s): s for s in symbols}
+        for fut in concurrent.futures.as_completed(futs):
+            s = futs[fut]
+            try:
+                raw_by_symbol[s] = fut.result()
+            except Exception as e:
+                errors[s] = str(e)
+    by_cat = {cid: [] for cid in CATEGORIES}
+    for cat, name, ticker, isin, ter, typ, dist, quality in PRODUCTS:
+        raw = raw_by_symbol.get(ticker)
+        if not raw:
+            continue
+        try:
+            series = to_eur(raw, fx)
+            m = metrics(series)
+        except Exception as e:
+            errors[ticker] = str(e)
+            continue
+        by_cat[cat].append({"name": name, "ticker": ticker, "isin": isin, "ter": ter,
+                            "type": typ, "distribution": dist, "quality": quality,
+                            "currency": raw["currency"], "exchange": raw["exchange"],
+                            "adjusted": raw["adjusted"], "metrics": m})
+    categories = []
+    for cid, (group, title, desc) in CATEGORIES.items():
+        items = score_category(by_cat[cid]) if by_cat[cid] else []
+        for x in items:
+            old_rank = previous.get((cid, x["ticker"]))
+            x["rank_change"] = (old_rank - x["rank"]) if old_rank else None
+        categories.append({"id": cid, "group": group, "title": title, "description": desc,
+                           "candidates": len(items), "products": items[:10],
+                           "reserve": items[10:13]})
+    payload = {
+        "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "methodology": {
+            "score": "45 rentabilidad y constancia, 35 riesgo, 10 comisiones, 10 calidad práctica. Percentiles dentro de cada categoría.",
+            "warning": "Radar informativo con un universo curado. No es una recomendación de inversión. Verifica disponibilidad, KID y comisiones en MyInvestor antes de contratar.",
+            "source": "Precios diarios públicos de Yahoo Finance convertidos a euros; comisiones revisadas manualmente en fichas públicas."
+        },
+        "errors": errors,
+        "categories": categories,
+    }
+    return payload
+
+def main():
+    previous = {}
+    if OUT.exists():
+        try:
+            old = json.loads(OUT.read_text())
+            for c in old.get("categories", []):
+                for prod in c.get("products", []):
+                    previous[(c["id"], prod["ticker"])] = prod.get("rank")
+        except Exception:
+            pass
+    payload = build_payload(previous)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+    ok = sum(c["candidates"] for c in payload["categories"])
+    print(f"OK: {ok} productos puntuados en {len(payload['categories'])} categorías; {len(payload['errors'])} tickers con error")
+    for sym, e in sorted(payload["errors"].items()):
+        print("ERROR", sym, e)
+
+if __name__ == "__main__":
+    main()
