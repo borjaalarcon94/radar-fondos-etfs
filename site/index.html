@@ -178,6 +178,22 @@ const TYPES=[
 ];
 let DATA=null,type='rv',catId='nucleo_global_desarrollado',sort='ranking',dir='desc',query='';
 let favorites=new Set(store.get('favs',[])),openMenu='';
+const DEFAULT_HIDDEN_CATS=['nucleo_global_total','rv_espana','rv_japon','rv_china','rv_india',
+ 'calidad_empresarial','semiconductores_ia','salud','defensa','energia_petroleo','inmobiliario_reits',
+ 'dividendos_europa','dividendos_emergentes','factores_valor_momentum',
+ 'rf_high_yield','rf_emergente','rf_inflacion','recursos_estrategicos','infraestructura_transicion'];
+let prefs=store.get('prefs',null)||{hiddenTypes:[],hiddenCats:DEFAULT_HIDDEN_CATS,typeOrder:[],catOrder:{},hiddenCols:[]};
+function savePrefs(){store.set('prefs',prefs);}
+function visibleTypes(){
+ let ts=TYPES.filter(x=>!prefs.hiddenTypes.includes(x.id));
+ if(prefs.typeOrder.length)ts.sort((a,b)=>prefs.typeOrder.indexOf(a.id)-prefs.typeOrder.indexOf(b.id));
+ return ts.map(x=>{
+  let cats=x.cats.filter(c=>!prefs.hiddenCats.includes(c[0]));
+  const ord=prefs.catOrder[x.id];
+  if(ord)cats.sort((a,b)=>ord.indexOf(a[0])-ord.indexOf(b[0]));
+  return {...x,cats};
+ }).filter(x=>x.id==='favs'||x.cats.length);
+}
 async function load(){
  DATA=await (await fetch('data.json?v='+Date.now())).json();
  const d=new Date(DATA.updated_at);
@@ -208,11 +224,15 @@ function currentRows(){
  return rows;
 }
 function render(){
- const t=TYPES.find(x=>x.id===type);
+ const t=visibleTypes().find(x=>x.id===type)||visibleTypes()[0]; type=t.id;
  const rows=currentRows();
  const title=query?`Resultados para «${esc(query)}»`
   :type==='favs'?'Tus fondos favoritos'
   :esc(t.cats.find(c=>c[0]===catId)?.[1]||'');
+ document.getElementById('colstyle')?.remove();
+ const st=document.createElement('style');st.id='colstyle';
+ st.textContent=prefs.hiddenCols.map(c=>`[data-col="${c}"]{display:none!important}`).join('');
+ document.head.appendChild(st);
  $('app').innerHTML=`
  <div class="controls">
   <div><label>Ordenar por</label><div class="sortrow">
@@ -226,8 +246,8 @@ function render(){
   <div><label>Buscador de fondos</label>
    <input id="search" type="search" placeholder="Nombre o ISIN…" autocomplete="off" value="${esc(query)}"></div>
  </div>
- <div class="types"><h3>Tipo de activo</h3>
-  <div class="pills">${TYPES.map(x=>`<span class="pillwrap">
+ <div class="types"><h3>Tipo de activo <button class="btn small" style="margin-left:8px" onclick="openCustomize()">⚙ Personalizar</button></h3>
+  <div class="pills">${visibleTypes().map(x=>`<span class="pillwrap">
    <button class="pill ${type===x.id?'active':''}" onclick="pillClick('${x.id}')">${x.label}${x.cats.length>1?' ▾':''}${x.id==='favs'&&favorites.size?`<span class="count">${favorites.size}</span>`:''}</button>
    ${openMenu===x.id&&x.cats.length>1?`<span class="menu">${x.cats.map(c=>
     `<button class="${c[0]===catId?'active':''}" onclick="pickCat('${x.id}','${c[0]}')">${c[1]}</button>`).join('')}</span>`:''}
@@ -235,20 +255,20 @@ function render(){
   </div></div>
  <div><span class="catTitle">${title}</span></div>
  <div class="tablewrap">${rows.length?`<table><thead><tr>
-  <th>Nombre</th><th>ISIN</th><th>Tipo</th><th>YTD</th><th>Rent. 1A</th><th>Rent. 3A</th><th>Rent. 5A</th><th>Rent. 10A</th><th>Volatilidad</th><th>TER</th><th>Ranking</th><th></th>
+  <th>Nombre</th><th data-col="isin">ISIN</th><th data-col="tipo">Tipo</th><th data-col="ytd">YTD</th><th data-col="r1">Rent. 1A</th><th data-col="r3">Rent. 3A</th><th data-col="r5">Rent. 5A</th><th data-col="r10">Rent. 10A</th><th data-col="vol">Volatilidad</th><th data-col="ter">TER</th><th>Ranking</th><th></th>
  </tr></thead><tbody>
  ${rows.map(({c,p})=>{const key=c.id+'|'+p.ticker,m=p.metrics;return `
  <tr class="${p.rank===1&&!query&&type!=='favs'?'first':''}" onclick="showDetail('${key}')">
   <td><div class="fname">${p.rank}º · ${esc(p.name)}</div>
    <div class="fsub">${esc(c.title)} · ${p.rank}º de ${c.candidates}${p.provisional?' · nota provisional':''}</div></td>
-  <td class="isin">${esc(p.isin)}</td>
-  <td class="neu">${esc(p.type.replace('ETF ','ETF · ').replace('Fondo ','Fondo · '))}<div class="fsub">${esc(p.distribution)}</div></td>
-  <td data-label="YTD" class="${cls(m.ytd)}">${fmt(m.ytd)}</td>
-  <td data-label="Rent. 1A" class="${cls(m.r1)}">${fmt(m.r1)}</td>
-  <td data-label="Rent. 3A" class="${cls(m.ann3)}">${fmt(m.ann3)}</td>
-  <td data-label="Rent. 5A" class="${cls(m.ann5)}">${fmt(m.ann5)}</td><td data-label="Rent. 10A" class="${cls(m.ann10)}">${fmt(m.ann10)}</td>
-  <td data-label="Volatilidad" class="neu">${fmtPlain(m.vol3)}</td>
-  <td data-label="TER" class="neu">${p.ter.toLocaleString('es-ES')} %</td>
+  <td data-col="isin" class="isin">${esc(p.isin)}</td>
+  <td data-col="tipo" class="neu">${esc(p.type.replace('ETF ','ETF · ').replace('Fondo ','Fondo · '))}<div class="fsub">${esc(p.distribution)}</div></td>
+  <td data-col="ytd" data-label="YTD" class="${cls(m.ytd)}">${fmt(m.ytd)}</td>
+  <td data-col="r1" data-label="Rent. 1A" class="${cls(m.r1)}">${fmt(m.r1)}</td>
+  <td data-col="r3" data-label="Rent. 3A" class="${cls(m.ann3)}">${fmt(m.ann3)}</td>
+  <td data-col="r5" data-label="Rent. 5A" class="${cls(m.ann5)}">${fmt(m.ann5)}</td><td data-col="r10" data-label="Rent. 10A" class="${cls(m.ann10)}">${fmt(m.ann10)}</td>
+  <td data-col="vol" data-label="Volatilidad" class="neu">${fmtPlain(m.vol3)}</td>
+  <td data-col="ter" data-label="TER" class="neu">${p.ter.toLocaleString('es-ES')} %</td>
   <td data-label="Ranking"><span class="rankpill">${p.score.toLocaleString('es-ES')}</span></td>
   <td class="starcell"><button class="star ${favorites.has(key)?'on':''}" title="Favorito"
     onclick="event.stopPropagation();toggleFav('${key}')">${favorites.has(key)?'★':'☆'}</button></td>
@@ -274,6 +294,42 @@ function pillClick(id){
  render();}
 function pickCat(id,cid){type=id;catId=cid;query='';openMenu='';render();}
 document.addEventListener('click',e=>{if(openMenu&&!e.target.closest('.pillwrap')){openMenu='';render();}});
+function moveItem(arr,i,dir){const j=i+dir;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];}
+function openCustomize(){
+ const d=$('detail');
+ const cols=[['isin','ISIN'],['tipo','Tipo'],['ytd','YTD'],['r1','Rent. 1A'],['r3','Rent. 3A'],
+  ['r5','Rent. 5A'],['r10','Rent. 10A'],['vol','Volatilidad'],['ter','TER']];
+ d.innerHTML=`<div class="dlg"><button class="close" onclick="detail.close()">✕</button>
+ <h2>Personalizar</h2>
+ <p style="color:var(--muted);line-height:1.6">Oculta lo que no uses y reordena con las flechas. Se guarda en este navegador; nada se elimina.</p>
+ <h3>Columnas de la tabla</h3>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+ ${cols.map(c=>`<button class="btn small ${prefs.hiddenCols.includes(c[0])?'':'primary'}"
+   onclick="toggleCol('${c[0]}')">${prefs.hiddenCols.includes(c[0])?'○':'●'} ${c[1]}</button>`).join('')}
+ </div>
+ ${TYPES.map((x,ti)=>`<h3 style="margin:18px 0 8px">${x.label}
+   <button class="btn small" onclick="moveType(${ti},-1)">↑</button>
+   <button class="btn small" onclick="moveType(${ti},1)">↓</button>
+   ${x.id!=='favs'?`<button class="btn small" onclick="toggleType('${x.id}')">${prefs.hiddenTypes.includes(x.id)?'Mostrar':'Ocultar'}</button>`:''}
+  </h3>
+  ${x.cats.map((c,ci)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)">
+   <span style="color:${prefs.hiddenCats.includes(c[0])?'var(--faint)':'var(--text)'}">${c[1]}</span>
+   <span><button class="btn small" onclick="moveCat('${x.id}',${ci},-1)">↑</button>
+   <button class="btn small" onclick="moveCat('${x.id}',${ci},1)">↓</button>
+   <button class="btn small" onclick="toggleCat('${c[0]}')">${prefs.hiddenCats.includes(c[0])?'Mostrar':'Ocultar'}</button></span>
+  </div>`).join('')}`).join('')}
+ <button class="btn" style="margin-top:18px" onclick="resetPrefs()">Restablecer todo</button>
+ </div>`;
+ d.showModal();
+}
+function toggleCol(c){prefs.hiddenCols=prefs.hiddenCols.includes(c)?prefs.hiddenCols.filter(x=>x!==c):[...prefs.hiddenCols,c];savePrefs();render();openCustomize();}
+function toggleType(id){prefs.hiddenTypes=prefs.hiddenTypes.includes(id)?prefs.hiddenTypes.filter(x=>x!==id):[...prefs.hiddenTypes,id];savePrefs();render();openCustomize();}
+function toggleCat(id){prefs.hiddenCats=prefs.hiddenCats.includes(id)?prefs.hiddenCats.filter(x=>x!==id):[...prefs.hiddenCats,id];savePrefs();render();openCustomize();}
+function moveType(i,dir){const order=TYPES.map(x=>x.id);moveItem(order,i,dir);
+ TYPES.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));prefs.typeOrder=order;savePrefs();render();openCustomize();}
+function moveCat(typeId,i,dir){const t=TYPES.find(x=>x.id===typeId);moveItem(t.cats,i,dir);
+ prefs.catOrder[typeId]=t.cats.map(c=>c[0]);savePrefs();render();openCustomize();}
+function resetPrefs(){prefs={hiddenTypes:[],hiddenCats:DEFAULT_HIDDEN_CATS,typeOrder:[],catOrder:{},hiddenCols:[]};savePrefs();render();openCustomize();}
 function toggleFav(key){
  favorites.has(key)?favorites.delete(key):favorites.add(key);
  store.set('favs',[...favorites]);render();
@@ -281,7 +337,7 @@ function toggleFav(key){
 function showDetail(key){
  const{c,p}=findProduct(key),m=p.metrics;
  const maxComp=Math.max(...Object.values(p.components),1);
- const years=(m.calendar||[]).slice(-5),maxY=Math.max(...years.map(Math.abs),.01);
+ const years=[...(m.calendar||[]).slice(-9),m.ytd].filter(v=>v!=null),maxY=Math.max(...years.map(Math.abs),.01);
  const thisYear=new Date().getFullYear();
  const d=$('detail');
  d.innerHTML=`<div class="dlg">
@@ -291,7 +347,7 @@ function showDetail(key){
  <p style="color:var(--faint);font-size:13px;margin:0">${esc(p.type)} · ${esc(p.distribution)} · ${esc(p.isin)} · dato ${m.last_date}</p>
  <div class="kpis">
   <div class="kpi"><span>Ranking</span><b>${p.score.toLocaleString('es-ES')} /100</b></div>
-  <div class="kpi"><span>Rent. 5A anual</span><b class="${cls(m.ann5)}">${fmt(m.ann5)}</b></div>
+  <div class="kpi"><span>Rent. 10A anual</span><b class="${cls(m.ann10)}">${fmt(m.ann10)}</b></div>
   <div class="kpi"><span>Volatilidad</span><b>${fmtPlain(m.vol3)}</b></div>
   <div class="kpi"><span>TER anual</span><b>${p.ter.toLocaleString('es-ES')} %</b></div>
  </div>
@@ -300,12 +356,13 @@ function showDetail(key){
   <div class="kpi"><span>YTD</span><b class="${cls(m.ytd)}">${fmt(m.ytd)}</b></div>
   <div class="kpi"><span>12 meses</span><b class="${cls(m.r1)}">${fmt(m.r1)}</b></div>
   <div class="kpi"><span>3A anual</span><b class="${cls(m.ann3)}">${fmt(m.ann3)}</b></div>
+  <div class="kpi"><span>5A anual</span><b class="${cls(m.ann5)}">${fmt(m.ann5)}</b></div>
   <div class="kpi"><span>Caída máxima</span><b class="neg">${fmt(m.maxdd5)}</b></div>
  </div>
- ${years.length?`<h3 style="margin:20px 0 4px">Rentabilidad por años</h3>
+ ${years.length?`<h3 style="margin:20px 0 4px">Rentabilidad por años (últimos 10)</h3>
  <div class="years">${years.map((v,i)=>`<div class="year"><b class="${cls(v)}">${fmt(v)}</b>
  <div class="col" style="height:${Math.max(4,Math.abs(v)/maxY*52)}px;background:${v>=0?'linear-gradient(180deg,var(--green),var(--green2))':'linear-gradient(180deg,#ff8b96,var(--red))'}"></div>
- <span>${thisYear-years.length+i}</span></div>`).join('')}</div>`:''}
+ <span>${i===years.length-1?thisYear+' YTD':thisYear-years.length+i}</span></div>`).join('')}</div>`:''}
  <h3 style="margin:22px 0 10px">Desglose de la nota</h3>
  ${Object.entries(p.components).map(([k,v])=>`<div class="comp">
   <div class="lab"><span>${esc(k)}</span><b>${v.toLocaleString('es-ES')}</b></div>

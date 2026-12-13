@@ -138,7 +138,7 @@ def metrics(series):
     rolling_pos = pos/total if total else None
     # Años naturales completos positivos.
     cal = []
-    for y in range(end.year-5, end.year):
+    for y in range(end.year-10, end.year):
         a = price_on_or_before(series, dt.date(y-1, 12, 31))
         b = price_on_or_before(series, dt.date(y, 12, 31))
         if a and b and a[0].year < y and b[0].year == y:
