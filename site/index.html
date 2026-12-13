@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797200376">
+<meta name="build" content="1797201117">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/png" href="favicon.png">
@@ -89,10 +89,12 @@ dialog::backdrop{background:rgba(3,5,20,.72);backdrop-filter:blur(4px)}
 .comp .lab b{color:var(--text)}
 .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green2),var(--green))}
-.years{display:flex;gap:8px;align-items:flex-end;height:92px;margin-top:8px}
-.year{flex:1;text-align:center}.year .col{border-radius:8px 8px 3px 3px;margin:0 auto;width:78%;min-height:4px}
-.year span{display:block;font-size:11.5px;color:var(--faint);margin-top:6px}
-.year b{display:block;font-size:12px;margin-bottom:5px}
+.years{display:flex;gap:8px;height:150px;margin-top:8px;position:relative}
+.years:before{content:"";position:absolute;left:0;right:0;top:46%;border-top:1px solid var(--line)}
+.year{flex:1;text-align:center;position:relative}
+.year .col{position:absolute;left:11%;width:78%;min-height:3px;border-radius:5px}
+.year span{position:absolute;left:0;right:0;bottom:0;font-size:11.5px;color:var(--faint)}
+.year b{position:absolute;left:0;right:0;font-size:12px}
 @media(max-width:760px){
  .controls{grid-template-columns:1fr}
  .hero img{width:54px;height:54px}
@@ -128,7 +130,7 @@ dialog::backdrop{background:rgba(3,5,20,.72);backdrop-filter:blur(4px)}
 <section class="panel" id="app"></section>
 <section class="method">
 <h2>Cómo se calcula el ranking</h2>
-<p>Cada fondo se compara solo con los de su categoría. La nota, de 0 a 100, pondera <b>rentabilidad y constancia a largo plazo (50)</b>: 10 años cuando el producto tiene al menos 8 de historial, y 5 años en caso contrario; la caída máxima y la constancia también usan hasta 10 años, <b>riesgo (32)</b> —volatilidad, caída máxima y peor año—, <b>comisiones (10)</b> y <b>calidad práctica (8)</b>. En categorías con pocos candidatos la nota se modera para no premiar diferencias pequeñas. Las rentabilidades a 3, 5 y 10 años de la tabla son anualizadas: lo que habría ganado de media cada año.</p>
+<p>Cada fondo se compara solo con los de su categoría. La nota, de 0 a 100, pondera <b>rentabilidad y constancia a largo plazo (50)</b>: 10 años cuando el producto tiene al menos 8 de historial, y 5 años en caso contrario; la caída máxima y la constancia también usan hasta 10 años, <b>riesgo (32)</b> —volatilidad, caída máxima y peor año—, <b>comisiones (10)</b> y <b>calidad práctica (8)</b>. En categorías con pocos candidatos la nota se modera para no premiar diferencias pequeñas. En dividendos el criterio cambia: el reparto anual pesa 20 puntos, junto a rentabilidad total, constancia, riesgo y comisiones. Las rentabilidades a 3, 5 y 10 años de la tabla son anualizadas: lo que habría ganado de media cada año.</p>
 <p id="source"></p>
 <p><b>Antes de contratar:</b> verifica en MyInvestor que el producto sigue disponible, su clase exacta, comisión total, mínimo y documento de datos fundamentales. Las rentabilidades pasadas no garantizan rentabilidades futuras.</p>
 </section>
@@ -171,7 +173,8 @@ const TYPES=[
  {id:'monetario',label:'Monetario',cats:[['rf_monetarios','Monetarios y Liquidez']]},
  {id:'materias',label:'Materias Primas',cats:[
   ['oro_fisico','Oro Físico'],['plata_fisica','Plata Física'],
-  ['mineras_oro','Mineras de Oro y Plata'],['cobre','Cobre'],
+  ['mineras_oro','Mineras de Oro'],['mineras_plata','Mineras de Plata'],
+  ['cobre_fisico','Cobre Físico'],['mineras_cobre','Mineras de Cobre'],
   ['recursos_estrategicos','Uranio y Recursos'],
   ['materias_amplias_petroleo','Petróleo y Materias Amplias'],
   ['infraestructura_transicion','Infraestructura y Transición']]},
@@ -256,7 +259,7 @@ function render(){
   </div></div>
  <div><span class="catTitle">${title}</span></div>
  <div class="tablewrap">${rows.length?`<table><thead><tr>
-  <th>Nombre</th><th data-col="isin">ISIN</th><th data-col="tipo">Tipo</th><th data-col="ytd">YTD</th><th data-col="r1">Rent. 1A</th><th data-col="r3">Rent. 3A</th><th data-col="r5">Rent. 5A</th><th data-col="r10">Rent. 10A</th><th data-col="vol">Volatilidad</th><th data-col="ter">TER</th><th>Ranking</th><th></th>
+  <th>Nombre</th><th data-col="isin">ISIN</th><th data-col="tipo">Tipo</th><th data-col="ytd">YTD</th><th data-col="r1">Rent. 1A</th><th data-col="r3">Rent. 3A</th><th data-col="r5">Rent. 5A</th><th data-col="r10">Rent. 10A</th><th data-col="vol">Volatilidad</th>${catId.startsWith('dividendos')?'<th data-col="reparto">Reparto</th>':''}<th data-col="ter">TER</th><th>Ranking</th><th></th>
  </tr></thead><tbody>
  ${rows.map(({c,p})=>{const key=c.id+'|'+p.ticker,m=p.metrics;return `
  <tr class="${p.rank===1&&!query&&type!=='favs'?'first':''}" onclick="showDetail('${key}')">
@@ -361,9 +364,13 @@ function showDetail(key){
   <div class="kpi"><span>Caída máxima</span><b class="neg">${fmt(m.maxdd5)}</b></div>
  </div>
  ${years.length?`<h3 style="margin:20px 0 4px">Rentabilidad por años (últimos 10)</h3>
- <div class="years">${years.map((v,i)=>`<div class="year"><b class="${cls(v)}">${fmt(v)}</b>
- <div class="col" style="height:${Math.max(4,Math.abs(v)/maxY*52)}px;background:${v>=0?'linear-gradient(180deg,var(--green),var(--green2))':'linear-gradient(180deg,#ff8b96,var(--red))'}"></div>
- <span>${i===years.length-1?thisYear+' YTD':thisYear-years.length+i}</span></div>`).join('')}</div>`:''}
+ <div class="years">${years.map((v,i)=>{
+   const h=Math.max(3,Math.abs(v)/maxY*40);
+   const bar=v>=0?`bottom:54%;height:${h}%`:`top:46%;height:${h}%`;
+   const lab=v>=0?`bottom:calc(54% + ${h}% + 4px)`:`top:calc(46% + ${h}% + 4px)`;
+   return `<div class="year"><b class="${cls(v)}" style="${lab}">${fmt(v)}</b>
+   <div class="col" style="${bar};background:${v>=0?'var(--green)':'var(--red)'}"></div>
+   <span>${i===years.length-1?thisYear+' YTD':thisYear-years.length+i}</span></div>`}).join('')}</div>`:''}
  <h3 style="margin:22px 0 10px">Desglose de la nota</h3>
  ${Object.entries(p.components).map(([k,v])=>`<div class="comp">
   <div class="lab"><span>${esc(k)}</span><b>${v.toLocaleString('es-ES')}</b></div>
@@ -383,7 +390,7 @@ load().catch(()=>$('app').innerHTML='<div class="empty">No se pudieron cargar lo
  const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});
  const html=await r.text();
  const m=html.match(/name="build" content="(\d+)"/);
- if(m&&m[1]!=='1797200376'&&!sessionStorage.getItem('reloaded-'+m[1])){
+ if(m&&m[1]!=='1797201117'&&!sessionStorage.getItem('reloaded-'+m[1])){
   sessionStorage.setItem('reloaded-'+m[1],'1');
   location.replace(location.pathname+'?v='+m[1]);
  }
