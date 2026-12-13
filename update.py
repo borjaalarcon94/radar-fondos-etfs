@@ -166,25 +166,31 @@ def percentile(values, value, higher=True):
     return pct if higher else 100-pct
 
 def score_category(items):
+    # En categorías con pocos candidatos, el percentil exagera diferencias:
+    # se encoge hacia 50 según el tamaño (n/(n+3)) para no premiar ruido.
+    shrink = len(items) / (len(items) + 3)
     def pct(key, item, higher=True):
-        return percentile([x["metrics"].get(key) for x in items], item["metrics"].get(key), higher)
+        raw = percentile([x["metrics"].get(key) for x in items], item["metrics"].get(key), higher)
+        return 50 + (raw - 50) * shrink
     for x in items:
         m = x["metrics"]
         recent = (pct("r1", x) + pct("ytd", x)) / 2
         efficiency = (pct("sharpe", x) + pct("calmar", x)) / 2
+        # Pesos: rentabilidad y constancia 50, riesgo 32, comisiones 10, calidad 8.
+        ter_pct = 50 + (percentile([y["ter"] for y in items], x["ter"], False) - 50) * shrink
         parts = {
-            "Rentabilidad 5 años": pct("ann5", x) * 0.14,
-            "Rentabilidad 3 años": pct("ann3", x) * 0.08,
-            "Constancia": pct("consistency", x) * 0.10,
-            "Momento reciente": recent * 0.05,
+            "Rentabilidad 5 años": pct("ann5", x) * 0.16,
+            "Rentabilidad 3 años": pct("ann3", x) * 0.10,
+            "Constancia": pct("consistency", x) * 0.12,
+            "Momento reciente": recent * 0.04,
             "Eficiencia riesgo-rentabilidad": efficiency * 0.08,
             "Volatilidad contenida": pct("vol3", x, False) * 0.12,
-            "Caída máxima contenida": pct("maxdd5", x, True) * 0.15,
-            "Peor año contenido": pct("worst12", x, True) * 0.08,
-            "Comisiones bajas": percentile([y["ter"] for y in items], x["ter"], False) * 0.10,
+            "Caída máxima contenida": pct("maxdd5", x, True) * 0.14,
+            "Peor año contenido": pct("worst12", x, True) * 0.06,
+            "Comisiones bajas": ter_pct * 0.10,
         }
         freshness = 2 if (dt.date.today() - dt.date.fromisoformat(m["last_date"])).days <= 7 else 1
-        quality = x["quality"]/5*6 + min(m["history_years"], 5)/5*2 + freshness
+        quality = x["quality"]/5*4 + min(m["history_years"], 5)/5*2 + freshness
         if not x["adjusted"] and x["distribution"] == "Reparto":
             quality = max(0, quality-2)
         parts["Calidad práctica"] = quality
@@ -201,7 +207,7 @@ def score_category(items):
         rel = {
             "rentabilidad a 5 años": pct("ann5", x), "rentabilidad a 3 años": pct("ann3", x),
             "constancia": pct("consistency", x), "volatilidad contenida": pct("vol3", x, False),
-            "caída máxima contenida": pct("maxdd5", x), "comisiones bajas": percentile([y["ter"] for y in items], x["ter"], False),
+            "caída máxima contenida": pct("maxdd5", x), "comisiones bajas": ter_pct,
             "eficiencia riesgo-rentabilidad": efficiency,
         }
         x["strengths"] = [k for k, v in sorted(rel.items(), key=lambda kv: -kv[1]) if v >= 70][:3]
