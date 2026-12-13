@@ -130,6 +130,32 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}
 table.cmp th,table.cmp td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 table.cmp th:first-child,table.cmp td:first-child{text-align:left;color:var(--muted)}
 .tablewrap{overflow-x:auto}
+
+/* Ranking tipo terminal */
+.ranklayout{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start;margin-top:18px}
+.rankside{position:sticky;top:92px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:10px;max-height:calc(100vh - 120px);overflow:auto}
+.rankside h4{margin:12px 10px 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.rankside button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;color:var(--muted);padding:9px 10px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600}
+.rankside button:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.rankside button.active{background:rgba(46,230,168,.14);color:var(--green)}
+.rankside button span{color:var(--faint);font-size:12px}
+.rankhead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.rankhead h2{margin:0;font-size:28px;letter-spacing:-.03em}
+.rankhead p{color:var(--muted);margin:6px 0 0;line-height:1.55;max-width:640px}
+table.rank{width:100%;border-collapse:collapse;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;overflow:hidden}
+table.rank th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:right;padding:13px 12px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+table.rank th:first-child,table.rank td:first-child{text-align:left}
+table.rank td{padding:13px 12px;border-bottom:1px solid rgba(255,255,255,.06);text-align:right;font-variant-numeric:tabular-nums;font-weight:650;vertical-align:middle}
+table.rank tr{cursor:pointer}table.rank tbody tr:hover{background:rgba(46,230,168,.06)}
+table.rank tr.first{background:linear-gradient(90deg,rgba(255,201,77,.14),transparent 60%)}
+table.rank .pos{font-weight:900;color:var(--muted);width:34px}
+table.rank tr.first .pos{color:var(--gold)}
+table.rank .fname{font-weight:760;line-height:1.3}
+table.rank .fsub{font-size:12px;color:var(--faint);margin-top:3px;font-weight:500}
+.pill{display:inline-block;min-width:52px;text-align:center;border-radius:999px;padding:5px 9px;background:rgba(46,230,168,.13);color:var(--green);font-weight:900}
+tr.first .pill{background:linear-gradient(145deg,var(--gold),#ff9d2e);color:#3a2400}
+.ranknote{color:var(--faint);font-size:13px;line-height:1.65;margin-top:12px}
+@media(max-width:900px){.ranklayout{grid-template-columns:1fr}.rankside{position:static;max-height:none;display:flex;overflow-x:auto;gap:6px}.rankside h4{display:none}.rankside button{white-space:nowrap;width:auto}.rankside button span{display:none}table.rank th:nth-child(4),table.rank td:nth-child(4),table.rank th:nth-child(7),table.rank td:nth-child(7){display:none}}
 @media(max-width:900px){.cards,.catgrid,.steps{grid-template-columns:1fr 1fr}.pfgrid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.hero{flex-direction:column;align-items:flex-start}.hero img{width:72px;height:72px}.cards,.catgrid,.steps{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.row{grid-template-columns:44px 1fr 78px;padding:14px}.score{font-size:20px}.tabbar button{font-size:14px;padding:11px 4px}}
 </style>
@@ -139,12 +165,12 @@ table.cmp th:first-child,table.cmp td:first-child{text-align:left;color:var(--mu
 <img src="apple-touch-icon.png" alt="Icono del Radar de fondos y ETFs">
 <div><p class="eyebrow">Radar de inversión</p>
 <h1>Fondos y ETFs,<br><span class="grad">ordenados con criterio.</span></h1>
-<p class="sub">Encuentra lo mejor de cada categoría y monta tu cartera en minutos: rentabilidad a 3 y 5 años, constancia, riesgo y comisiones en una nota de 0 a 100.</p>
+<p class="sub">Ranking de fondos y ETFs por categoría, de mejor a peor: rentabilidad anualizada, constancia, riesgo y comisiones en una nota de 0 a 100. Y tu cartera, en la misma app.</p>
 <span class="updated"><span class="dot"></span><span id="updated">Cargando datos…</span></span></div>
 </div></div></header>
 <div class="tabs"><div class="wrap"><div class="tabbar">
-<button id="tab-home" class="active" onclick="showView('home')">Inicio</button>
-<button id="tab-explore" onclick="showView('explore')">Explorar</button>
+<button id="tab-home" class="active" onclick="showView('home')">Ranking</button>
+<button id="tab-explore" onclick="showView('explore')">Categorías</button>
 <button id="tab-portfolio" onclick="showView('portfolio')">Mi cartera<span class="count" id="pfCount">0</span></button>
 </div></div></div>
 <main class="wrap">
@@ -201,27 +227,45 @@ function topCard(c,gold){const p=c.products[0],key=c.id+'|'+p.ticker;
  <div style="display:flex;gap:8px;flex-wrap:wrap">
  <button class="btn primary small" onclick="addToPortfolio('${key}')">＋ A mi cartera</button>
  <button class="btn small" onclick="openCategory('${c.id}')">Ver categoría</button></div></div>`;}
+let rankCat='nucleo_global_desarrollado';
 function renderHome(){
- const nucleo=DATA.categories.filter(c=>c.group==='Núcleo de cartera');
- const blocks=[...new Set(DATA.categories.map(c=>c.group))].filter(g=>g!=='Núcleo de cartera');
- const favs=[...favorites].map(findProduct).filter(Boolean);
+ const c=catById(rankCat)||DATA.categories[0]; rankCat=c.id;
+ const groups=[...new Set(DATA.categories.map(x=>x.group))];
+ const all=[...c.products,...(c.reserve||[])];
  $('view-home').innerHTML=`
- <div class="steps">
- <div class="step"><div class="n">1</div><h3>Elige tu núcleo</h3><p>La base de la cartera: un fondo global o una mixta todo en uno.</p></div>
- <div class="step"><div class="n">2</div><h3>Añade satélites</h3><p>Dividendos, sectores, renta fija o metales, solo si aportan algo.</p></div>
- <div class="step"><div class="n">3</div><h3>Ajusta los pesos</h3><p>En «Mi cartera» verás comisiones y riesgo estimados del conjunto.</p></div></div>
- <h2 class="section">Empieza por el núcleo</h2>
- <p class="lead">El mejor producto de cada categoría base, según la nota del radar.</p>
- <div class="cards">${nucleo.map((c,i)=>topCard(c,i===0)).join('')}</div>
- ${favs.length?`<h2 class="section">Tus favoritos</h2><div class="cards">${favs.map(x=>topCard(x.c,false)).join('')}</div>`:''}
- <h2 class="section">Lo mejor de cada bloque</h2>
- <p class="lead">Un vistazo rápido. Toca un bloque para explorar todas sus categorías.</p>
- <div class="cards">${blocks.map(g=>{const cats=DATA.categories.filter(c=>c.group===g);
-  const best=cats.map(c=>({c,p:c.products[0]})).sort((a,b)=>b.p.score-a.p.score)[0];
-  return `<div class="card"><span class="tag">${esc(g)}</span><h3>${esc(best.c.title)}</h3>
-  <p><b style="color:var(--text)">${esc(best.p.name)}</b><br>Nota ${best.p.score.toLocaleString('es-ES')} · ${fmtPct(best.p.metrics.r5)} a 5 años · TER ${best.p.ter.toLocaleString('es-ES')} %</p>
-  <div class="foot"><span class="small">${cats.length} categorías</span>
-  <button class="btn small" onclick="exploreBlock('${esc(g)}')">Explorar</button></div></div>`;}).join('')}</div>`;
+ <h2 class="section">Ranking por categoría</h2>
+ <p class="lead">Todos los candidatos ordenados de mejor a peor según rentabilidad anualizada, constancia, riesgo y comisiones. Toca un fondo para ver su ficha completa.</p>
+ <div class="ranklayout">
+  <aside class="rankside">${groups.map(g=>`<h4>${esc(g)}</h4>`+
+   DATA.categories.filter(x=>x.group===g).map(x=>
+   `<button class="${x.id===rankCat?'active':''}" onclick="rankCat='${x.id}';renderHome()">${esc(x.title)}<span>${x.candidates}</span></button>`).join('')).join('')}
+  </aside>
+  <div>
+   <div class="rankhead"><div><p class="eyebrow">${esc(c.group)}</p><h2>${esc(c.title)}</h2>
+   <p>${esc(c.description)}</p></div>
+   <button class="btn small" onclick="openCategory('${c.id}')">Ver top 10 en tarjetas</button></div>
+   <div class="tablewrap"><table class="rank"><thead><tr>
+    <th>#</th><th style="text-align:left">Fondo / ETF</th><th>Nota</th><th>1 año</th><th>3 años*</th><th>5 años*</th><th>Volatilidad</th><th>TER</th>
+   </tr></thead><tbody>
+   ${all.map(p=>`<tr class="${p.rank===1?'first':''}" onclick="showDetail('${c.id}|${p.ticker}')">
+    <td class="pos">${p.rank}º</td>
+    <td style="text-align:left"><div class="fname">${esc(p.name)}</div>
+     <div class="fsub">${p.rank}º de ${c.candidates} · ${esc(p.type)} · ${esc(p.distribution)}${p.provisional?' · nota provisional':''}</div></td>
+    <td><span class="pill">${p.score.toLocaleString('es-ES')}</span></td>
+    <td class="${cls(p.metrics.r1)}">${fmtPct(p.metrics.r1)}</td>
+    <td class="${cls(p.metrics.ann3)}">${fmtPct(p.metrics.ann3)}</td>
+    <td class="${cls(p.metrics.ann5)}">${fmtPct(p.metrics.ann5)}</td>
+    <td class="neu">${fmtPlain(p.metrics.vol3)}</td>
+    <td class="neu">${p.ter.toLocaleString('es-ES')} %</td></tr>`).join('')}
+   </tbody></table></div>
+   <p class="ranknote">* Rentabilidad anualizada: lo que habría ganado de media cada año en ese periodo. La nota compara solo dentro de esta categoría y pondera rentabilidad a 3 y 5 años, constancia, volatilidad, caída máxima y comisiones.</p>
+   ${all[0]?`<div class="card gold" style="margin-top:14px"><span class="tag">Líder de la categoría</span>
+    <h3>${esc(all[0].name)}</h3><p>${esc(all[0].why)}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button class="btn primary small" onclick="addToPortfolio('${c.id}|${all[0].ticker}')">＋ A mi cartera</button>
+     <button class="btn small" onclick="showDetail('${c.id}|${all[0].ticker}')">Ver ficha</button></div></div>`:''}
+  </div>
+ </div>`;
 }
 function exploreBlock(g){blockFilter=g;renderExplore();showView('explore');}
 function renderExplore(){
@@ -369,7 +413,7 @@ function showDetail(key){const{c,p}=findProduct(key),m=p.metrics;
  const maxComp=Math.max(...Object.values(p.components),1);
  const years=(m.calendar||[]).slice(-5),maxY=Math.max(...years.map(Math.abs),.01),thisYear=new Date().getFullYear();
  openDialog(`
- <p class="eyebrow">${esc(c.group)} · ${esc(c.title)} · Puesto ${p.rank}</p><h2>${esc(p.name)}</h2>
+ <p class="eyebrow">${esc(c.group)} · ${esc(c.title)} · ${p.rank}º de ${c.candidates}</p><h2>${esc(p.name)}</h2>
  <p class="small" style="font-size:13px">${esc(p.type)} · ${esc(p.distribution)} · ${esc(p.isin)} · ${esc(p.ticker)}${p.exchange?' · '+esc(p.exchange):''} · dato ${m.last_date}</p>
  <div class="kpis" style="grid-template-columns:repeat(4,1fr);margin:18px 0">
  <div class="kpi"><span>Nota</span><b>${p.score.toLocaleString('es-ES')} /100</b></div>
