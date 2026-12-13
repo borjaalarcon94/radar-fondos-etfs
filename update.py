@@ -106,10 +106,13 @@ def metrics(series):
     r1, r3, r5 = ret(series, 365), ret(series, 365*3), ret(series, 365*5)
     a3, a5 = ann(r3, 3), ann(r5, 5)
     # Volatilidad 3 años con rendimientos diarios.
-    cutoff = end - dt.timedelta(days=365*3)
-    pts = [p for d, p in series if d >= cutoff]
-    daily = [math.log(pts[i]/pts[i-1]) for i in range(1, len(pts)) if pts[i-1] > 0]
-    vol = statistics.pstdev(daily) * math.sqrt(252) if len(daily) > 60 else None
+    def volatility(years):
+        cutoff = end - dt.timedelta(days=365*years)
+        pts = [p for d, p in series if d >= cutoff]
+        daily = [math.log(pts[i]/pts[i-1]) for i in range(1, len(pts)) if pts[i-1] > 0]
+        return statistics.pstdev(daily) * math.sqrt(252) if len(daily) > 60 else None
+    vol = volatility(3)
+    vol1, vol5 = volatility(1), volatility(5)
     # Caída máxima 5 años.
     pts5 = [(d, p) for d, p in series if d >= end - dt.timedelta(days=365*5)]
     peak, maxdd = -1, 0
@@ -148,7 +151,7 @@ def metrics(series):
     calmar = a5/abs(maxdd) if a5 is not None and maxdd < 0 else None
     years = (end - series[0][0]).days/365.25
     return {"ytd": ytd, "r1": r1, "r3": r3, "r5": r5, "ann3": a3, "ann5": a5,
-            "vol3": vol, "maxdd5": maxdd, "worst12": worst12,
+            "vol1": vol1, "vol3": vol, "vol5": vol5, "maxdd5": maxdd, "worst12": worst12,
             "consistency": consistency, "calendar": cal, "sharpe": sharpe,
             "calmar": calmar, "history_years": years, "last_date": end.isoformat(),
             "last_price_eur": series[-1][1]}
