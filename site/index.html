@@ -44,6 +44,12 @@ select:focus,input:focus{border-color:var(--green2);box-shadow:0 0 0 3px rgba(46
 .pill:hover{color:var(--text)}
 .pill.active{background:rgba(46,230,168,.16);border-color:var(--green2);color:var(--green)}
 .pill .count{background:rgba(255,201,77,.2);color:var(--gold);border-radius:999px;padding:0 7px;font-size:12px;margin-left:5px}
+.pillwrap{position:relative;display:inline-block}
+.menu{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:30;min-width:250px;text-align:left;
+background:#0c1338;border:1px solid rgba(46,230,168,.45);border-radius:14px;padding:6px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--muted);padding:10px 12px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:600}
+.menu button:hover{background:rgba(46,230,168,.12);color:var(--text)}
+.menu button.active{color:var(--green);background:rgba(46,230,168,.1)}
 .subcat{display:flex;justify-content:center;margin-top:14px}
 .subcat select{min-width:min(420px,100%);text-align:center;font-weight:700}
 .catTitle{display:inline-block;margin:20px 0 0;padding:7px 14px;border:1px solid rgba(46,230,168,.4);border-bottom:0;border-radius:12px 12px 0 0;color:var(--green);font-weight:800;font-size:15px;background:rgba(46,230,168,.07)}
@@ -129,17 +135,17 @@ const TYPES=[
  {id:'rv',label:'Renta Variable',cats:[
   ['nucleo_global_desarrollado','Renta Variable Mundial'],
   ['nucleo_global_total','Mundial con Emergentes'],
-  ['rv_eeuu','EE. UU.'],['rv_europa','Europa'],['rv_emergentes','Mercados Emergentes'],
-  ['rv_small_caps_global_eeuu','Small Caps'],
+  ['rv_eeuu','Renta Variable Americana'],['rv_europa','Renta Variable Europea'],['rv_emergentes','Renta Variable Emergentes'],
+  ['rv_small_caps_global_eeuu','Renta Variable Small/Mid Cap Mundial'],
   ['dividendos_global','Dividendos Global'],['dividendos_eeuu','Dividendos EE. UU.'],
   ['dividendos_europa','Dividendos Europa'],
   ['calidad_empresarial','Calidad Empresarial'],['gestion_activa_global','Gestión Activa Global'],
-  ['tecnologia_nasdaq','Tecnología y Nasdaq'],['semiconductores_ia','Semiconductores e IA'],
+  ['tecnologia_nasdaq','Renta Variable Tecnológicas'],['semiconductores_ia','Semiconductores e IA'],
   ['salud','Salud'],['defensa','Defensa'],['energia_petroleo','Energía y Petróleo'],
   ['mineras_oro','Mineras de Oro'],['inmobiliario_reits','Inmobiliario']]},
  {id:'rf',label:'Renta Fija',cats:[
-  ['rf_global_cubierta','Bonos Globales Cubiertos'],['rf_euro','Bonos Euro'],
-  ['rf_euro_corto','Bonos Euro Corto Plazo'],['rf_credito_ig','Crédito Grado de Inversión'],
+  ['rf_global_cubierta','Renta Fija Largo Plazo / Global'],['rf_euro','Renta Fija Medio Plazo'],
+  ['rf_euro_corto','Renta Fija Corto Plazo'],['rf_credito_ig','Crédito Grado de Inversión'],
   ['rf_high_yield','High Yield'],['rf_emergente','Deuda Emergente'],
   ['rf_inflacion','Ligados a Inflación']]},
  {id:'mixtos',label:'Fondos Mixtos',cats:[['mixtos','Mixtos Todo en Uno']]},
@@ -151,7 +157,7 @@ const TYPES=[
  {id:'favs',label:'★ Favoritos',cats:[]}
 ];
 let DATA=null,type='rv',catId='nucleo_global_desarrollado',sort='ranking',dir='desc',query='';
-let favorites=new Set(store.get('favs',[]));
+let favorites=new Set(store.get('favs',[])),openMenu='';
 async function load(){
  DATA=await (await fetch('data.json?v='+Date.now())).json();
  const d=new Date(DATA.updated_at);
@@ -201,12 +207,12 @@ function render(){
    <input id="search" type="search" placeholder="Nombre o ISIN…" autocomplete="off" value="${esc(query)}"></div>
  </div>
  <div class="types"><h3>Tipo de activo</h3>
-  <div class="pills">${TYPES.map(x=>`<button class="pill ${type===x.id?'active':''}"
-   onclick="setType('${x.id}')">${x.label}${x.id==='favs'&&favorites.size?`<span class="count">${favorites.size}</span>`:''}</button>`).join('')}
+  <div class="pills">${TYPES.map(x=>`<span class="pillwrap">
+   <button class="pill ${type===x.id?'active':''}" onclick="pillClick('${x.id}')">${x.label}${x.cats.length>1?' ▾':''}${x.id==='favs'&&favorites.size?`<span class="count">${favorites.size}</span>`:''}</button>
+   ${openMenu===x.id&&x.cats.length>1?`<span class="menu">${x.cats.map(c=>
+    `<button class="${c[0]===catId?'active':''}" onclick="pickCat('${x.id}','${c[0]}')">${c[1]}</button>`).join('')}</span>`:''}
+   </span>`).join('')}
   </div></div>
- ${t.cats.length>1?`<div class="subcat"><select id="subcat">
-   ${t.cats.map(c=>`<option value="${c[0]}" ${c[0]===catId?'selected':''}>${c[1]}</option>`).join('')}
-  </select></div>`:''}
  <div><span class="catTitle">${title}</span></div>
  <div class="tablewrap">${rows.length?`<table><thead><tr>
   <th>Nombre</th><th>ISIN</th><th>Tipo</th><th>Rent. 12M</th><th>Volat. 12M</th>
@@ -235,15 +241,18 @@ function render(){
  $('sort').value=sort;$('dir').value=dir;
  $('sort').onchange=e=>{sort=e.target.value;render();};
  $('dir').onchange=e=>{dir=e.target.value;render();};
- const sub=$('subcat');if(sub)sub.onchange=e=>{catId=e.target.value;render();};
  const s=$('search');
  s.oninput=()=>{query=s.value.trim();const pos=s.selectionStart;render();
   const n=$('search');n.focus();n.setSelectionRange(pos,pos);};
 }
-function setType(id){type=id;query='';
+function pillClick(id){
  const t=TYPES.find(x=>x.id===id);
+ if(t.cats.length>1){openMenu=openMenu===id?'':id;render();return;}
+ type=id;query='';openMenu='';
  if(t.cats.length)catId=t.cats[0][0];
  render();}
+function pickCat(id,cid){type=id;catId=cid;query='';openMenu='';render();}
+document.addEventListener('click',e=>{if(openMenu&&!e.target.closest('.pillwrap')){openMenu='';render();}});
 function toggleFav(key){
  favorites.has(key)?favorites.delete(key):favorites.add(key);
  store.set('favs',[...favorites]);render();
