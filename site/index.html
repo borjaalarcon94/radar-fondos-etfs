@@ -151,13 +151,18 @@ const TYPES=[
   ['nucleo_global_desarrollado','Renta Variable Mundial'],
   ['nucleo_global_total','Mundial con Emergentes'],
   ['rv_eeuu','Renta Variable Americana'],['rv_europa','Renta Variable Europea'],['rv_emergentes','Renta Variable Emergentes'],
-  ['rv_small_caps_global_eeuu','Renta Variable Small/Mid Cap Mundial'],
+  ['rv_small_global','Small Cap Mundial'],['rv_small_eeuu','Small Cap EE. UU.'],
+  ['rv_small_europa','Small Cap Europa'],['rv_small_emergentes','Small Cap Emergentes'],
   ['rv_espana','Renta Variable España'],['rv_japon','Renta Variable Japón'],
   ['rv_china','Renta Variable China'],['rv_india','Renta Variable India'],
   ['calidad_empresarial','Calidad Empresarial'],
-  ['tecnologia_nasdaq','Renta Variable Tecnológicas'],['semiconductores_ia','Semiconductores e IA'],
-  ['salud','Salud'],['defensa','Defensa'],['energia_petroleo','Energía y Petróleo'],
-  ['inmobiliario_reits','Inmobiliario']]},
+  ['nasdaq_eeuu','Nasdaq 100'],['tecnologia_global','Tecnología Global'],
+  ['tecnologia_eeuu','Tecnología EE. UU.'],['semiconductores','Semiconductores'],
+  ['ia_robotica','IA y Robótica'],['ciberseguridad','Ciberseguridad'],
+  ['salud_global','Salud Global'],['salud_eeuu','Salud EE. UU.'],['salud_europa','Salud Europa'],
+  ['defensa','Defensa'],['energia_global','Energía Global'],['energia_eeuu','Energía EE. UU.'],
+  ['energia_europa','Energía Europa'],['inmobiliario_global','Inmobiliario Global'],
+  ['inmobiliario_europa','Inmobiliario Europa']]},
  {id:'dividendos',label:'Dividendos',cats:[
   ['dividendos_global','Dividendos Global'],['dividendos_eeuu','Dividendos EE. UU.'],
   ['dividendos_europa','Dividendos Europa'],['dividendos_emergentes','Dividendos Emergentes'],
@@ -178,12 +183,13 @@ const TYPES=[
   ['recursos_estrategicos','Uranio y Recursos'],
   ['materias_amplias_petroleo','Petróleo y Materias Amplias'],
   ['infraestructura_transicion','Infraestructura y Transición']]},
+ {id:'cripto',label:'Cripto',cats:[['cripto_bitcoin','Bitcoin'],['cripto_ethereum','Ethereum']]},
  {id:'favs',label:'★ Favoritos',cats:[]}
 ];
 let DATA=null,type='rv',catId='nucleo_global_desarrollado',sort='ranking',dir='desc',query='';
 let favorites=new Set(store.get('favs',[])),openMenu='';
 const DEFAULT_HIDDEN_CATS=['nucleo_global_total','rv_espana','rv_japon','rv_china','rv_india',
- 'calidad_empresarial','semiconductores_ia','salud','defensa','energia_petroleo','inmobiliario_reits',
+ 'calidad_empresarial','semiconductores','ia_robotica','salud_eeuu','salud_europa','defensa','energia_eeuu','energia_europa','inmobiliario_europa','rv_small_europa','rv_small_emergentes','tecnologia_eeuu',
  'dividendos_europa','dividendos_emergentes','factores_valor_momentum',
  'rf_high_yield','rf_emergente','rf_inflacion','recursos_estrategicos','infraestructura_transicion'];
 let prefs=store.get('prefs',null)||{hiddenTypes:[],hiddenCats:DEFAULT_HIDDEN_CATS,typeOrder:[],catOrder:{},hiddenCols:[]};

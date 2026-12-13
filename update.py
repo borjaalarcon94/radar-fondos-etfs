@@ -36,9 +36,16 @@ def fetch_chart(symbol):
                     series.append([dt.datetime.fromtimestamp(t, dt.timezone.utc).date().isoformat(), float(p)])
             if len(series) < 60:
                 raise ValueError("historial insuficiente")
+            # Rentabilidad por dividendo: reparto de los últimos 12 meses / precio.
+            divs = (result.get("events") or {}).get("dividends") or {}
+            last_close = (close or [None])[-1]
+            cutoff = ts[-1] - 365*86400 if ts else 0
+            paid = sum(float(v.get("amount", 0)) for v in divs.values()
+                       if int(v.get("date", 0)) >= cutoff)
+            div_yield = paid/last_close if paid and last_close else None
             return {"symbol": symbol, "currency": meta.get("currency", "EUR"),
                     "exchange": meta.get("fullExchangeName") or meta.get("exchangeName"),
-                    "adjusted": bool(adj and any(x is not None for x in adj)),
+                    "adjusted": bool(adj and any(x is not None for x in adj)), "div_yield": div_yield,
                     "series": series, "fetched_at": dt.datetime.now(dt.timezone.utc).isoformat()}
         except Exception as e:
             last = e
@@ -169,7 +176,7 @@ def percentile(values, value, higher=True):
     pct = (below + 0.5*equal) / len(vals) * 100
     return pct if higher else 100-pct
 
-def score_category(items):
+def score_category(items, cid=""):
     # En categorías con pocos candidatos, el percentil exagera diferencias:
     # se encoge hacia 50 según el tamaño (n/(n+3)) para no premiar ruido.
     shrink = len(items) / (len(items) + 3)
@@ -199,6 +206,22 @@ def score_category(items):
         if not x["adjusted"] and x["distribution"] == "Reparto":
             quality = max(0, quality-2)
         parts["Calidad práctica"] = quality
+        if cid.startswith("dividendos"):
+            # En dividendos manda el reparto, sin olvidar rentabilidad total y riesgo:
+            # reparto 20, rentabilidad 28, constancia/eficiencia 18, riesgo 26,
+            # comisiones 8 (ya incluida arriba se reescala), calidad reescalada.
+            parts = {
+                "Reparto (dividendo)": pct("div_yield", x) * 0.20,
+                "Rentabilidad largo plazo": pct(long_key, x) * 0.14,
+                "Rentabilidad 3 años": pct("ann3", x) * 0.08,
+                "Constancia": pct("consistency", x) * 0.12,
+                "Eficiencia riesgo-rentabilidad": efficiency * 0.06,
+                "Volatilidad contenida": pct("vol3", x, False) * 0.10,
+                "Caída máxima contenida": pct("maxdd5", x, True) * 0.12,
+                "Peor año contenido": pct("worst12", x, True) * 0.04,
+                "Comisiones bajas": ter_pct * 0.08,
+                "Calidad práctica": quality * 6/8,
+            }
         total = sum(parts.values())
         provisional = m["history_years"] < 5
         if m["history_years"] < 3:
@@ -265,7 +288,7 @@ def build_payload(previous=None):
             continue
         try:
             series = to_eur(raw, fx)
-            m = metrics(series)
+            m = metrics(series); m["div_yield"] = raw.get("div_yield")
         except Exception as e:
             errors[ticker] = str(e)
             continue
@@ -275,7 +298,7 @@ def build_payload(previous=None):
                             "adjusted": raw["adjusted"], "metrics": m})
     categories = []
     for cid, (group, title, desc) in CATEGORIES.items():
-        items = score_category(by_cat[cid]) if by_cat[cid] else []
+        items = score_category(by_cat[cid], cid) if by_cat[cid] else []
         for x in items:
             old_rank = previous.get((cid, x["ticker"]))
             x["rank_change"] = (old_rank - x["rank"]) if old_rank else None
