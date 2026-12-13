@@ -301,6 +301,7 @@ PRODUCTS = [
 ("factores_valor_momentum","iShares Edge MSCI USA Quality Factor Acc","IUQA.L","IE00BD1F4L20",0.20,"ETF factorial","Acumulación",4),
 ("ia_robotica","ARK Innovation UCITS ETF Acc","ARKK.L","IE000KTTA9E0",0.75,"ETF temático","Acumulación",3),
 ("rf_credito_ig","iShares $ Corp Bond EUR Hedged Acc","LQDE.L","IE00BYT56Y37",0.25,"ETF renta fija","Acumulación",4),
+("mixtos","Dunas Valor Prudente FI","0P00000J0R.F","ES0175437039",0.90,"Fondo mixto activo","Acumulación",4),
 ]
 
 CATEGORIES = {
@@ -316,8 +317,8 @@ CATEGORIES = {
 "rv_india":("Renta variable por región","India","Bolsa india."),
 "rv_espana":("Renta variable por región","España","IBEX 35."),
 "rv_emergentes":("Renta variable por región","Mercados emergentes","China, India, Taiwán, Corea y otros emergentes."),
-"rv_small_global":("Renta variable por región","Small caps global y EE. UU.","Empresas pequeñas del mundo desarrollado y de EE. UU."),
-"rv_small_europa":("Renta variable por región","Small caps Europa y emergentes","Empresas pequeñas europeas y emergentes."),
+"rv_small_global":("Renta variable por región","Small caps global","Empresas pequeñas del mundo desarrollado y de EE. UU."),
+"rv_small_europa":("Renta variable por región","Small caps Europa","Empresas pequeñas europeas y emergentes."),
 # 3. Dividendos
 "dividendos_global":("Dividendos","Dividendos global","Empresas de todo el mundo orientadas a dividendo."),
 "dividendos_eeuu":("Dividendos","Dividendos EE. UU.","Aristócratas del dividendo y calidad con renta en EE. UU."),
@@ -328,8 +329,8 @@ CATEGORIES = {
 "factores_valor_momentum":("Estilos y gestión activa","Valor y momentum","Estrategias factoriales: empresas baratas y tendencias ganadoras."),
 "gestion_activa_global":("Estilos y gestión activa","Gestión activa global","Fondos activos globales comparados entre sí."),
 # 5. Sectores y temas
-"tecnologia_global":("Sectores y temas","Nasdaq y tecnología","Nasdaq 100 y grandes tecnológicas mundiales."),
-"semiconductores":("Sectores y temas","Semiconductores e IA","Chips, inteligencia artificial, robótica y ciberseguridad."),
+"tecnologia_global":("Sectores y temas","Tecnología global","Nasdaq 100 y grandes tecnológicas mundiales."),
+"semiconductores":("Sectores y temas","Semiconductores","Chips, inteligencia artificial, robótica y ciberseguridad."),
 "salud_global":("Sectores y temas","Salud global","Farmacéuticas y salud de todo el mundo."),
 "salud_eeuu":("Sectores y temas","Salud EE. UU.","Salud del S&P 500."),
 "salud_europa":("Sectores y temas","Salud Europa","Salud europea."),
@@ -359,7 +360,7 @@ CATEGORIES = {
 "mineras_cobre":("Materias primas","Mineras de cobre","Productoras de cobre."),
 "cripto_bitcoin":("Cripto","Bitcoin","ETP respaldados por bitcoin físico. No son fondos UCITS: son títulos de deuda del emisor con respaldo en bitcoin."),
 "cripto_ethereum":("Cripto","Ethereum","ETP respaldados por ether físico."),
-"materias_amplias_petroleo":("Diversificadores","Materias primas y petróleo","Cestas amplias de materias primas y ETC de crudo."),
+"materias_amplias_petroleo":("Diversificadores","Materias primas amplias","Cestas amplias de materias primas y ETC de crudo."),
 "rv_small_eeuu":("Renta variable por región","Small caps EE. UU.","Empresas pequeñas estadounidenses."),
 "rv_small_emergentes":("Renta variable por región","Small caps emergentes","Empresas pequeñas emergentes."),
 "nasdaq_eeuu":("Sectores y temas","Nasdaq 100 (EE. UU.)","Las 100 grandes no financieras del Nasdaq."),
