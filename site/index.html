@@ -127,7 +127,7 @@ dialog::backdrop{background:rgba(3,5,20,.72);backdrop-filter:blur(4px)}
 <section class="panel" id="app"></section>
 <section class="method">
 <h2>Cómo se calcula el ranking</h2>
-<p>Cada fondo se compara solo con los de su categoría. La nota, de 0 a 100, pondera <b>rentabilidad y constancia a 3 y 5 años (50)</b>, <b>riesgo (32)</b> —volatilidad, caída máxima y peor año—, <b>comisiones (10)</b> y <b>calidad práctica (8)</b>. En categorías con pocos candidatos la nota se modera para no premiar diferencias pequeñas. Las rentabilidades a 3 y 5 años de la tabla son anualizadas: lo que habría ganado de media cada año.</p>
+<p>Cada fondo se compara solo con los de su categoría. La nota, de 0 a 100, pondera <b>rentabilidad y constancia a largo plazo (50)</b>: 10 años cuando el producto tiene al menos 8 de historial, y 5 años en caso contrario; la caída máxima y la constancia también usan hasta 10 años, <b>riesgo (32)</b> —volatilidad, caída máxima y peor año—, <b>comisiones (10)</b> y <b>calidad práctica (8)</b>. En categorías con pocos candidatos la nota se modera para no premiar diferencias pequeñas. Las rentabilidades a 3, 5 y 10 años de la tabla son anualizadas: lo que habría ganado de media cada año.</p>
 <p id="source"></p>
 <p><b>Antes de contratar:</b> verifica en MyInvestor que el producto sigue disponible, su clase exacta, comisión total, mínimo y documento de datos fundamentales. Las rentabilidades pasadas no garantizan rentabilidades futuras.</p>
 </section>
@@ -235,7 +235,7 @@ function render(){
   </div></div>
  <div><span class="catTitle">${title}</span></div>
  <div class="tablewrap">${rows.length?`<table><thead><tr>
-  <th>Nombre</th><th>ISIN</th><th>Tipo</th><th>YTD</th><th>Rent. 1A</th><th>Rent. 3A</th><th>Rent. 5A</th><th>Volatilidad</th><th>TER</th><th>Ranking</th><th></th>
+  <th>Nombre</th><th>ISIN</th><th>Tipo</th><th>YTD</th><th>Rent. 1A</th><th>Rent. 3A</th><th>Rent. 5A</th><th>Rent. 10A</th><th>Volatilidad</th><th>TER</th><th>Ranking</th><th></th>
  </tr></thead><tbody>
  ${rows.map(({c,p})=>{const key=c.id+'|'+p.ticker,m=p.metrics;return `
  <tr class="${p.rank===1&&!query&&type!=='favs'?'first':''}" onclick="showDetail('${key}')">
@@ -246,7 +246,8 @@ function render(){
   <td data-label="YTD" class="${cls(m.ytd)}">${fmt(m.ytd)}</td>
   <td data-label="Rent. 1A" class="${cls(m.r1)}">${fmt(m.r1)}</td>
   <td data-label="Rent. 3A" class="${cls(m.ann3)}">${fmt(m.ann3)}</td>
-  <td data-label="Rent. 5A" class="${cls(m.ann5)}">${fmt(m.ann5)}</td><td data-label="Volatilidad" class="neu">${fmtPlain(m.vol3)}</td>
+  <td data-label="Rent. 5A" class="${cls(m.ann5)}">${fmt(m.ann5)}</td><td data-label="Rent. 10A" class="${cls(m.ann10)}">${fmt(m.ann10)}</td>
+  <td data-label="Volatilidad" class="neu">${fmtPlain(m.vol3)}</td>
   <td data-label="TER" class="neu">${p.ter.toLocaleString('es-ES')} %</td>
   <td data-label="Ranking"><span class="rankpill">${p.score.toLocaleString('es-ES')}</span></td>
   <td class="starcell"><button class="star ${favorites.has(key)?'on':''}" title="Favorito"

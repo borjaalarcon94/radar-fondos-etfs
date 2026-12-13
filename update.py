@@ -104,7 +104,8 @@ def metrics(series):
     end = series[-1][0]
     ytd = ret(series, start=dt.date(end.year - 1, 12, 31))
     r1, r3, r5 = ret(series, 365), ret(series, 365*3), ret(series, 365*5)
-    a3, a5 = ann(r3, 3), ann(r5, 5)
+    r10 = ret(series, 365*10)
+    a3, a5, a10 = ann(r3, 3), ann(r5, 5), ann(r10, 10)
     # Volatilidad 3 años con rendimientos diarios.
     def volatility(years):
         cutoff = end - dt.timedelta(days=365*years)
@@ -114,7 +115,7 @@ def metrics(series):
     vol = volatility(3)
     vol1, vol5 = volatility(1), volatility(5)
     # Caída máxima 5 años.
-    pts5 = [(d, p) for d, p in series if d >= end - dt.timedelta(days=365*5)]
+    pts5 = [(d, p) for d, p in series if d >= end - dt.timedelta(days=365*10)]
     peak, maxdd = -1, 0
     for _, p in pts5:
         peak = max(peak, p)
@@ -124,7 +125,7 @@ def metrics(series):
     dates = [d for d, _ in series]
     for d, p in pts5:
         j = bisect.bisect_right(dates, d - dt.timedelta(days=365)) - 1
-        if j >= 0 and dates[j] >= end - dt.timedelta(days=365*6):
+        if j >= 0 and dates[j] >= end - dt.timedelta(days=365*11):
             v = p / series[j][1] - 1
             worst12 = v if worst12 is None else min(worst12, v)
     # Constancia: ventanas móviles de 3 años positivas, muestreo mensual.
@@ -150,8 +151,11 @@ def metrics(series):
     sharpe = (a5 - 0.02)/vol if a5 is not None and vol else None
     calmar = a5/abs(maxdd) if a5 is not None and maxdd < 0 else None
     years = (end - series[0][0]).days/365.25
+    # Rentabilidad anualizada de largo plazo: 10 años o todo el historial si es >=8.
+    if a10 is None and years >= 8:
+        a10 = (series[-1][1]/series[0][1]) ** (1/years) - 1
     return {"ytd": ytd, "r1": r1, "r3": r3, "r5": r5, "ann3": a3, "ann5": a5,
-            "vol1": vol1, "vol3": vol, "vol5": vol5, "maxdd5": maxdd, "worst12": worst12,
+            "vol1": vol1, "vol3": vol, "vol5": vol5, "r10": r10, "ann10": a10, "maxdd5": maxdd, "worst12": worst12,
             "consistency": consistency, "calendar": cal, "sharpe": sharpe,
             "calmar": calmar, "history_years": years, "last_date": end.isoformat(),
             "last_price_eur": series[-1][1]}
@@ -178,8 +182,9 @@ def score_category(items):
         efficiency = (pct("sharpe", x) + pct("calmar", x)) / 2
         # Pesos: rentabilidad y constancia 50, riesgo 32, comisiones 10, calidad 8.
         ter_pct = 50 + (percentile([y["ter"] for y in items], x["ter"], False) - 50) * shrink
+        long_key = "ann10" if m["history_years"] >= 8 else "ann5"
         parts = {
-            "Rentabilidad 5 años": pct("ann5", x) * 0.16,
+            "Rentabilidad largo plazo": pct(long_key, x) * 0.16,
             "Rentabilidad 3 años": pct("ann3", x) * 0.10,
             "Constancia": pct("consistency", x) * 0.12,
             "Momento reciente": recent * 0.04,
@@ -205,7 +210,7 @@ def score_category(items):
         x["components"] = {k: round(v, 1) for k, v in parts.items()}
         # Fortalezas/debilidades relativas para explicar sin IA.
         rel = {
-            "rentabilidad a 5 años": pct("ann5", x), "rentabilidad a 3 años": pct("ann3", x),
+            "rentabilidad a largo plazo": pct("ann10" if m["history_years"] >= 8 else "ann5", x), "rentabilidad a 3 años": pct("ann3", x),
             "constancia": pct("consistency", x), "volatilidad contenida": pct("vol3", x, False),
             "caída máxima contenida": pct("maxdd5", x), "comisiones bajas": ter_pct,
             "eficiencia riesgo-rentabilidad": efficiency,
