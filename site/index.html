@@ -376,6 +376,17 @@ function showDetail(key){
  d.showModal();
 }
 load().catch(()=>$('app').innerHTML='<div class="empty">No se pudieron cargar los datos. Recarga la página en unos minutos.</div>');
+// Autocomprobación de versión: si el navegador sirve una copia antigua,
+// se recarga sola con la nueva. Así no hay que borrar caché a mano.
+(async()=>{try{
+ const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});
+ const html=await r.text();
+ const m=html.match(/name="build" content="(\d+)"/);
+ if(m&&m[1]!=='1797200376'&&!sessionStorage.getItem('reloaded-'+m[1])){
+  sessionStorage.setItem('reloaded-'+m[1],'1');
+  location.replace(location.pathname+'?v='+m[1]);
+ }
+}catch(e){}})();
 </script>
 </body>
 </html>
