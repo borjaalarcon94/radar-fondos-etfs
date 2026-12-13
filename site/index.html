@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797201807">
+<meta name="build" content="1797202169">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/png" href="favicon.png">
@@ -249,7 +249,8 @@ function render(){
    <select id="sort">
     <option value="ranking">Ranking</option><option value="r5">Rentabilidad 5A</option>
     <option value="r3">Rentabilidad 3A</option><option value="r12">Rentabilidad 12M</option>
-    <option value="vol">Volatilidad</option><option value="ter">Comisiones</option>
+    <option value="r10">Rentabilidad 10A</option><option value="ytd">YTD</option>
+    <option value="reparto">Reparto anual</option><option value="vol">Volatilidad</option><option value="ter">Comisiones</option>
    </select>
    <select id="dir"><option value="desc">Descendente</option><option value="asc">Ascendente</option></select>
   </div></div>
@@ -264,6 +265,7 @@ function render(){
    </span>`).join('')}
   </div></div>
  <div><span class="catTitle">${title}</span></div>
+ ${!query&&type!=='favs'?`<p style="color:var(--muted);font-size:13.5px;margin:10px 2px 0">${esc(DATA.categories.find(c=>c.id===catId)?.description||'')}</p>`:''}
  <div class="tablewrap">${rows.length?`<table><thead><tr>
   <th>Nombre</th><th data-col="isin">ISIN</th><th data-col="tipo">Tipo</th><th data-col="ytd">YTD</th><th data-col="r1">Rent. 1A</th><th data-col="r3">Rent. 3A</th><th data-col="r5">Rent. 5A</th><th data-col="r10">Rent. 10A</th><th data-col="vol">Volatilidad</th>${catId.startsWith('dividendos')?'<th data-col="reparto">Reparto anual</th>':''}<th data-col="ter">TER</th><th>Ranking</th><th></th>
  </tr></thead><tbody>
@@ -368,6 +370,7 @@ function showDetail(key){
   <div class="kpi"><span>12 meses</span><b class="${cls(m.r1)}">${fmt(m.r1)}</b></div>
   <div class="kpi"><span>3A anual</span><b class="${cls(m.ann3)}">${fmt(m.ann3)}</b></div>
   <div class="kpi"><span>5A anual</span><b class="${cls(m.ann5)}">${fmt(m.ann5)}</b></div>
+  ${m.div_yield!=null?`<div class="kpi"><span>Reparto anual</span><b style="color:var(--gold)">${fmt(m.div_yield)}</b></div>`:''}
   <div class="kpi"><span>Caída máxima</span><b class="neg">${fmt(m.maxdd5)}</b></div>
  </div>
  ${years.length?`<h3 style="margin:20px 0 4px">Rentabilidad por años (últimos 10)</h3>
