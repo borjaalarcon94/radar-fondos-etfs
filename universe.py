@@ -302,6 +302,12 @@ PRODUCTS = [
 ("ia_robotica","ARK Innovation UCITS ETF Acc","ARKK.L","IE000KTTA9E0",0.75,"ETF temático","Acumulación",3),
 ("rf_credito_ig","iShares $ Corp Bond EUR Hedged Acc","LQDE.L","IE00BYT56Y37",0.25,"ETF renta fija","Acumulación",4),
 ("mixtos_defensivos","Dunas Valor Prudente FI","0P00000J0R.F","ES0175437039",0.90,"Fondo mixto activo","Acumulación",4),
+("gestion_activa_global","Comgest Growth World EUR Acc","0P000102GE.F","IE00BD5HXJ66",1.10,"Fondo activo","Acumulación",4),
+("gestion_activa_global","Robeco Global Consumer Trends D EUR","LU0187079347.LU","LU0187079347",1.46,"Fondo activo","Acumulación",4),
+("gestion_activa_global","Capital Group New Perspective B EUR","Y560.MU","LU1295551144",1.50,"Fondo activo","Acumulación",5),
+("gestion_activa_global","Guardcap Global Equity I EUR","0P0001CSKQ.F","IE00BYQ67K80",0.90,"Fondo activo","Acumulación",3),
+("gestion_activa_espanola","Cobas Selección FI B","0P0001LFVN.F","ES0119199026",1.56,"Fondo activo","Acumulación",4),
+("gestion_activa_espanola","Magallanes Microcaps Europe FI","0P0001572Y.F","ES0159259029",1.84,"Fondo activo","Acumulación",3),
 ]
 
 CATEGORIES = {
