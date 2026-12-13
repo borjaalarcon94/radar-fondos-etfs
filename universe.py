@@ -215,7 +215,6 @@ PRODUCTS = [
 ("petroleo_brent_wti","WisdomTree Brent Crude Oil ETC","BRNT.L","JE00B78CGV99",0.49,"ETC petróleo","Acumulación",3),
 ("petroleo_brent_wti","WisdomTree WTI Crude Oil ETC","CRUD.L","JE00B78CGW07",0.49,"ETC petróleo","Acumulación",3),
 # Gestión activa global
-("gestion_activa_global","Fundsmith Equity T USD Acc","0P0001NS39","LU0690375182",0.96,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","Seilern World Growth EUR H R","0P0000GACF.F","IE00B2NXKW18",1.71,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","GuardCap Global Equity I EUR Acc","0P000171IN.F","IE00BYQ67K80",0.85,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Morgan Stanley Global Brands I EUR Acc","0P00036CK7.F","LU2295317960",0.85,"Fondo activo","Acumulación",5),
@@ -382,8 +381,6 @@ CATEGORIES = {
 "oro_plata":("Materias primas","Oro y plata juntos","Cestas de metales preciosos con oro y plata en un solo producto."),
 "petroleo_brent_wti":("Materias primas","Petróleo Brent y WTI","ETC sobre el precio del crudo. Ojo al coste de renovar futuros (contango)."),
 "gas_natural":("Materias primas","Gas natural","ETC sobre futuros de gas natural: muy volátil."),
-"agricultura":("Materias primas","Agricultura","Cesta de materias primas agrícolas."),
-"platino":("Materias primas","Platino físico","ETC respaldado por platino físico."),
 "finanzas_global":("Sectores y temas","Finanzas global","Bancos y aseguradoras de todo el mundo."),
 "finanzas_eeuu":("Sectores y temas","Finanzas EE. UU.","Sector financiero del S&P 500."),
 "industriales_global":("Sectores y temas","Industriales global","Industria de todo el mundo."),
@@ -392,5 +389,4 @@ CATEGORIES = {
 "consumo_eeuu":("Sectores y temas","Consumo EE. UU.","Consumo discrecional del S&P 500."),
 "utilities_global":("Sectores y temas","Utilities global","Eléctricas y servicios públicos mundiales."),
 "utilities_eeuu":("Sectores y temas","Utilities EE. UU.","Utilities del S&P 500."),
-"inmobiliario_eeuu":("Sectores y temas","Inmobiliario EE. UU.","REITs estadounidenses."),
 }
