@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar de fondos y ETFs</title>
+<meta name="description" content="Top 10 de fondos y ETFs por categoría, con puntuación de rentabilidad, constancia, riesgo y comisiones.">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--text:#17202a;--muted:#667085;--line:#dfe5ec;--accent:#0b6e4f;--accent2:#e7f4ef;--bad:#b42318;--gold:#9a6a00}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+header{background:#10251f;color:white;padding:34px 20px 26px}.wrap{max-width:1180px;margin:auto}
+h1{margin:0 0 8px;font-size:clamp(28px,5vw,46px);letter-spacing:-.03em}.sub{max-width:820px;color:#cfe3da;line-height:1.55}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.pill{border:1px solid #ffffff33;border-radius:999px;padding:7px 11px;font-size:13px;color:#e8f3ee}
+main{padding:22px 16px 50px}.toolbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);padding:12px 0}
+.controls{display:grid;grid-template-columns:1fr 220px 220px;gap:10px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;font-size:15px}
+.group{margin:30px 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);font-weight:800}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:14px 0;overflow:hidden;box-shadow:0 4px 18px #1018280a}
+.cathead{padding:18px 18px 12px;display:flex;justify-content:space-between;gap:16px}.cat h2{margin:0;font-size:22px}.desc{color:var(--muted);margin:5px 0 0;line-height:1.45}
+.count{white-space:nowrap;color:var(--muted);font-size:13px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:900px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:right;padding:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}td{padding:12px 10px;border-bottom:1px solid #edf1f5;text-align:right;vertical-align:top}
+tr.top{background:linear-gradient(90deg,#fff8e6,white)}.rank{font-weight:900;font-size:18px}.name{font-weight:750;line-height:1.3}.small{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+.score{display:inline-block;background:var(--accent2);color:var(--accent);font-weight:900;border-radius:999px;padding:5px 9px}.pos{color:var(--accent);font-weight:700}.neg{color:var(--bad);font-weight:700}
+.why{max-width:330px;text-align:left;color:#344054;line-height:1.45;font-size:13px}.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 7px;margin:2px 2px 0 0;font-size:11px;color:var(--muted)}
+button{border:1px solid var(--line);background:white;border-radius:10px;padding:7px 9px;cursor:pointer}button:hover{border-color:var(--accent);color:var(--accent)}
+.method{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:28px;line-height:1.6}.method h2{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.box{background:var(--accent2);border-radius:14px;padding:14px}.box b{font-size:24px;color:var(--accent)}
+.reserve{padding:12px 18px;color:var(--muted);font-size:13px}.hidden{display:none!important}.empty{padding:30px;text-align:center;color:var(--muted)}
+#compare{position:fixed;right:16px;bottom:16px;z-index:10;background:#10251f;color:white;border-radius:14px;padding:12px;box-shadow:0 12px 35px #0004;max-width:360px}
+#compare button{background:white;color:#10251f;margin-top:8px}
+dialog{border:0;border-radius:18px;max-width:760px;width:calc(100% - 28px);padding:22px}dialog::backdrop{background:#0008}
+@media(max-width:760px){.controls{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.cathead{display:block}.count{margin-top:8px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Radar de fondos y ETFs</h1>
+<div class="sub">Top 10 por categoría para construir cartera con criterio: rentabilidad a 3 y 5 años, constancia, volatilidad, caída máxima y comisiones. Actualización diaria automática, sin ruido intradía.</div>
+<div class="meta"><span class="pill" id="updated">Cargando datos…</span><span class="pill">Rentabilidades en euros</span><span class="pill">Universo curado</span><span class="pill">No es recomendación de inversión</span></div>
+</div></header>
+<main class="wrap">
+<div class="toolbar"><div class="controls">
+<input id="search" placeholder="Buscar fondo, ETF, ISIN o ticker…">
+<select id="group"><option value="">Todos los bloques</option></select>
+<select id="type"><option value="">Fondos y ETFs</option><option>ETF</option><option>Fondo</option><option>Reparto</option><option>Acumulación</option></select>
+</div></div>
+<div id="app"><div class="empty">Cargando rankings…</div></div>
+<section class="method">
+<h2>Cómo se calcula la nota</h2>
+<div class="grid">
+<div class="box"><b>45</b><br>Rentabilidad y constancia<br><span class="small">5 años, 3 años, años positivos, ventanas móviles y un poco de momento reciente.</span></div>
+<div class="box"><b>35</b><br>Riesgo<br><span class="small">Volatilidad, caída máxima y peor ventana de 12 meses.</span></div>
+<div class="box"><b>10</b><br>Comisiones<br><span class="small">TER anual comparado dentro de la categoría.</span></div>
+<div class="box"><b>10</b><br>Calidad práctica<br><span class="small">Tamaño/liquidez estimada, historial y frescura del dato.</span></div>
+</div>
+<p>La nota es relativa: un 80 en monetarios no significa lo mismo que un 80 en tecnología. Sirve para elegir dentro de cada categoría, no para comparar categorías entre sí. Los productos con menos de 5 años llevan nota provisional y techo de puntuación; con menos de 3 años, techo aún menor.</p>
+<p id="source"></p>
+<p><strong>Antes de contratar:</strong> verifica en MyInvestor que el producto sigue disponible, su clase exacta, comisión total, mínimo y documento de datos fundamentales. Las rentabilidades pasadas no garantizan rentabilidades futuras.</p>
+</section>
+</main>
+<div id="compare" class="hidden"></div>
+<dialog id="detail"></dialog>
+<script>
+const fmtPct=v=>v==null?'—':(v>=0?'+':'')+(v*100).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
+const cls=v=>v==null?'':v>=0?'pos':'neg';
+let DATA=null, selected=new Map();
+async function load(){
+ DATA=await (await fetch('data.json?v='+Date.now())).json();
+ const d=new Date(DATA.updated_at);
+ document.getElementById('updated').textContent='Actualizado: '+d.toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'});
+ document.getElementById('source').textContent=DATA.methodology.source+' '+DATA.methodology.warning;
+ const groups=[...new Set(DATA.categories.map(c=>c.group))];
+ document.getElementById('group').innerHTML='<option value="">Todos los bloques</option>'+groups.map(g=>`<option>${g}</option>`).join('');
+ render();
+}
+function matches(p,q,type){
+ const text=(p.name+' '+p.ticker+' '+p.isin+' '+p.type).toLowerCase();
+ return (!q||text.includes(q)) && (!type || p.type.includes(type) || p.distribution===type);
+}
+function render(){
+ const q=document.getElementById('search').value.trim().toLowerCase();
+ const g=document.getElementById('group').value, type=document.getElementById('type').value;
+ let html='', lastGroup='';
+ for(const c of DATA.categories){
+  if(g&&c.group!==g) continue;
+  const products=c.products.filter(p=>matches(p,q,type));
+  if(!products.length) continue;
+  if(c.group!==lastGroup){html+=`<div class="group">${c.group}</div>`;lastGroup=c.group;}
+  html+=`<section class="cat"><div class="cathead"><div><h2>${c.title}</h2><p class="desc">${c.description}</p></div><div class="count">${c.candidates} candidatos analizados</div></div>
+  <div class="tablewrap"><table><thead><tr><th># Producto</th><th>Nota</th><th>YTD</th><th>1 año</th><th>3 años</th><th>5 años</th><th>Volatilidad</th><th>Caída máx.</th><th>TER</th><th>Por qué está aquí</th><th></th></tr></thead><tbody>`;
+  for(const p of products){
+   const m=p.metrics, key=c.id+'|'+p.ticker;
+   html+=`<tr class="${p.rank===1?'top':''}"><td><span class="rank">${p.rank}</span> <span class="name">${p.name}</span>
+   <div class="small">${p.isin} · ${p.ticker} · dato ${m.last_date}</div>
+   <span class="badge">${p.type}</span><span class="badge">${p.distribution}</span>${p.provisional?'<span class="badge">nota provisional</span>':''}</td>
+   <td><span class="score">${p.score.toLocaleString('es-ES')}</span>${p.rank_change?`<div class="small">${p.rank_change>0?'▲':'▼'} ${Math.abs(p.rank_change)}</div>`:''}</td>
+   <td class="${cls(m.ytd)}">${fmtPct(m.ytd)}</td><td class="${cls(m.r1)}">${fmtPct(m.r1)}</td><td class="${cls(m.r3)}">${fmtPct(m.r3)}</td><td class="${cls(m.r5)}">${fmtPct(m.r5)}</td>
+   <td>${m.vol3==null?'—':fmtPct(m.vol3).replace('+','')}</td><td class="neg">${fmtPct(m.maxdd5)}</td><td>${p.ter.toLocaleString('es-ES')}%</td>
+   <td class="why">${p.why}</td><td><button onclick="toggleCompare('${key}')">Comparar</button><br><button style="margin-top:6px" onclick="showDetail('${key}')">Detalle</button></td></tr>`;
+  }
+  html+='</tbody></table></div>';
+  if(c.reserve?.length) html+=`<div class="reserve">En reserva: ${c.reserve.map(p=>`${p.rank}. ${p.name} (${p.score})`).join(' · ')}</div>`;
+  html+='</section>';
+ }
+ document.getElementById('app').innerHTML=html||'<div class="empty">Sin resultados con esos filtros.</div>';
+}
+function findProduct(key){const [cid,ticker]=key.split('|');const c=DATA.categories.find(x=>x.id===cid);return {c,p:c.products.find(x=>x.ticker===ticker)};}
+function toggleCompare(key){
+ if(selected.has(key)) selected.delete(key); else {if(selected.size>=4){alert('Máximo 4 productos para comparar.');return;} selected.set(key,findProduct(key));}
+ const box=document.getElementById('compare');
+ if(!selected.size){box.classList.add('hidden');return;}
+ box.classList.remove('hidden');
+ box.innerHTML='<b>Comparando</b><br>'+[...selected.values()].map(x=>x.p.name).join('<br>')+'<br><button onclick="showCompare()">Ver comparación</button> <button onclick="selected.clear();toggleCompare(\'\')">Limpiar</button>';
+}
+function showCompare(){
+ const rows=[['Nota',x=>x.p.score],['YTD',x=>fmtPct(x.p.metrics.ytd)],['1 año',x=>fmtPct(x.p.metrics.r1)],['3 años',x=>fmtPct(x.p.metrics.r3)],['5 años',x=>fmtPct(x.p.metrics.r5)],['Volatilidad',x=>fmtPct(x.p.metrics.vol3)],['Caída máxima',x=>fmtPct(x.p.metrics.maxdd5)],['TER',x=>x.p.ter+'%'],['Categoría',x=>x.c.title]];
+ const d=document.getElementById('detail');
+ d.innerHTML='<h2>Comparación</h2><div class="tablewrap"><table><tr><th></th>'+[...selected.values()].map(x=>`<th>${x.p.name}</th>`).join('')+'</tr>'+
+ rows.map(r=>'<tr><td><b>'+r[0]+'</b></td>'+[...selected.values()].map(x=>`<td>${r[1](x)}</td>`).join('')+'</tr>').join('')+'</table></div><p><button onclick="detail.close()">Cerrar</button></p>';
+ d.showModal();
+}
+function showDetail(key){
+ const {c,p}=findProduct(key),m=p.metrics,d=document.getElementById('detail');
+ d.innerHTML=`<h2>${p.rank}. ${p.name}</h2><p>${c.title} · ${p.type} · ${p.distribution}<br><span class="small">${p.isin} · ${p.ticker} · ${p.exchange||''} · dato ${m.last_date}</span></p>
+ <p><span class="score">Nota ${p.score}</span></p><p>${p.why}</p>
+ <div class="tablewrap"><table><tr><th>YTD</th><th>1 año</th><th>3 años</th><th>5 años</th><th>Volatilidad</th><th>Caída máxima</th><th>TER</th></tr>
+ <tr><td>${fmtPct(m.ytd)}</td><td>${fmtPct(m.r1)}</td><td>${fmtPct(m.r3)}</td><td>${fmtPct(m.r5)}</td><td>${fmtPct(m.vol3)}</td><td>${fmtPct(m.maxdd5)}</td><td>${p.ter}%</td></tr></table></div>
+ <h3>Desglose de la nota</h3>${Object.entries(p.components).map(([k,v])=>`<div>${k}: <b>${v}</b></div>`).join('')}
+ <p class="small">Historial usado: ${m.history_years.toFixed(1)} años. Constancia: ${m.consistency==null?'—':Math.round(m.consistency*100)+' % de ventanas/años positivos'}.</p>
+ <button onclick="detail.close()">Cerrar</button>`;
+ d.showModal();
+}
+for(const id of ['search','group','type']) document.getElementById(id).addEventListener('input',render);
+load().catch(e=>document.getElementById('app').innerHTML='<div class="empty">No se pudieron cargar los datos.</div>');
+</script>
+</body></html>
