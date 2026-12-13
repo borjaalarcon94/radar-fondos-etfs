@@ -198,11 +198,11 @@ PRODUCTS = [
 ("rf_emergente","iShares EM Local Government Bond Dist","IEML.L","IE00B5M4WH52",0.50,"ETF renta fija","Acumulación",4),
 ("rf_emergente","VanEck J.P. Morgan EM Local Currency Bond Acc","EMLC.L","IE00BDS67326",0.30,"ETF renta fija","Acumulación",3),
 # Mixtos
-("mixtos","Vanguard LifeStrategy 20% Equity Acc","V20A.DE","IE00BMVB5K07",0.25,"ETF mixto","Acumulación",5),
-("mixtos","Vanguard LifeStrategy 40% Equity Acc","V40A.DE","IE00BMVB5M21",0.25,"ETF mixto","Acumulación",5),
-("mixtos","Vanguard LifeStrategy 60% Equity Acc","V60A.DE","IE00BMVB5P51",0.25,"ETF mixto","Acumulación",5),
-("mixtos","Vanguard LifeStrategy 80% Equity Acc","V80A.DE","IE00BMVB5R75",0.25,"ETF mixto","Acumulación",5),
-("mixtos","Xtrackers Portfolio 1C","XQUI.DE","LU0397221945",0.70,"ETF mixto","Acumulación",3),
+("mixtos_defensivos","Vanguard LifeStrategy 20% Equity Acc","V20A.DE","IE00BMVB5K07",0.25,"ETF mixto","Acumulación",5),
+("mixtos_defensivos","Vanguard LifeStrategy 40% Equity Acc","V40A.DE","IE00BMVB5M21",0.25,"ETF mixto","Acumulación",5),
+("mixtos_dinamicos","Vanguard LifeStrategy 60% Equity Acc","V60A.DE","IE00BMVB5P51",0.25,"ETF mixto","Acumulación",5),
+("mixtos_dinamicos","Vanguard LifeStrategy 80% Equity Acc","V80A.DE","IE00BMVB5R75",0.25,"ETF mixto","Acumulación",5),
+("mixtos_dinamicos","Xtrackers Portfolio 1C","XQUI.DE","LU0397221945",0.70,"ETF mixto","Acumulación",3),
 # Materias primas físicas
 ("oro_fisico","iShares Physical Gold ETC","EGLN.L","IE00B4ND3602",0.12,"ETC físico","Acumulación",5),
 ("oro_fisico","Invesco Physical Gold ETC","SGLD.L","IE00B579F325",0.12,"ETC físico","Acumulación",5),
@@ -235,10 +235,10 @@ PRODUCTS = [
 ("dividendos_emergentes","Fidelity Emerging Markets Quality Income Acc","FEMI.L","IE00BYXVGW17",0.50,"ETF dividendos","Acumulación",3),
 ("mineras_cobre","Global X Copper Miners Acc","COPX.L","IE00BFG3L664",0.65,"ETF sectorial","Acumulación",3),
 ("defensa","Amundi Stoxx Europe Defense Acc","DEFS.PA","LU3049411035",0.35,"ETF temático","Acumulación",2),
-("mixtos","Vanguard LifeStrategy 20% Equity Dist","V20D.DE","IE00BMVB5L14",0.25,"ETF mixto","Reparto",5),
-("mixtos","Vanguard LifeStrategy 40% Equity Dist","V40D.DE","IE00BMVB5N38",0.25,"ETF mixto","Reparto",5),
-("mixtos","Vanguard LifeStrategy 60% Equity Dist","V60D.DE","IE00BMVB5Q68",0.25,"ETF mixto","Reparto",5),
-("mixtos","Vanguard LifeStrategy 80% Equity Dist","V80D.DE","IE00BMVB5S82",0.25,"ETF mixto","Reparto",5),
+("mixtos_defensivos","Vanguard LifeStrategy 20% Equity Dist","V20D.DE","IE00BMVB5L14",0.25,"ETF mixto","Reparto",5),
+("mixtos_defensivos","Vanguard LifeStrategy 40% Equity Dist","V40D.DE","IE00BMVB5N38",0.25,"ETF mixto","Reparto",5),
+("mixtos_dinamicos","Vanguard LifeStrategy 60% Equity Dist","V60D.DE","IE00BMVB5Q68",0.25,"ETF mixto","Reparto",5),
+("mixtos_dinamicos","Vanguard LifeStrategy 80% Equity Dist","V80D.DE","IE00BMVB5S82",0.25,"ETF mixto","Reparto",5),
 ("recursos_estrategicos","VanEck S&P Global Mining Acc","GDIG.L","IE00BDFBTQ78",0.50,"ETF sectorial","Acumulación",3),
 ("plata_fisica","Invesco Physical Silver ETC","8PSB.DE","IE00B43VDT70",0.19,"ETC físico","Acumulación",5),
 ("plata_fisica","Xtrackers Physical Silver ETC EUR","XAD6.DE","DE000A1E0HS6",0.40,"ETC físico","Acumulación",4),
@@ -275,8 +275,8 @@ PRODUCTS = [
 ("gestion_activa_espanola","Numantia Patrimonio Global FI","0P000168OI.F","ES0173311103",1.40,"Fondo activo","Acumulación",3),
 ("gestion_activa_global","Fundsmith Equity Fund T EUR Acc","0P0000WEK5.F","LU0690375182",1.12,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","Seilern World Growth EUR U R","0P0000J36P.F","LU0368555768",1.71,"Fondo activo","Acumulación",4),
-("mixtos","Flossbach von Storch Multiple Opportunities II RT","0P00012NDA.F","LU1038809395",1.62,"Fondo mixto activo","Acumulación",5),
-("mixtos","Cartesio X FI","0P00000TJ8.F","ES0116567035",0.90,"Fondo mixto activo","Acumulación",4),
+("mixtos_dinamicos","Flossbach von Storch Multiple Opportunities II RT","0P00012NDA.F","LU1038809395",1.62,"Fondo mixto activo","Acumulación",5),
+("mixtos_defensivos","Cartesio X FI","0P00000TJ8.F","ES0116567035",0.90,"Fondo mixto activo","Acumulación",4),
 ("rf_flexible","PIMCO GIS Income E EUR Hedged Acc","0P0000X9O0","IE00B87KCF77",1.45,"Fondo renta fija activo","Acumulación",5),
 ("rf_flexible","JPM Global Bond Opportunities A EUR Hedged","0P0000YL2Z.F","LU0890597635",1.15,"Fondo renta fija activo","Acumulación",4),
 # Reparto con opciones (covered call) y materias primas nuevas
@@ -301,14 +301,14 @@ PRODUCTS = [
 ("factores_valor_momentum","iShares Edge MSCI USA Quality Factor Acc","IUQA.L","IE00BD1F4L20",0.20,"ETF factorial","Acumulación",4),
 ("ia_robotica","ARK Innovation UCITS ETF Acc","ARKK.L","IE000KTTA9E0",0.75,"ETF temático","Acumulación",3),
 ("rf_credito_ig","iShares $ Corp Bond EUR Hedged Acc","LQDE.L","IE00BYT56Y37",0.25,"ETF renta fija","Acumulación",4),
-("mixtos","Dunas Valor Prudente FI","0P00000J0R.F","ES0175437039",0.90,"Fondo mixto activo","Acumulación",4),
+("mixtos_defensivos","Dunas Valor Prudente FI","0P00000J0R.F","ES0175437039",0.90,"Fondo mixto activo","Acumulación",4),
 ]
 
 CATEGORIES = {
 # 1. Núcleo de cartera: la base sobre la que construir
 "nucleo_global_desarrollado":("Núcleo de cartera","Global desarrollado","Países desarrollados de todo el mundo, sin emergentes. La base clásica de una cartera."),
 "nucleo_global_total":("Núcleo de cartera","Global total con emergentes","Desarrollados y emergentes en un solo producto: casi todo el mercado mundial."),
-"mixtos":("Núcleo de cartera","Carteras mixtas todo en uno","Acciones y bonos ya combinados (20 %, 40 %, 60 % u 80 % en bolsa). Para quien quiere una sola posición."),
+"mixtos_dinamicos":("Núcleo de cartera","Carteras mixtas todo en uno","Acciones y bonos ya combinados (20 %, 40 %, 60 % u 80 % en bolsa). Para quien quiere una sola posición."),
 # 2. Renta variable por región
 "rv_eeuu":("Renta variable por región","EE. UU.","S&P 500 y mercado estadounidense amplio."),
 "rv_europa":("Renta variable por región","Europa","Europa desarrollada y zona euro."),
@@ -390,4 +390,5 @@ CATEGORIES = {
 "consumo_eeuu":("Sectores y temas","Consumo EE. UU.","Consumo discrecional del S&P 500."),
 "utilities_global":("Sectores y temas","Utilities global","Eléctricas y servicios públicos mundiales."),
 "utilities_eeuu":("Sectores y temas","Utilities EE. UU.","Utilities del S&P 500."),
+"mixtos_defensivos":("Núcleo de cartera","Mixtos defensivos","Poca bolsa (20-40 %) y mucha renta fija: para perfiles conservadores."),
 }
