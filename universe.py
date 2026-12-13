@@ -262,11 +262,24 @@ PRODUCTS = [
 ("ciberseguridad","Rize Cybersecurity & Data Privacy Acc","CYBR.L","IE00BJXRZ273",0.45,"ETF temático","Acumulación",3),
 ("cripto_bitcoin","CoinShares Physical Bitcoin ETP","BITC.SW","GB00BLD4ZL17",0.15,"ETP bitcoin","Acumulación",5),
 ("cripto_bitcoin","WisdomTree Physical Bitcoin ETP","BTCW.SW","GB00BJYDH287",0.15,"ETP bitcoin","Acumulación",5),
-("cripto_bitcoin","21Shares Bitcoin Core ETP","CBTC.SW","CH1199067674",0.10,"ETP bitcoin","Acumulación",4),
 ("cripto_bitcoin","21Shares Bitcoin ETP","ABTC.SW","CH0454664001",1.49,"ETP bitcoin","Acumulación",4),
 ("cripto_bitcoin","Bitwise Physical Bitcoin ETC","BTCE.SW","DE000A27Z304",2.00,"ETP bitcoin","Acumulación",4),
 ("cripto_ethereum","21Shares Ethereum ETP","AETH.SW","CH0454664027",1.49,"ETP ethereum","Acumulación",3),
 ("cripto_ethereum","CoinShares Physical Ethereum ETP","ETHE.SW","GB00BLD4ZM24",0.15,"ETP ethereum","Acumulación",4),
+# Gestión activa conocida, mixtos y renta fija flexible
+("gestion_activa_espanola","Cobas Internacional FI C","0P00019W2R.F","ES0119199000",1.56,"Fondo activo","Acumulación",5),
+("gestion_activa_espanola","Azvalor Internacional FI","0P00016YQ5.F","ES0112611001",1.84,"Fondo activo","Acumulación",5),
+("gestion_activa_espanola","Magallanes European Equity FI","0P0001572X.F","ES0159259011",1.84,"Fondo activo","Acumulación",4),
+("gestion_activa_espanola","True Value FI","0P00011MD7.F","ES0180792006",1.35,"Fondo activo","Acumulación",4),
+("gestion_activa_espanola","Bestinver Internacional FI","0P00000P2J.F","ES0114673033",1.80,"Fondo activo","Acumulación",4),
+("gestion_activa_espanola","Valentum FI","0P000125T9.F","ES0182769002",1.35,"Fondo activo","Acumulación",3),
+("gestion_activa_espanola","Numantia Patrimonio Global FI","0P000168OI.F","ES0173311103",1.40,"Fondo activo","Acumulación",3),
+("gestion_activa_global","Fundsmith Equity Fund T EUR Acc","0P0000WEK5.F","LU0690375182",1.12,"Fondo activo","Acumulación",5),
+("gestion_activa_global","Seilern World Growth EUR U R","0P0000J36P.F","LU0368555768",1.71,"Fondo activo","Acumulación",4),
+("mixtos","Flossbach von Storch Multiple Opportunities II RT","0P00012NDA.F","LU1038809395",1.62,"Fondo mixto activo","Acumulación",5),
+("mixtos","Cartesio X FI","0P00000TJ8.F","ES0116567035",0.90,"Fondo mixto activo","Acumulación",4),
+("rf_flexible","PIMCO GIS Income E EUR Hedged Acc","0P0000X9O0","IE00B87KCF77",1.45,"Fondo renta fija activo","Acumulación",5),
+("rf_flexible","JPM Global Bond Opportunities A EUR Hedged","0P0000YL2Z.F","LU0890597635",1.15,"Fondo renta fija activo","Acumulación",4),
 ]
 
 CATEGORIES = {
@@ -341,4 +354,6 @@ CATEGORIES = {
 "mineras_cobre":("Materias primas","Mineras de cobre","Productoras de cobre."),
 "cripto_bitcoin":("Cripto","Bitcoin","ETP respaldados por bitcoin físico. No son fondos UCITS."),
 "cripto_ethereum":("Cripto","Ethereum","ETP respaldados por ether físico."),
+"gestion_activa_espanola":("Estilos y gestión activa","Gestión activa española","Cobas, Azvalor, Magallanes, True Value y otras gestoras españolas conocidas."),
+"rf_flexible":("Renta fija","Renta fija flexible","Fondos activos de bonos que buscan rentabilidad ajustando duración y crédito."),
 }

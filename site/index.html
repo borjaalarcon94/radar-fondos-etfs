@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797201117">
+<meta name="build" content="1797201807">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/png" href="favicon.png">
@@ -55,13 +55,13 @@ background:#0c1338;border:1px solid rgba(46,230,168,.45);border-radius:14px;padd
 .subcat select{min-width:min(420px,100%);text-align:center;font-weight:700}
 .catTitle{display:inline-block;margin:20px 0 0;padding:7px 14px;border:1px solid rgba(46,230,168,.4);border-bottom:0;border-radius:12px 12px 0 0;color:var(--green);font-weight:800;font-size:15px;background:rgba(46,230,168,.07)}
 .tablewrap{overflow-x:auto;border:1px solid rgba(46,230,168,.4);border-radius:0 14px 14px 14px}
-table{width:100%;border-collapse:collapse;min-width:860px}
+table{width:100%;border-collapse:collapse;min-width:0;font-size:13.5px}
 th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--green);text-align:right;padding:12px;border-bottom:1px solid rgba(46,230,168,.4);background:rgba(46,230,168,.06);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 td{padding:12px;border-bottom:1px solid rgba(255,255,255,.06);text-align:right;font-variant-numeric:tabular-nums;font-weight:620;white-space:nowrap;vertical-align:middle}
 tbody tr{cursor:pointer}tbody tr:hover{background:rgba(46,230,168,.06)}
 tr.first{background:linear-gradient(90deg,rgba(255,201,77,.13),transparent 55%)}
-.fname{font-weight:760;line-height:1.3;white-space:normal;min-width:210px}
+.fname{font-weight:760;line-height:1.25;white-space:normal;min-width:150px;max-width:230px}
 .fsub{font-size:12px;color:var(--faint);margin-top:3px}
 .isin{color:var(--muted);font-size:13px}
 .pos{color:var(--green)}.neg{color:var(--red)}.neu{color:var(--muted)}
@@ -167,10 +167,10 @@ const TYPES=[
   ['dividendos_global','Dividendos Global'],['dividendos_eeuu','Dividendos EE. UU.'],
   ['dividendos_europa','Dividendos Europa'],['dividendos_emergentes','Dividendos Emergentes'],
   ['calidad_empresarial','Dividendos de Calidad']]},
- {id:'activa',label:'Gestión Activa',cats:[['gestion_activa_global','Gestión Activa Global'],
+ {id:'activa',label:'Gestión Activa',cats:[['gestion_activa_global','Gestión Activa Global'],['gestion_activa_espanola','Gestión Activa Española'],
   ['factores_valor_momentum','Valor y Momentum'],['calidad_empresarial','Calidad Empresarial']]},
  {id:'rf',label:'Renta Fija',cats:[
-  ['rf_global_cubierta','Renta Fija Largo Plazo / Global'],['rf_euro','Renta Fija Medio Plazo'],
+  ['rf_flexible','Renta Fija Flexible'],['rf_global_cubierta','Renta Fija Largo Plazo / Global'],['rf_euro','Renta Fija Medio Plazo'],
   ['rf_euro_corto','Renta Fija Corto Plazo'],['rf_credito_ig','Crédito Grado de Inversión'],
   ['rf_high_yield','High Yield'],['rf_emergente','Deuda Emergente'],
   ['rf_inflacion','Ligados a Inflación']]},
@@ -265,7 +265,7 @@ function render(){
   </div></div>
  <div><span class="catTitle">${title}</span></div>
  <div class="tablewrap">${rows.length?`<table><thead><tr>
-  <th>Nombre</th><th data-col="isin">ISIN</th><th data-col="tipo">Tipo</th><th data-col="ytd">YTD</th><th data-col="r1">Rent. 1A</th><th data-col="r3">Rent. 3A</th><th data-col="r5">Rent. 5A</th><th data-col="r10">Rent. 10A</th><th data-col="vol">Volatilidad</th>${catId.startsWith('dividendos')?'<th data-col="reparto">Reparto</th>':''}<th data-col="ter">TER</th><th>Ranking</th><th></th>
+  <th>Nombre</th><th data-col="isin">ISIN</th><th data-col="tipo">Tipo</th><th data-col="ytd">YTD</th><th data-col="r1">Rent. 1A</th><th data-col="r3">Rent. 3A</th><th data-col="r5">Rent. 5A</th><th data-col="r10">Rent. 10A</th><th data-col="vol">Volatilidad</th>${catId.startsWith('dividendos')?'<th data-col="reparto">Reparto anual</th>':''}<th data-col="ter">TER</th><th>Ranking</th><th></th>
  </tr></thead><tbody>
  ${rows.map(({c,p})=>{const key=c.id+'|'+p.ticker,m=p.metrics;return `
  <tr class="${p.rank===1&&!query&&type!=='favs'?'first':''}" onclick="showDetail('${key}')">
@@ -278,6 +278,7 @@ function render(){
   <td data-col="r3" data-label="Rent. 3A" class="${cls(m.ann3)}">${fmt(m.ann3)}</td>
   <td data-col="r5" data-label="Rent. 5A" class="${cls(m.ann5)}">${fmt(m.ann5)}</td><td data-col="r10" data-label="Rent. 10A" class="${cls(m.ann10)}">${fmt(m.ann10)}</td>
   <td data-col="vol" data-label="Volatilidad" class="neu">${fmtPlain(m.vol3)}</td>
+  ${catId.startsWith('dividendos')?`<td data-col="reparto" data-label="Reparto anual" style="font-weight:900;color:var(--gold)">${m.div_yield!=null?fmt(m.div_yield):'acumula'}</td>`:''}
   <td data-col="ter" data-label="TER" class="neu">${p.ter.toLocaleString('es-ES')} %</td>
   <td data-label="Ranking"><span class="rankpill">${p.score.toLocaleString('es-ES')}</span></td>
   <td class="starcell"><button class="star ${favorites.has(key)?'on':''}" title="Favorito"
