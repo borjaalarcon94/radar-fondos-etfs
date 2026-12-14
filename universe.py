@@ -217,7 +217,7 @@ PRODUCTS = [
 ("gestion_activa_global","Capital Group New Perspective Z EUR","0P00016RQ9","LU1295554833",0.79,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","Robeco BP Global Premium Equities D EUR","LU0203975437.LU","LU0203975437",1.46,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","MFS Meridian Global Equity A1 EUR","0P00001B5T.F","LU0094560744",1.92,"Fondo activo","Acumulación",5),
-("gestion_activa_global","Robeco Global Consumer Trends M2 EUR","0P0001BDCB.F","LU1831278729",1.46,"Fondo activo","Acumulación",4),
+("gestion_activa_tematica","Robeco Global Consumer Trends M2 EUR (temático)","0P0001BDCB.F","LU1831278729",1.46,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Comgest Growth World EUR Acc","0P0001965O.F","IE00BYYLQ421",0.98,"Fondo activo","Acumulación",5),
 ("gestion_activa_tematica","Pictet Global Megatrend Selection I EUR (temático)","0P0000I3X4.F","LU0386875149",1.10,"Fondo activo","Acumulación",4),
 # Factores
