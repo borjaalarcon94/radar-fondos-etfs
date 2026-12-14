@@ -122,7 +122,7 @@ def metrics(series):
     vol = volatility(3)
     vol1, vol5 = volatility(1), volatility(5)
     # Caída máxima 5 años.
-    pts5 = [(d, p) for d, p in series if d >= end - dt.timedelta(days=365*10)]
+    pts5 = [(d, p) for d, p in series if d >= end - dt.timedelta(days=365*5)]
     peak, maxdd = -1, 0
     for _, p in pts5:
         peak = max(peak, p)
@@ -132,7 +132,7 @@ def metrics(series):
     dates = [d for d, _ in series]
     for d, p in pts5:
         j = bisect.bisect_right(dates, d - dt.timedelta(days=365)) - 1
-        if j >= 0 and dates[j] >= end - dt.timedelta(days=365*11):
+        if j >= 0 and dates[j] >= end - dt.timedelta(days=365*6):
             v = p / series[j][1] - 1
             worst12 = v if worst12 is None else min(worst12, v)
     # Constancia: ventanas móviles de 3 años positivas, muestreo mensual.
@@ -189,9 +189,14 @@ def score_category(items, cid=""):
         efficiency = (pct("sharpe", x) + pct("calmar", x)) / 2
         # Pesos: rentabilidad y constancia 50, riesgo 32, comisiones 10, calidad 8.
         ter_pct = 50 + (percentile([y["ter"] for y in items], x["ter"], False) - 50) * shrink
-        long_key = "ann10" if m["history_years"] >= 8 else "ann5"
+        def long_val(y):
+            mm = y["metrics"]
+            if mm["history_years"] >= 8 and mm["ann10"] is not None:
+                return mm["ann10"]
+            return mm["ann5"] if mm["ann5"] is not None else mm["ann3"]
+        long_pct = 50 + (percentile([long_val(y) for y in items], long_val(x)) - 50) * shrink
         parts = {
-            "Rentabilidad largo plazo": pct(long_key, x) * 0.16,
+            "Rentabilidad largo plazo": long_pct * 0.16,
             "Rentabilidad 3 años": pct("ann3", x) * 0.10,
             "Constancia": pct("consistency", x) * 0.12,
             "Momento reciente": recent * 0.04,
@@ -212,7 +217,7 @@ def score_category(items, cid=""):
             # comisiones 8 (ya incluida arriba se reescala), calidad reescalada.
             parts = {
                 "Reparto (dividendo)": pct("div_yield", x) * 0.20,
-                "Rentabilidad largo plazo": pct(long_key, x) * 0.14,
+                "Rentabilidad largo plazo": long_pct * 0.14,
                 "Rentabilidad 3 años": pct("ann3", x) * 0.08,
                 "Constancia": pct("consistency", x) * 0.12,
                 "Eficiencia riesgo-rentabilidad": efficiency * 0.06,
@@ -225,15 +230,15 @@ def score_category(items, cid=""):
         total = sum(parts.values())
         provisional = m["history_years"] < 5
         if m["history_years"] < 3:
-            total = min(total, 59)
+            total = min(total, 55)
         elif provisional:
-            total = min(total, 74)
+            total = min(total, 68)
         x["score"] = round(total, 1)
         x["provisional"] = provisional
         x["components"] = {k: round(v, 1) for k, v in parts.items()}
         # Fortalezas/debilidades relativas para explicar sin IA.
         rel = {
-            "rentabilidad a largo plazo": pct("ann10" if m["history_years"] >= 8 else "ann5", x), "rentabilidad a 3 años": pct("ann3", x),
+            "rentabilidad a largo plazo": long_pct, "rentabilidad a 3 años": pct("ann3", x),
             "constancia": pct("consistency", x), "volatilidad contenida": pct("vol3", x, False),
             "caída máxima contenida": pct("maxdd5", x), "comisiones bajas": ter_pct,
             "eficiencia riesgo-rentabilidad": efficiency,
