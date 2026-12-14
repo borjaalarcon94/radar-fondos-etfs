@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797266888">
+<meta name="build" content="1797267112">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -413,7 +413,7 @@ function render(){
     `<button class="${c[0]===catId?'active':''}" onclick="pickCat('${x.id}','${c[0]}')">${c[1]}</button>`).join('')}</span>`:''}
    </span>`).join('')}
   </div>
-  ${(()=>{const t=TYPES.find(x=>x.id===type);return t&&t.cats.length>1?`<div class="catsrow">${t.cats.map(c=>`<button class="${c[0]===catId?'active':''}" onclick="pickCat('${t.id}','${c[0]}')">${c[1]}</button>`).join('')}</div>`:''})()}
+  ${(()=>{const t=TYPES.find(x=>x.id===type);return t&&t.cats.length>1?`<div class="catsrow">${t.cats.filter(c=>!prefs.hiddenCats.includes(c[0])).map(c=>`<button class="${c[0]===catId?'active':''}" onclick="pickCat('${t.id}','${c[0]}')">${c[1]}</button>`).join('')}</div>`:''})()}
  </div>
  <div><span class="catTitle">${title}</span></div>
  ${!query&&type!=='favs'?`<p style="color:var(--muted);font-size:13.5px;margin:10px 2px 0">${esc(DATA.categories.find(c=>c.id===catId)?.description||'')}</p>
