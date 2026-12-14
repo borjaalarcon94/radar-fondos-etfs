@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797269520">
+<meta name="build" content="1797270552">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -254,6 +254,15 @@ dialog{box-shadow:0 36px 90px rgba(0,0,0,.65)}
 .fchip.on{background:rgba(245,197,66,.16);border-color:var(--gold);color:var(--gold)}
 .rc{font-size:12px;font-weight:800;margin-left:6px;white-space:nowrap}
 .rc.up{color:var(--green)} .rc.down{color:#f08a8a}
+
+.movers{margin-top:14px;background:rgba(245,197,66,.06);border:1px solid rgba(245,197,66,.28);border-radius:14px;padding:10px 12px}
+.movers .mtitle{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:8px}
+.movers .mrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.movers .mrow::-webkit-scrollbar{display:none}
+.mover{flex:0 0 auto;max-width:230px;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);border-radius:12px;padding:8px 11px;cursor:pointer;font:inherit}
+.mover .mname{display:block;font-weight:750;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mover .mmeta{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.mover .mval{font-weight:800}
 </style>
 </head>
 <body>
@@ -408,6 +417,14 @@ function exportCSV(){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
  a.download='radar-fondos-etfs.csv';a.click();URL.revokeObjectURL(a.href);
 }
+function weeklyMovers(){
+ const seen=new Set(),all=[];
+ for(const c of DATA.categories)for(const p of c.products){
+  if(p.metrics.r7==null||seen.has(p.ticker))continue;
+  seen.add(p.ticker);all.push({c,p});
+ }
+ return all.sort((a,b)=>Math.abs(b.p.metrics.r7)-Math.abs(a.p.metrics.r7)).slice(0,5);
+}
 function render(){
  const t=visibleTypes().find(x=>x.id===type)||visibleTypes()[0]; type=t.id;
  const rows=currentRows();
@@ -448,6 +465,11 @@ function render(){
   ${compare.length<2?'<span style="color:var(--muted)">elige otro fondo con ⚖</span>':
    '<button class="btn small primary" onclick="openCompare()">Comparar</button>'}
   <button class="btn small" onclick="compare=[];render()">Limpiar</button></div>`:''}
+ ${!query?`<div class="movers"><div class="mtitle">⚡ Lo que más se ha movido esta semana</div>
+  <div class="mrow">${weeklyMovers().map(({c,p})=>`<button class="mover" onclick="showDetail('${c.id}|${p.ticker}')">
+   <span class="mname">${esc(p.name)}</span>
+   <span class="mmeta">${esc(c.title)} · <span class="mval ${cls(p.metrics.r7)}">${fmt(p.metrics.r7)}</span> en 7 días</span>
+  </button>`).join('')}</div></div>`:''}
  <div class="types"><h3>Tipo de activo <button class="btn small" style="margin-left:8px" onclick="openCustomize()">⚙ Personalizar</button></h3>
   <div class="pills">${visibleTypes().map(x=>`<span class="pillwrap">
    <button class="pill ${type===x.id?'active':''}" onclick="pillClick('${x.id}')">${x.label}${x.cats.length>1?' ▾':''}${x.id==='favs'&&favorites.size?`<span class="count">${favorites.size}</span>`:''}</button>

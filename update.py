@@ -36,7 +36,7 @@ def fetch_chart(symbol):
                     series.append([dt.datetime.fromtimestamp(t, dt.timezone.utc).date().isoformat(), float(p)])
             if len(series) < 60:
                 raise ValueError("historial insuficiente")
-            # Rentabilidad por dividendo: reparto de los últimos 12 meses / precio.
+            # Rentabilidad por dividendo: reparto de los ultimos 365 dias / precio.
             divs = (result.get("events") or {}).get("dividends") or {}
             last_close = (close or [None])[-1]
             cutoff = ts[-1] - 365*86400 if ts else 0
@@ -110,6 +110,7 @@ def metrics(series):
     series = clean_series(series)
     end = series[-1][0]
     ytd = ret(series, start=dt.date(end.year - 1, 12, 31))
+    r7 = ret(series, 7)
     r1, r3, r5 = ret(series, 365), ret(series, 365*3), ret(series, 365*5)
     r10 = ret(series, 365*10)
     a3, a5, a10 = ann(r3, 3), ann(r5, 5), ann(r10, 10)
@@ -162,7 +163,7 @@ def metrics(series):
     # Rentabilidad anualizada de largo plazo: 10 años o todo el historial si es >=8.
     if years < 9.9:
         a10 = None
-    return {"ytd": ytd, "r1": r1, "r3": r3, "r5": r5, "ann3": a3, "ann5": a5,
+    return {"ytd": ytd, "r7": r7, "r1": r1, "r3": r3, "r5": r5, "ann3": a3, "ann5": a5,
             "vol1": vol1, "vol3": vol, "vol5": vol5, "r10": r10, "ann10": a10, "maxdd5": maxdd, "worst12": worst12,
             "consistency": consistency, "calendar": cal, "sharpe": sharpe,
             "calmar": calmar, "history_years": years, "last_date": end.isoformat(),
