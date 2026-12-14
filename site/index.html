@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797267629">
+<meta name="build" content="1797268274">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -233,6 +233,20 @@ dialog{box-shadow:0 36px 90px rgba(0,0,0,.65)}
 .copyisin{min-height:40px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-weight:700;cursor:pointer}
 #toast{position:fixed;z-index:9999;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#1f2a38;color:var(--text);border:1px solid var(--green2);border-radius:999px;padding:10px 18px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:0 14px 36px rgba(0,0,0,.5)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Navegacion jerarquica: tipo -> subcategorias */
+.types{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:18px;padding:14px 16px 16px;margin-top:14px}
+.types h3{margin:0 0 10px}
+.pill.active{background:linear-gradient(180deg,#2ea87c,#1f8a64);color:#06251a;border-color:#3ecf9a;font-weight:800}
+.subcats{margin-top:12px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);border-left:3px solid var(--green2);border-radius:12px;padding:10px 12px 12px}
+.subcats .sublabel{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:8px}
+.subcats .sublabel b{color:var(--green)}
+.catsrow{margin:0}
+.catsrow button{min-height:40px;padding:8px 13px;font-size:13.5px;background:rgba(255,255,255,.04)}
+.catsrow button.active{background:rgba(62,207,154,.2);color:#b9f4dc;box-shadow:inset 0 0 0 1px var(--green2)}
+.crumb{margin:16px 2px 0;font-size:14px;color:var(--muted)}
+.crumb b{color:var(--text)}
+@media(max-width:760px){.types{padding:12px}.catsrow button{min-height:44px}}
 </style>
 </head>
 <body>
@@ -413,9 +427,9 @@ function render(){
     `<button class="${c[0]===catId?'active':''}" onclick="pickCat('${x.id}','${c[0]}')">${c[1]}</button>`).join('')}</span>`:''}
    </span>`).join('')}
   </div>
-  ${(()=>{const t=TYPES.find(x=>x.id===type);return t&&t.cats.length>1?`<div class="catsrow">${t.cats.filter(c=>!prefs.hiddenCats.includes(c[0])).map(c=>`<button class="${c[0]===catId?'active':''}" onclick="pickCat('${t.id}','${c[0]}')">${c[1]}</button>`).join('')}</div>`:''})()}
+  ${(()=>{const t=TYPES.find(x=>x.id===type);return t&&t.cats.length>1?`<div class="subcats"><div class="sublabel">Subcategorías de <b>${t.label}</b></div><div class="catsrow">${t.cats.filter(c=>!prefs.hiddenCats.includes(c[0])).map(c=>`<button class="${c[0]===catId?'active':''}" onclick="pickCat('${t.id}','${c[0]}')">${c[1]}</button>`).join('')}</div></div>`:''})()}
  </div>
- <div><span class="catTitle">${title}</span></div>
+ <div class="crumb">${(()=>{const t=TYPES.find(x=>x.id===type);return t&&type!=='favs'&&!query?esc(t.label)+' <span style="color:var(--green)">›</span> ':''})()}<b>${title}</b></div>
  ${!query&&type!=='favs'?`<p style="color:var(--muted);font-size:13.5px;margin:10px 2px 0">${esc(DATA.categories.find(c=>c.id===catId)?.description||'')}</p>
  ${(DATA.categories.find(c=>c.id===catId)?.candidates||0)<=2?'<p style="color:var(--gold);font-size:13px;margin:8px 2px 0">Categoría con muy pocos productos con datos fiables: la nota es solo orientativa.</p>':''}`:''}
  <div class="tablewrap">${rows.length?`<table><thead><tr>
