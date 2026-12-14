@@ -200,6 +200,8 @@ PRODUCTS = [
 ("mixtos_dinamicos","Vanguard LifeStrategy 80% Equity Acc","V80A.DE","IE00BMVB5R75",0.25,"ETF mixto","Acumulación",5),
 ("mixtos_dinamicos","Xtrackers Portfolio 1C","XQUI.DE","LU0397221945",0.70,"ETF mixto","Acumulación",3),
 # Materias primas físicas
+("platino_fisico","WisdomTree Physical Platinum ETC","PHPT.MI","JE00B1VS2W53",0.49,"ETC físico","Acumulación",4),
+("agricultura","iShares Agribusiness UCITS Acc","ISAG.L","IE00B6R52143",0.55,"ETF temático","Acumulación",4),
 ("oro_fisico","iShares Physical Gold ETC","EGLN.L","IE00B4ND3602",0.12,"ETC físico","Acumulación",5),
 ("oro_fisico","Invesco Physical Gold ETC","SGLD.L","IE00B579F325",0.12,"ETC físico","Acumulación",5),
 ("oro_fisico","Xetra-Gold ETC (custodia aparte)","4GLD.DE","DE000A0S9GB0",0.36,"ETC físico","Acumulación",5),
@@ -413,5 +415,7 @@ CATEGORIES = {
 "consumo_eeuu":("Sectores y temas","Consumo EE. UU.","Consumo discrecional del S&P 500."),
 "utilities_global":("Sectores y temas","Utilities global","Eléctricas y servicios públicos mundiales."),
 "utilities_eeuu":("Sectores y temas","Utilities EE. UU.","Utilities del S&P 500."),
+"platino_fisico":("Materias primas","Platino físico","ETC respaldado por platino físico. Metal precioso e industrial, muy volátil."),
+"agricultura":("Materias primas","Agricultura","Empresas del negocio agrícola mundial: fertilizantes, maquinaria y alimentación."),
 "mixtos_defensivos":("Núcleo de cartera","Mixtos defensivos","Poca bolsa (20-40 %) y mucha renta fija: para perfiles conservadores."),
 }
