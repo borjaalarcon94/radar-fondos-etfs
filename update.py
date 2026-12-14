@@ -375,8 +375,8 @@ def build_payload(previous=None):
             old_rank = previous.get((cid, x["ticker"]))
             x["rank_change"] = (old_rank - x["rank"]) if old_rank else None
         categories.append({"id": cid, "group": group, "title": title, "description": desc,
-                           "candidates": len(items), "products": items[:10],
-                           "reserve": items[10:13]})
+                           "candidates": len(items), "products": items,
+                           "reserve": []})
     payload = {
         "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "methodology": {
