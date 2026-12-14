@@ -195,38 +195,55 @@ def score_category(items, cid=""):
                 return mm["ann10"]
             return mm["ann5"] if mm["ann5"] is not None else mm["ann3"]
         long_pct = 50 + (percentile([long_val(y) for y in items], long_val(x)) - 50) * shrink
-        parts = {
-            "Rentabilidad largo plazo": long_pct * 0.16,
-            "Rentabilidad 3 años": pct("ann3", x) * 0.10,
-            "Constancia": pct("consistency", x) * 0.12,
-            "Momento reciente": recent * 0.04,
-            "Eficiencia riesgo-rentabilidad": efficiency * 0.08,
-            "Volatilidad contenida": pct("vol3", x, False) * 0.12,
-            "Caída máxima contenida": pct("maxdd5", x, True) * 0.14,
-            "Peor año contenido": pct("worst12", x, True) * 0.06,
-            "Comisiones bajas": ter_pct * 0.10,
+        # Pesos por familia (auditoria 2026-12-14): coste alto donde el activo
+        # subyacente es identico; constancia/caida en activa y mixtos; riesgo
+        # dominante en monetarios. Sin momento reciente.
+        def family(cid):
+            if cid.startswith("dividendos") or cid == "calidad_empresarial":
+                return "dividendos"
+            if cid.startswith("gestion_activa"):
+                return "activa"
+            if cid.startswith("mixtos"):
+                return "mixtos"
+            if cid.startswith("rf_monetarios") or cid.startswith("rf_euro_corto"):
+                return "monetarios"
+            if cid.startswith("rf_"):
+                return "renta_fija"
+            if cid.startswith("inmobiliario"):
+                return "inmobiliario"
+            if cid.startswith("cripto"):
+                return "cripto"
+            if any(k in cid for k in ("oro", "plata", "cobre", "gas", "mineras", "materias", "recursos")):
+                return "materias"
+            return "renta_variable"
+        WEIGHTS = {
+            "renta_variable": {"long": .20, "ann3": .06, "cons": .08, "eff": .10, "vol": .08, "dd": .12, "worst": .04, "ter": .24, "qual": .08},
+            "activa": {"long": .22, "ann3": .08, "cons": .12, "eff": .12, "vol": .06, "dd": .14, "worst": .04, "ter": .12, "qual": .10},
+            "dividendos": {"long": .14, "ann3": .04, "cons": .10, "eff": .08, "vol": .08, "dd": .12, "worst": .04, "ter": .08, "yield": .26, "qual": .06},
+            "monetarios": {"long": .10, "ann3": .10, "cons": .06, "eff": .04, "vol": .22, "dd": .22, "worst": .08, "ter": .14, "qual": .04},
+            "renta_fija": {"long": .14, "ann3": .06, "cons": .10, "eff": .10, "vol": .14, "dd": .16, "worst": .06, "ter": .16, "qual": .08},
+            "mixtos": {"long": .18, "ann3": .06, "cons": .12, "eff": .12, "vol": .10, "dd": .16, "worst": .06, "ter": .12, "qual": .08},
+            "inmobiliario": {"long": .18, "ann3": .06, "cons": .10, "eff": .10, "vol": .08, "dd": .14, "worst": .04, "ter": .14, "yield": .08, "qual": .08},
+            "materias": {"long": .16, "ann3": .06, "cons": .06, "eff": .10, "vol": .06, "dd": .12, "worst": .04, "ter": .28, "qual": .12},
+            "cripto": {"long": .14, "ann3": .06, "cons": .04, "eff": .10, "vol": .08, "dd": .16, "worst": .06, "ter": .24, "qual": .12},
         }
+        w = WEIGHTS[family(cid)]
         freshness = 2 if (dt.date.today() - dt.date.fromisoformat(m["last_date"])).days <= 7 else 1
         quality = x["quality"]/5*4 + min(m["history_years"], 5)/5*2 + freshness
         if not x["adjusted"] and x["distribution"] == "Reparto":
             quality = max(0, quality-2)
-        parts["Calidad práctica"] = quality
-        if cid.startswith("dividendos"):
-            # En dividendos manda el reparto, sin olvidar rentabilidad total y riesgo:
-            # reparto 20, rentabilidad 28, constancia/eficiencia 18, riesgo 26,
-            # comisiones 8 (ya incluida arriba se reescala), calidad reescalada.
-            parts = {
-                "Reparto (dividendo)": pct("div_yield", x) * 0.20,
-                "Rentabilidad largo plazo": long_pct * 0.14,
-                "Rentabilidad 3 años": pct("ann3", x) * 0.08,
-                "Constancia": pct("consistency", x) * 0.12,
-                "Eficiencia riesgo-rentabilidad": efficiency * 0.06,
-                "Volatilidad contenida": pct("vol3", x, False) * 0.10,
-                "Caída máxima contenida": pct("maxdd5", x, True) * 0.12,
-                "Peor año contenido": pct("worst12", x, True) * 0.04,
-                "Comisiones bajas": ter_pct * 0.08,
-                "Calidad práctica": quality * 6/8,
-            }
+        vals = {
+            "long": long_pct, "ann3": pct("ann3", x), "cons": pct("consistency", x),
+            "eff": efficiency, "vol": pct("vol3", x, False), "dd": pct("maxdd5", x),
+            "worst": pct("worst12", x), "ter": ter_pct, "yield": pct("div_yield", x),
+            "qual": quality / 8 * 100,
+        }
+        labels = {"long": "Rentabilidad largo plazo", "ann3": "Rentabilidad 3 años",
+                  "cons": "Constancia", "eff": "Eficiencia riesgo-rentabilidad",
+                  "vol": "Volatilidad contenida", "dd": "Caída máxima contenida",
+                  "worst": "Peor año contenido", "ter": "Comisiones bajas",
+                  "yield": "Reparto (dividendo)", "qual": "Calidad práctica"}
+        parts = {labels[k]: vals[k] * wt for k, wt in w.items()}
         total = sum(parts.values())
         provisional = m["history_years"] < 5
         if m["history_years"] < 3:

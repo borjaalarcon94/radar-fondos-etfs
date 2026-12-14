@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797254457">
+<meta name="build" content="1797254778">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -207,7 +207,7 @@ input[type=search]::placeholder{color:#aeb9c8;opacity:1}
 <section class="panel" id="app"><div class="empty">Cargando el ranking…</div></section>
 <section class="method">
 <h2>Cómo se calcula el ranking</h2>
-<p>Cada fondo se compara solo con los de su categoría. La nota, de 0 a 100, pondera <b>rentabilidad y constancia a largo plazo (50)</b>: 10 años cuando el producto tiene al menos 8 de historial, y 5 años en caso contrario; la caída máxima y la constancia también usan hasta 10 años, <b>riesgo (32)</b> —volatilidad, caída máxima y peor año—, <b>comisiones (10)</b> y <b>calidad práctica (8)</b>. En categorías con pocos candidatos la nota se modera para no premiar diferencias pequeñas. En dividendos el criterio cambia: el reparto anual pesa 20 puntos, junto a rentabilidad total, constancia, riesgo y comisiones. Las rentabilidades a 3, 5 y 10 años de la tabla son anualizadas: lo que habría ganado de media cada año.</p>
+<p>Cada fondo se compara solo con los de su categoría, con una fórmula adaptada a cada tipo de activo. La nota, de 0 a 100, combina <b>rentabilidad a largo plazo</b> (10 años cuando hay al menos 8 de historial; si no, 5 o 3), <b>constancia</b>, <b>riesgo</b> (volatilidad, caída máxima y peor año de los últimos 5 años), <b>comisiones</b> y <b>calidad práctica</b>. El peso de cada factor cambia según la familia: en indexados, materias primas y cripto mandan más las comisiones, porque el activo subyacente es el mismo; en gestión activa y mixtos, la constancia y la caída; en monetarios, no perder; en dividendos, el reparto anual pesa 26 puntos junto a rentabilidad total y riesgo. Sin premio al momento reciente. En categorías con pocos candidatos la nota se modera, y con menos de 5 años de historial es provisional (con menos de 1 año, el producto queda fuera). Las rentabilidades a 3, 5 y 10 años de la tabla son anualizadas: lo que habría ganado de media cada año.</p>
 <p id="source"></p>
 <p><b>Antes de contratar:</b> verifica en MyInvestor que el producto sigue disponible, su clase exacta, comisión total, mínimo y documento de datos fundamentales. Las rentabilidades pasadas no garantizan rentabilidades futuras.</p>
 </section>
