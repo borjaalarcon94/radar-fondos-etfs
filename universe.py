@@ -183,13 +183,12 @@ PRODUCTS = [
 ("rf_credito_ig","Vanguard EUR Corporate Bond Acc","VECA.DE","IE00BZ163G84",0.09,"ETF renta fija","Acumulación",5),
 ("rf_credito_ig","Xtrackers Euro Corporate Bond 1C","D5BG.DE","LU0478205379",0.16,"ETF renta fija","Acumulación",4),
 ("rf_credito_ig","Amundi EUR Corporate Bond ESG Acc","CC4.PA","LU1681039647",0.14,"ETF renta fija","Acumulación",4),
-("rf_high_yield","iShares Euro High Yield Corporate Bond Dist","SHYG.L","IE00B66F4759",0.50,"ETF renta fija","Reparto",5),
 ("rf_high_yield","Xtrackers EUR High Yield Corporate Bond 1C","XHYA.DE","LU1109943388",0.35,"ETF renta fija","Acumulación",4),
 ("rf_high_yield","SPDR Bloomberg Euro High Yield Bond Acc","SYBJ.DE","IE00B6YX5M31",0.40,"ETF renta fija","Acumulación",3),
 ("rf_high_yield","iShares Euro High Yield Corporate Bond Acc","HIGH.L","IE00BF3N7094",0.55,"ETF renta fija","Acumulación",3),
 ("rf_credito_ig","Invesco EUR IG Corporate Bond ESG Acc","PSFE.DE","IE00BF51K249",0.15,"ETF renta fija","Acumulación",3),
 # Renta fija emergente e inflación
-("rf_emergente","Xtrackers USD Emerging Markets Bond EUR Hedged 1C","XEMB.DE","IE00BZ036H21",0.40,"ETF renta fija","Acumulación",3),
+("rf_emergente_cubierta","Xtrackers USD Emerging Markets Bond EUR Hedged 1C","XEMB.DE","IE00BZ036H21",0.40,"ETF renta fija","Acumulación",3),
 ("rf_euro","Amundi Core Euro Government Bond Acc","EGOV.PA","LU1437018598",0.09,"ETF renta fija","Acumulación",2),
 ("rf_inflacion","iShares Euro Inflation Linked Government Bond Acc","IBCI.DE","IE00B0M62X26",0.25,"ETF renta fija","Acumulación",5),
 ("rf_inflacion","Xtrackers Eurozone Inflation-Linked Bond 1C","XEIN.DE","LU0290358224",0.20,"ETF renta fija","Acumulación",4),
@@ -297,7 +296,7 @@ PRODUCTS = [
 ("factores_valor_momentum","iShares Edge MSCI USA Value Factor Acc","IUVL.L","IE00BD1F4M37",0.20,"ETF factorial","Acumulación",4),
 ("factores_valor_momentum","iShares Edge MSCI USA Quality Factor Acc","IUQA.L","IE00BD1F4L37",0.20,"ETF factorial","Acumulación",4),
 ("ia_robotica","ARK Innovation UCITS ETF Acc","ARKK.L","IE000KTTA9E0",0.75,"ETF temático","Acumulación",3),
-("rf_credito_ig","iShares $ Corp Bond EUR Hedged Acc","LQDE.L","IE00BYT56Y37",0.25,"ETF renta fija","Acumulación",4),
+("rf_credito_usd_cubierta","iShares $ Corp Bond EUR Hedged Acc","LQDE.L","IE00BYT56Y37",0.25,"ETF renta fija","Acumulación",4),
 ("mixtos_defensivos","Dunas Valor Prudente FI","0P00000J0R.F","ES0175437039",0.90,"Fondo mixto activo","Acumulación",4),
 ("gestion_activa_global","Comgest Growth World EUR Acc","0P000102GE.F","IE00BD5HXJ66",1.10,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Robeco Global Consumer Trends D EUR","LU0187079347.LU","LU0187079347",1.46,"Fondo activo","Acumulación",4),
@@ -306,6 +305,21 @@ PRODUCTS = [
 ("gestion_activa_espanola","Magallanes Microcaps Europe FI","0P0001572Y.F","ES0159259029",1.84,"Fondo activo","Acumulación",3),
 # Refuerzo de categorías finas y renta fija empresarial/activa
 ("finanzas_global","iShares Global Financials Acc","QDVH.DE","IE00B4JNQZ49",0.15,"ETF sectorial","Acumulación",3),
+# Refuerzo 2026-12-14: categorías flojas y renta fija separada por divisa/cobertura.
+("tecnologia_global","Amundi MSCI World Information Technology Acc","LYPG.DE","LU0533033667",0.30,"ETF sectorial","Acumulación",4),
+("tecnologia_global","SPDR MSCI World Technology Acc","SPFT.DE","IE00BYTRRD19",0.30,"ETF sectorial","Acumulación",4),
+("tecnologia_global","iShares MSCI World Information Technology Dist","AYEW.DE","IE00BJ5JNY98",0.18,"ETF sectorial","Reparto",4),
+("semiconductores","iShares MSCI Global Semiconductors Acc","SEC0.DE","IE000I8KRLL9",0.35,"ETF sectorial","Acumulación",5),
+("semiconductores","Amundi MSCI Semiconductors Acc","LSMC.DE","LU1900066033",0.35,"ETF sectorial","Acumulación",4),
+("tecnologia_eeuu","Invesco Technology S&P US Select Sector Acc","XLKS.L","IE00B3VSSL01",0.14,"ETF sectorial","Acumulación",4),
+("tecnologia_eeuu","SPDR S&P US Technology Select Sector Acc","ZPDT.DE","IE00BWBXM948",0.15,"ETF sectorial","Acumulación",4),
+("rf_tesoro_usa","Invesco US Treasury Bond 3-7 Year Acc","TR7A.DE","IE00BF2FNR50",0.06,"ETF renta fija","Acumulación",4),
+("rf_tesoro_usa","Invesco US Treasury Bond 7-10 Year Dist","TRDX.DE","IE00BF2FN646",0.06,"ETF renta fija","Reparto",4),
+("rf_tesoro_usa","iShares USD Treasury Bond 20+yr Dist","IS04.DE","IE00BSKRJZ44",0.07,"ETF renta fija","Reparto",5),
+("rf_emergente_cubierta","JPMorgan USD Emerging Markets Bond Active EUR Hedged Acc","JMBE.DE","IE00BDDRDY39",0.38,"ETF renta fija activo","Acumulación",3),
+("rf_credito_usd_cubierta","Amundi USD Corporate Bond ESG EUR Hedged Dist","UCRH.DE","LU2297533809",0.18,"ETF renta fija","Reparto",3),
+("rf_flexible","JPMorgan Global Aggregate Bond Active EUR Hedged Acc","JAGE.DE","IE000PQQLZM7",0.30,"ETF renta fija activo","Acumulación",3),
+
 ]
 
 CATEGORIES = {
@@ -353,9 +367,12 @@ CATEGORIES = {
 "rf_euro_corto":("Renta fija","Bonos euro a corto plazo","Deuda pública euro de 1 a 3 años: poco riesgo de tipos."),
 "rf_global_cubierta":("Renta fija","Bonos globales cubiertos a euro","Deuda mundial con cobertura de divisa a euros."),
 "rf_euro":("Renta fija","Bonos euro","Deuda pública y agregada de la zona euro."),
-"rf_credito_ig":("Renta fija","Crédito grado de inversión","Bonos de empresas sólidas."),
+"rf_credito_ig":("Renta fija","Crédito grado de inversión en euros","Bonos de empresas sólidas denominados en euros."),
 "rf_high_yield":("Renta fija","High yield","Bonos de empresas con más riesgo y más cupón."),
-"rf_emergente":("Renta fija","Deuda emergente","Bonos de países emergentes, en divisa local o dura."),
+"rf_emergente":("Renta fija","Deuda emergente en moneda local","Bonos emergentes en su propia divisa: riesgo de divisa incluido."),
+"rf_emergente_cubierta":("Renta fija","Deuda emergente en dólares cubierta","Bonos emergentes en dólares con cobertura a euros."),
+"rf_credito_usd_cubierta":("Renta fija","Crédito en dólares cubierto a euro","Bonos de empresas de EE. UU. con cobertura de divisa."),
+"rf_tesoro_usa":("Renta fija","Tesoro de EE. UU.","Deuda pública americana sin cubrir: ojo, cada producto tiene un plazo distinto y el dólar manda."),
 "rf_inflacion":("Renta fija","Bonos ligados a inflación","Protección frente a subidas de precios en la zona euro."),
 # 7. Diversificadores
 "oro_fisico":("Materias primas","Oro físico","ETC respaldados por oro físico."),

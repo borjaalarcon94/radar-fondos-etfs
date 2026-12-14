@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797238869">
+<meta name="build" content="1797240121">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/png" href="favicon.png">
@@ -180,7 +180,9 @@ const TYPES=[
  {id:'rf',label:'Renta Fija',cats:[
   ['rf_flexible','Renta Fija Flexible'],['rf_global_cubierta','Renta Fija Largo Plazo / Global'],['rf_euro','Renta Fija Medio Plazo'],
   ['rf_euro_corto','Renta Fija Corto Plazo'],['rf_credito_ig','Crédito Grado de Inversión'],
-  ['rf_high_yield','High Yield'],['rf_emergente','Deuda Emergente'],
+  ['rf_high_yield','High Yield'],['rf_tesoro_usa','Tesoro EE. UU.'],
+  ['rf_emergente','Deuda Emergente Moneda Local'],['rf_emergente_cubierta','Deuda Emergente $ Cubierta'],
+  ['rf_credito_usd_cubierta','Crédito $ Cubierto'],
   ['rf_inflacion','Ligados a Inflación']]},
  {id:'mixtos',label:'Fondos Mixtos',cats:[['mixtos_dinamicos','Mixtos Dinámicos'],['mixtos_defensivos','Mixtos Defensivos']]},
  {id:'monetario',label:'Monetario',cats:[['rf_monetarios','Monetarios y Liquidez']]},
@@ -201,7 +203,7 @@ let favorites=new Set(store.get('favs',[])),openMenu='',compare=[];
 const DEFAULT_HIDDEN_CATS=['nucleo_global_total','rv_espana','rv_japon','rv_china','rv_india',
  'calidad_empresarial','semiconductores','ia_robotica','salud_eeuu','salud_europa','defensa','energia_eeuu','energia_europa','inmobiliario_europa','rv_small_europa','rv_small_emergentes','tecnologia_eeuu',
  'dividendos_europa','dividendos_emergentes','factores_valor_momentum',
- 'rf_high_yield','rf_emergente','rf_inflacion','recursos_estrategicos','infraestructura_transicion'];
+ 'rf_high_yield','rf_emergente','rf_emergente_cubierta','rf_credito_usd_cubierta','rf_inflacion','recursos_estrategicos','infraestructura_transicion'];
 let prefs={hiddenTypes:[],hiddenCats:DEFAULT_HIDDEN_CATS,typeOrder:[],catOrder:{},hiddenCols:[],...(store.get('prefs',null)||{})};
 ['hiddenTypes','hiddenCats','typeOrder','hiddenCols'].forEach(k=>{if(!Array.isArray(prefs[k]))prefs[k]=k==='hiddenCats'?DEFAULT_HIDDEN_CATS:[]});
 if(!prefs.catOrder||typeof prefs.catOrder!=='object')prefs.catOrder={};
@@ -251,7 +253,7 @@ function currentRows(){
   rows=[...favorites].map(findProduct).filter(Boolean);
  }else{
   const c=catById(catId);
-  rows=[...c.products,...(c.reserve||[])].map(p=>({c,p}));
+  rows=c?[...c.products,...(c.reserve||[])].map(p=>({c,p})):[];
  }
  const val={ranking:x=>x.p.score,r12:x=>x.p.metrics.r1,r3:x=>x.p.metrics.ann3,
   r5:x=>x.p.metrics.ann5,r10:x=>x.p.metrics.ann10,ytd:x=>x.p.metrics.ytd,reparto:x=>x.p.metrics.div_yield,vol:x=>x.p.metrics.vol3,ter:x=>x.p.ter}[sort]||(x=>x.p.score);
