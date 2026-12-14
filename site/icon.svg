@@ -11,6 +11,8 @@
 <circle cx="660" cy="300" r="40" fill="#ffffff"/>
 <circle cx="300" cy="640" r="34" fill="#ffffff"/>
 <circle cx="720" cy="620" r="28" fill="#ffffff"/>
-<polygon points="512,362 548,463 655,465 570,529 600,632 512,572 424,632 454,529 369,465 476,463"
- fill="#ffcd28" stroke="#ffffff" stroke-width="14" stroke-linejoin="round"/>
+<circle cx="512" cy="512" r="155" fill="#ffcd28" stroke="#ffffff" stroke-width="16"/>
+<circle cx="512" cy="512" r="127" fill="none" stroke="#d6960a" stroke-width="10"/>
+<text x="512" y="512" font-family="Arial, Helvetica, sans-serif" font-size="210" font-weight="bold"
+ fill="#a06400" text-anchor="middle" dominant-baseline="central">&#8364;</text>
 </svg>
