@@ -213,6 +213,7 @@ PRODUCTS = [
 ("petroleo_brent_wti","WisdomTree Brent Crude Oil ETC","BRNT.L","JE00B78CGV99",0.49,"ETC petróleo","Acumulación",3),
 ("petroleo_brent_wti","WisdomTree WTI Crude Oil ETC","CRUD.L","JE00B78CGW07",0.49,"ETC petróleo","Acumulación",3),
 # Gestión activa global
+("gestion_activa_global","Carmignac Investissement A EUR Acc","0P0000TY64.F","FR0010148981",1.80,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","GuardCap Global Equity S EUR Acc","0P000171IN.F","IE00BYQ67K80",1.55,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Capital Group New Perspective Z EUR","0P00016RQ9","LU1295554833",0.79,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","Robeco BP Global Premium Equities D EUR","LU0203975437.LU","LU0203975437",1.46,"Fondo activo","Acumulación",5),
