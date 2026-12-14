@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797265772">
+<meta name="build" content="1797266471">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -246,7 +246,7 @@ dialog{box-shadow:0 36px 90px rgba(0,0,0,.65)}
 <section class="panel" id="app"><div class="empty">Cargando el ranking…</div></section>
 <section class="method">
 <h2>Cómo se calcula el ranking</h2>
-<p>Cada fondo se compara solo con los de su categoría, con una fórmula adaptada a cada tipo de activo. La nota, de 0 a 100, combina <b>rentabilidad a largo plazo</b> (10 años cuando hay al menos 8 de historial; si no, 5 o 3), <b>constancia</b>, <b>riesgo</b> (volatilidad, caída máxima y peor año de los últimos 5 años), <b>comisiones</b> y <b>calidad práctica</b>. El peso de cada factor cambia según la familia: en indexados, materias primas y cripto mandan más las comisiones, porque el activo subyacente es el mismo; en gestión activa y mixtos, la constancia y la caída; en monetarios, no perder; en dividendos, el reparto anual pesa 26 puntos junto a rentabilidad total y riesgo. Sin premio al momento reciente. En categorías con pocos candidatos la nota se modera, y con menos de 5 años de historial es provisional (con menos de 1 año, el producto queda fuera). Las rentabilidades a 3, 5 y 10 años de la tabla son anualizadas: lo que habría ganado de media cada año.</p>
+<p>Cada fondo se compara solo con los de su categoría, con una fórmula adaptada a cada tipo de activo. La nota, de 0 a 100, combina <b>rentabilidad a largo plazo</b> (10 años cuando hay al menos 8 de historial; si no, 5 o 3), <b>constancia</b>, <b>riesgo</b> (volatilidad, caída máxima y peor año de los últimos 5 años), <b>comisiones</b> y <b>calidad práctica</b>. El peso de cada factor cambia según la familia: en indexados, materias primas y cripto mandan más las comisiones, porque el activo subyacente es el mismo; en gestión activa y mixtos, la constancia y la caída; en monetarios, no perder; en dividendos, el reparto anual pesa 36 puntos junto a rentabilidad total y riesgo. Sin premio al momento reciente. En categorías con pocos candidatos la nota se modera, y con menos de 5 años de historial es provisional (con menos de 1 año, el producto queda fuera). Las rentabilidades a 3, 5 y 10 años de la tabla son anualizadas: lo que habría ganado de media cada año.</p>
 <p id="source"></p>
 <p><b>Antes de contratar:</b> verifica en MyInvestor que el producto sigue disponible, su clase exacta, comisión total, mínimo y documento de datos fundamentales. Las rentabilidades pasadas no garantizan rentabilidades futuras.</p>
 </section>
@@ -315,7 +315,7 @@ let favorites=new Set(store.get('favs',[])),openMenu='',compare=[];
 const DEFAULT_HIDDEN_CATS=['nucleo_global_total','rv_espana','rv_japon','rv_china','rv_india',
  'calidad_empresarial','semiconductores','ia_robotica','salud_eeuu','salud_europa','defensa','energia_eeuu','energia_europa','inmobiliario_europa','rv_small_europa','rv_small_emergentes','tecnologia_eeuu',
  'dividendos_europa','dividendos_emergentes','factores_valor_momentum',
- 'rf_high_yield','rf_emergente','rf_emergente_cubierta','rf_credito_usd_cubierta','rf_inflacion','recursos_estrategicos','infraestructura_transicion'];
+ 'rf_high_yield','rf_emergente','rf_emergente_cubierta','rf_credito_usd_cubierta','rf_inflacion','recursos_estrategicos','infraestructura_transicion','rv_small_eeuu','nasdaq_eeuu','finanzas_eeuu','industriales_eeuu','consumo_eeuu','utilities_eeuu'];
 let prefs={hiddenTypes:[],hiddenCats:DEFAULT_HIDDEN_CATS,typeOrder:[],catOrder:{},hiddenCols:[],...(store.get('prefs',null)||{})};
 ['hiddenTypes','hiddenCats','typeOrder','hiddenCols'].forEach(k=>{if(!Array.isArray(prefs[k]))prefs[k]=k==='hiddenCats'?DEFAULT_HIDDEN_CATS:[]});
 if(!prefs.catOrder||typeof prefs.catOrder!=='object')prefs.catOrder={};
