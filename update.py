@@ -333,6 +333,9 @@ def build_payload(previous=None):
         except Exception as e:
             errors[ticker] = str(e)
             continue
+        if m["history_years"] < 1:
+            errors[ticker] = "historial inferior a 1 año, fuera del ranking"
+            continue
         if (m.get("vol3") or 0) > 2.5 or abs(m.get("r1") or 0) > 8:
             errors[ticker] = "datos descartados por rentabilidad/volatilidad imposible"
             continue
