@@ -263,6 +263,38 @@ def score_category(items, cid=""):
             x["why"] += " Nota provisional por historial inferior a 5 años."
     return items
 
+
+# Duración aproximada típica por categoría de renta fija (años). Orientativa:
+# sirve para comparar sensibilidad a tipos dentro de la categoría, no es el
+# dato oficial de cada fondo. Sobrescrituras por ticker cuando el plazo manda.
+DURATION_BY_CAT = {
+    "rf_monetarios": 0.1, "rf_euro_corto": 1.9, "rf_euro": 6.8,
+    "rf_global_cubierta": 6.5, "rf_credito_ig": 4.5, "rf_credito_usd_cubierta": 6.8,
+    "rf_high_yield": 3.0, "rf_emergente": 5.0, "rf_emergente_cubierta": 6.0,
+    "rf_inflacion": 7.0, "rf_flexible": 5.0, "rf_tesoro_usa": 7.0,
+}
+DURATION_BY_TICKER = {"TR7A.DE": 4.4, "TRDX.DE": 7.6, "IS04.DE": 15.5}
+
+def validate_payload(payload, old_total):
+    """Blindaje: si los datos nuevos parecen rotos, no publicar nada.
+
+    Devuelve lista de problemas; vacía = datos sanos. Al fallar, main()
+    sale con error y GitHub Actions conserva la versión anterior en vivo.
+    """
+    problems = []
+    total = sum(c["candidates"] for c in payload["categories"])
+    universe = len({(p[0], p[2]) for p in PRODUCTS})
+    if total < 0.85 * universe:
+        problems.append(f"solo {total}/{universe} productos con datos (<85%)")
+    if old_total and total < 0.90 * old_total:
+        problems.append(f"productos {total} frente a {old_total} anteriores (<90%)")
+    empty = [c["id"] for c in payload["categories"] if not c["candidates"]]
+    if len(empty) > max(2, 0.05 * len(payload["categories"])):
+        problems.append(f"{len(empty)} categorías vacías: {', '.join(empty[:8])}")
+    if len(payload["errors"]) > 0.15 * universe:
+        problems.append(f"{len(payload['errors'])} tickers con error (>15%)")
+    return problems
+
 def build_payload(previous=None):
     previous = previous or {}
     fx = {}
@@ -301,7 +333,11 @@ def build_payload(previous=None):
         except Exception as e:
             errors[ticker] = str(e)
             continue
+        if (m.get("vol3") or 0) > 2.5 or abs(m.get("r1") or 0) > 8:
+            errors[ticker] = "datos descartados por rentabilidad/volatilidad imposible"
+            continue
         by_cat[cat].append({"name": name, "ticker": ticker, "isin": isin, "ter": ter,
+                            "duration": DURATION_BY_TICKER.get(ticker, DURATION_BY_CAT.get(cat)),
                             "type": typ, "distribution": dist, "quality": quality,
                             "currency": raw["currency"], "exchange": raw["exchange"],
                             "adjusted": raw["adjusted"], "metrics": m})
@@ -337,6 +373,18 @@ def main():
         except Exception:
             pass
     payload = build_payload(previous)
+    old_total = 0
+    if OUT.exists():
+        try:
+            old_total = sum(c.get("candidates", 0) for c in json.loads(OUT.read_text()).get("categories", []))
+        except Exception:
+            pass
+    problems = validate_payload(payload, old_total)
+    if problems:
+        print("DATOS RECHAZADOS, se conserva la versión anterior:", file=sys.stderr)
+        for pr in problems:
+            print(" -", pr, file=sys.stderr)
+        sys.exit(1)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     ok = sum(c["candidates"] for c in payload["categories"])

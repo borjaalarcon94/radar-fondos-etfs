@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797240121">
+<meta name="build" content="1797242933">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/png" href="favicon.png">
@@ -448,6 +448,7 @@ function showDetail(key){
   <div class="kpi"><span>5A anual</span><b class="${cls(m.ann5)}">${fmt(m.ann5)}</b></div>
   ${p.distribution==='Reparto'&&m.div_yield!=null?`<div class="kpi"><span>Reparto anual</span><b style="color:var(--gold)">${fmt(m.div_yield)}</b></div>`:''}
   <div class="kpi"><span>Caída máxima</span><b class="neg">${fmt(m.maxdd5)}</b></div>
+  ${p.duration!=null?`<div class="kpi"><span>Duración aprox.</span><b>${p.duration.toLocaleString('es-ES')} años</b></div>`:''}
  </div>
  ${years.length?`<h3 style="margin:20px 0 4px">Rentabilidad por años (últimos 10)</h3>
  <div class="years">${years.map((v,i)=>{
