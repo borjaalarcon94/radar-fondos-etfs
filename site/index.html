@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797259952">
+<meta name="build" content="1797260105">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -414,7 +414,7 @@ function render(){
  ${!query&&type!=='favs'?`<p style="color:var(--muted);font-size:13.5px;margin:10px 2px 0">${esc(DATA.categories.find(c=>c.id===catId)?.description||'')}</p>
  ${(DATA.categories.find(c=>c.id===catId)?.candidates||0)<=2?'<p style="color:var(--gold);font-size:13px;margin:8px 2px 0">Categoría con muy pocos productos con datos fiables: la nota es solo orientativa.</p>':''}`:''}
  <div class="tablewrap">${rows.length?`<table><thead><tr>
-  <th>Nombre</th><th data-col="isin">ISIN</th><th data-col="tipo">Tipo</th><th data-col="ytd">YTD</th><th data-col="r1">Rent. 1A</th><th data-col="r3">Rent. 3A</th><th data-col="r5">Rent. 5A</th><th data-col="r10">Rent. 10A</th><th data-col="vol">Volat.</th>${catId.startsWith('dividendos')?'<th data-col="reparto">Reparto anual</th>':''}<th data-col="ter">TER</th><th>Ranking</th><th></th>
+  <th>Nombre</th><th data-col="isin">ISIN</th><th data-col="tipo">Tipo</th><th data-col="ytd">YTD</th><th data-col="r1">Rent. 1A</th><th data-col="r3">Rent. 3A</th><th data-col="r5">Rent. 5A</th><th data-col="r10">Rent. 10A</th><th data-col="vol">Volat.</th>${catId.startsWith('dividendos')?'<th data-col="reparto">Reparto</th>':''}<th data-col="ter">TER</th><th>Ranking</th><th></th>
  </tr></thead><tbody>
  ${rows.map(({c,p})=>{const key=c.id+'|'+p.ticker,m=p.metrics;return `
  <tr class="${p.rank===1&&!query&&type!=='favs'?'first':''}" tabindex="0" onclick="showDetail('${key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDetail('${key}')}">
