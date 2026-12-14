@@ -160,8 +160,8 @@ def metrics(series):
     calmar = base_ann/abs(maxdd) if base_ann is not None and maxdd < 0 else None
     years = (end - series[0][0]).days/365.25
     # Rentabilidad anualizada de largo plazo: 10 años o todo el historial si es >=8.
-    if a10 is None and years >= 8:
-        a10 = (series[-1][1]/series[0][1]) ** (1/years) - 1
+    if years < 9.9:
+        a10 = None
     return {"ytd": ytd, "r1": r1, "r3": r3, "r5": r5, "ann3": a3, "ann5": a5,
             "vol1": vol1, "vol3": vol, "vol5": vol5, "r10": r10, "ann10": a10, "maxdd5": maxdd, "worst12": worst12,
             "consistency": consistency, "calendar": cal, "sharpe": sharpe,
@@ -192,7 +192,7 @@ def score_category(items, cid=""):
         ter_pct = 50 + (percentile([y["ter"] for y in items], x["ter"], False) - 50) * shrink
         def long_val(y):
             mm = y["metrics"]
-            if mm["history_years"] >= 8 and mm["ann10"] is not None:
+            if mm["history_years"] >= 9.9 and mm["ann10"] is not None:
                 return mm["ann10"]
             return mm["ann5"] if mm["ann5"] is not None else mm["ann3"]
         reliability = min(m["history_years"], 10) / 10

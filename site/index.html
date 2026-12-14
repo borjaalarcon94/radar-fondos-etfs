@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797254778">
+<meta name="build" content="1797255926">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -507,6 +507,7 @@ function showDetail(key){
  <p class="eyebrow">${esc(c.group)} · ${esc(c.title)} · ${p.rank}º de ${c.candidates}</p>
  <h2>${esc(p.name)}</h2>
  <p style="color:var(--faint);font-size:13px;margin:0">${esc(p.type)} · ${esc(p.distribution)} · ${esc(p.isin)} · ${esc(p.ticker)}${p.exchange?' · '+esc(p.exchange):''}${p.currency?' · '+esc(p.currency):''} · dato ${m.last_date}</p>
+ <p style="color:var(--muted);font-size:13px;margin:6px 0 0">${p.type.startsWith('Fondo')?'Fondo de inversión: traspasable sin tributar en España. Se contrata en plataformas de fondos (p. ej. MyInvestor, Renta 4); mínimo según plataforma y clase.':'ETF/ETC cotizado: NO permite traspaso sin tributar en España. Se compra en un bróker desde 1 participación.'}</p>
  <div class="kpis">
   <div class="kpi"><span>Ranking</span><b>${p.score.toLocaleString('es-ES')} /100</b></div>
   <div class="kpi"><span>Rent. 10A anual</span><b class="${cls(m.ann10)}">${fmt(m.ann10)}</b></div>
