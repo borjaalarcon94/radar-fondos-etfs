@@ -282,7 +282,16 @@ def build_payload(previous=None):
             except Exception as e:
                 errors[s] = str(e)
     by_cat = {cid: [] for cid in CATEGORIES}
-    for cat, name, ticker, isin, ter, typ, dist, quality in PRODUCTS:
+    seen_keys = set()
+    products = []
+    for row in PRODUCTS:
+        keys = {(row[0], row[2]), (row[0], row[3])}
+        if keys & seen_keys:
+            print(f"DUPLICADO omitido: {row[0]} {row[1]} {row[2]} {row[3]}", file=sys.stderr)
+            continue
+        seen_keys |= keys
+        products.append(row)
+    for cat, name, ticker, isin, ter, typ, dist, quality in products:
         raw = raw_by_symbol.get(ticker)
         if not raw:
             continue
@@ -308,7 +317,7 @@ def build_payload(previous=None):
     payload = {
         "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "methodology": {
-            "score": "45 rentabilidad y constancia, 35 riesgo, 10 comisiones, 10 calidad práctica. Percentiles dentro de cada categoría.",
+            "score": "50 rentabilidad y constancia, 32 riesgo, 10 comisiones, 8 calidad práctica; en dividendos, reparto 20. Percentiles dentro de cada categoría.",
             "warning": "Radar informativo con un universo curado. No es una recomendación de inversión. Verifica disponibilidad, KID y comisiones en MyInvestor antes de contratar.",
             "source": "Precios diarios públicos de Yahoo Finance convertidos a euros; comisiones revisadas manualmente en fichas públicas."
         },

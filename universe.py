@@ -39,7 +39,7 @@ PRODUCTS = [
 # Europa
 ("rv_europa","Amundi Stoxx Europe 600 Acc","MEUD.PA","LU0908500753",0.07,"ETF indexado","Acumulación",5),
 ("rv_europa","iShares Stoxx Europe 600 Dist","EXSA.DE","DE0002635307",0.20,"ETF indexado","Reparto",5),
-("rv_europa","Vanguard FTSE Developed Europe Acc","VGEA.DE","IE00BK5BQY34",0.10,"ETF indexado","Acumulación",5),
+("rv_europa","Vanguard FTSE Developed Europe Acc","VWCG.DE","IE00BK5BQX27",0.10,"ETF indexado","Acumulación",5),
 ("rv_europa","Xtrackers Stoxx Europe 600 1C","XSX6.DE","LU0328475792",0.20,"ETF indexado","Acumulación",4),
 ("rv_europa","SPDR Stoxx Europe 600 Acc","ZPRP.DE","IE00BKWQ0Q14",0.18,"ETF indexado","Acumulación",4),
 ("rv_europa","iShares Euro Stoxx 50 Acc","SXRT.DE","IE00B53L4350",0.10,"ETF indexado","Acumulación",5),
@@ -152,10 +152,10 @@ PRODUCTS = [
 # Dividendos calidad y tecnología
 ("calidad_empresarial","iShares MSCI World Quality Factor Acc","IS3Q.DE","IE00BP3QZ601",0.25,"ETF factorial","Acumulación",5),
 ("calidad_empresarial","Xtrackers MSCI World Quality 1C","XDEQ.DE","IE00BL25JL35",0.25,"ETF factorial","Acumulación",4),
-("calidad_empresarial","iShares Edge S&P 500 Quality Factor Acc","IUQA.L","IE00BD1F4L37",0.20,"ETF factorial","Acumulación",4),
+("calidad_empresarial","iShares Edge MSCI USA Quality Factor Acc","IUQA.L","IE00BD1F4L37",0.20,"ETF factorial","Acumulación",4),
 ("calidad_empresarial","VanEck Morningstar Wide Moat Acc","MOAT.L","IE00BQQP9H09",0.46,"ETF factorial","Acumulación",4),
 ("calidad_empresarial","Fidelity Global Quality Income Dist","FGQI.L","IE00BYXVGZ48",0.40,"ETF dividendos","Reparto",3),
-("calidad_empresarial","WisdomTree Global Quality Dividend Growth Acc","GGRG.L","IE00BZ56SW52",0.38,"ETF dividendos","Reparto",3),
+("calidad_empresarial","WisdomTree Global Quality Dividend Growth Acc","GGRG.L","IE00BZ56SW52",0.38,"ETF dividendos","Acumulación",3),
 # Monetarios y renta fija corta
 ("rf_monetarios","Amundi Smart Overnight Return Acc","CSH2.PA","LU1190417599",0.10,"ETF monetario","Acumulación",5),
 ("rf_monetarios","Xtrackers EUR Overnight Rate Swap 1C","XEON.DE","LU0290358497",0.10,"ETF monetario","Acumulación",5),
@@ -176,13 +176,13 @@ PRODUCTS = [
 ("rf_euro","Xtrackers Eurozone Government Bond 1C","DBXG.DE","LU0290355717",0.15,"ETF renta fija","Acumulación",4),
 ("rf_euro","Amundi Euro Government Bond Acc","CBE.PA","LU1650488494",0.15,"ETF renta fija","Acumulación",4),
 ("rf_euro","SPDR Bloomberg Euro Government Bond Acc","SYBA.DE","IE00B3S5XW04",0.15,"ETF renta fija","Acumulación",3),
-("rf_euro","Vanguard Eurozone Government Bond Acc","VGEA.DE","IE00BZ163L38",0.07,"ETF renta fija","Acumulación",5),
+("rf_euro","Vanguard Eurozone Government Bond Acc","VGEA.DE","IE00BH04GL39",0.07,"ETF renta fija","Acumulación",5),
 ("rf_euro","iShares Euro Aggregate Bond Acc","EUNA.DE","IE00B3DKXQ41",0.25,"ETF renta fija","Acumulación",4),
 # Renta fija corporativa, high yield y reparto
 ("rf_credito_ig","iShares Core Euro Corporate Bond Acc","EUN5.DE","IE00B3F81R35",0.20,"ETF renta fija","Acumulación",5),
 ("rf_credito_ig","Vanguard EUR Corporate Bond Acc","VECA.DE","IE00BZ163G84",0.09,"ETF renta fija","Acumulación",5),
 ("rf_credito_ig","Xtrackers Euro Corporate Bond 1C","D5BG.DE","LU0478205379",0.16,"ETF renta fija","Acumulación",4),
-("rf_credito_ig","Amundi Euro Corporate Bond Acc","CC4.PA","LU1681044480",0.14,"ETF renta fija","Acumulación",4),
+("rf_credito_ig","Amundi EUR Corporate Bond ESG Acc","CC4.PA","LU1681039647",0.14,"ETF renta fija","Acumulación",4),
 ("rf_high_yield","iShares Euro High Yield Corporate Bond Dist","SHYG.L","IE00B66F4759",0.50,"ETF renta fija","Acumulación",5),
 ("rf_high_yield","Xtrackers EUR High Yield Corporate Bond 1C","XHYA.DE","LU1109943388",0.35,"ETF renta fija","Acumulación",4),
 ("rf_high_yield","SPDR Bloomberg Euro High Yield Bond Acc","SYBJ.DE","IE00B6YX5M31",0.40,"ETF renta fija","Acumulación",3),
@@ -190,7 +190,7 @@ PRODUCTS = [
 ("rf_credito_ig","Invesco EUR IG Corporate Bond ESG Acc","PSFE.DE","IE00BF51K249",0.15,"ETF renta fija","Acumulación",3),
 # Renta fija emergente e inflación
 ("rf_emergente","Xtrackers USD Emerging Markets Bond EUR Hedged 1C","XEMB.DE","IE00BZ036H21",0.40,"ETF renta fija","Acumulación",3),
-("rf_euro","Amundi Core Euro Government Bond Acc","EGOV.PA","LU1437018598",0.35,"ETF renta fija","Acumulación",2),
+("rf_euro","Amundi Core Euro Government Bond Acc","EGOV.PA","LU1437018598",0.09,"ETF renta fija","Acumulación",2),
 ("rf_inflacion","iShares Euro Inflation Linked Government Bond Acc","IBCI.DE","IE00B0M62X26",0.25,"ETF renta fija","Acumulación",5),
 ("rf_inflacion","Xtrackers Eurozone Inflation-Linked Bond 1C","XEIN.DE","LU0290358224",0.20,"ETF renta fija","Acumulación",4),
 ("rf_inflacion","Amundi Euro Inflation Expectations 2-10Y Acc","INF.PA","LU1287023003",0.25,"ETF renta fija","Acumulación",3),
@@ -206,7 +206,7 @@ PRODUCTS = [
 # Materias primas físicas
 ("oro_fisico","iShares Physical Gold ETC","EGLN.L","IE00B4ND3602",0.12,"ETC físico","Acumulación",5),
 ("oro_fisico","Invesco Physical Gold ETC","SGLD.L","IE00B579F325",0.12,"ETC físico","Acumulación",5),
-("oro_fisico","Xetra-Gold ETC","4GLD.DE","DE000A0S9GB0",0.00,"ETC físico","Acumulación",5),
+("oro_fisico","Xetra-Gold ETC (custodia aparte)","4GLD.DE","DE000A0S9GB0",0.36,"ETC físico","Acumulación",5),
 ("oro_fisico","WisdomTree Physical Gold ETC","PHAU.L","JE00B1VS3770",0.39,"ETC físico","Acumulación",4),
 ("plata_fisica","iShares Physical Silver ETC","ISLN.L","IE00B4NCWG09",0.20,"ETC físico","Acumulación",5),
 ("plata_fisica","WisdomTree Physical Silver ETC","PHAG.L","JE00B1VS3333",0.49,"ETC físico","Acumulación",4),
@@ -224,14 +224,11 @@ PRODUCTS = [
 ("gestion_activa_global","Comgest Growth World EUR Acc","0P0001965O.F","IE00BYYLQ421",0.90,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","Pictet Global Megatrend Selection I EUR","0P0000I3X4.F","LU0386875149",1.10,"Fondo activo","Acumulación",4),
 # Factores
-("calidad_empresarial","iShares MSCI World Quality Factor Acc","IS3Q.DE","IE00BP3QZ601",0.25,"ETF factorial","Acumulación",5),
 ("factores_valor_momentum","iShares MSCI World Value Factor Acc","IWFV.L","IE00BP3QZB59",0.30,"ETF factorial","Acumulación",5),
 ("factores_valor_momentum","iShares MSCI World Momentum Factor Acc","IWFM.L","IE00BP3QZ825",0.30,"ETF factorial","Acumulación",5),
 ("factores_valor_momentum","iShares MSCI World Mid-Cap Equal Weight Acc","IWFS.L","IE00BP3QZD73",0.30,"ETF factorial","Acumulación",4),
-("calidad_empresarial","Xtrackers MSCI World Quality 1C","XDEQ.DE","IE00BL25JL35",0.25,"ETF factorial","Acumulación",4),
 ("factores_valor_momentum","Xtrackers MSCI World Value 1C","XDEV.DE","IE00BL25JM42",0.25,"ETF factorial","Acumulación",4),
 ("factores_valor_momentum","Xtrackers MSCI World Momentum 1C","XDEM.DE","IE00BL25JP72",0.25,"ETF factorial","Acumulación",4),
-("calidad_empresarial","VanEck Morningstar Wide Moat Acc","MOAT.L","IE00BQQP9H09",0.46,"ETF factorial","Acumulación",4),
 ("dividendos_emergentes","Fidelity Emerging Markets Quality Income Acc","FEMI.L","IE00BYXVGW17",0.50,"ETF dividendos","Acumulación",3),
 ("mineras_cobre","Global X Copper Miners Acc","COPX.L","IE00BFG3L664",0.65,"ETF sectorial","Acumulación",3),
 ("defensa","Amundi Stoxx Europe Defense Acc","DEFS.PA","LU3049411035",0.35,"ETF temático","Acumulación",2),
@@ -298,7 +295,7 @@ PRODUCTS = [
 ("utilities_eeuu","SPDR S&P US Utilities Select Acc","ZPDU.DE","IE00BWBXM948",0.15,"ETF sectorial","Acumulación",3),
 ("factores_valor_momentum","iShares Edge MSCI USA Momentum Factor Acc","IUMO.L","IE00BD1F4N44",0.20,"ETF factorial","Acumulación",4),
 ("factores_valor_momentum","iShares Edge MSCI USA Value Factor Acc","IUVL.L","IE00BD1F4M37",0.20,"ETF factorial","Acumulación",4),
-("factores_valor_momentum","iShares Edge MSCI USA Quality Factor Acc","IUQA.L","IE00BD1F4L20",0.20,"ETF factorial","Acumulación",4),
+("factores_valor_momentum","iShares Edge MSCI USA Quality Factor Acc","IUQA.L","IE00BD1F4L37",0.20,"ETF factorial","Acumulación",4),
 ("ia_robotica","ARK Innovation UCITS ETF Acc","ARKK.L","IE000KTTA9E0",0.75,"ETF temático","Acumulación",3),
 ("rf_credito_ig","iShares $ Corp Bond EUR Hedged Acc","LQDE.L","IE00BYT56Y37",0.25,"ETF renta fija","Acumulación",4),
 ("mixtos_defensivos","Dunas Valor Prudente FI","0P00000J0R.F","ES0175437039",0.90,"Fondo mixto activo","Acumulación",4),
@@ -309,7 +306,6 @@ PRODUCTS = [
 ("gestion_activa_espanola","Magallanes Microcaps Europe FI","0P0001572Y.F","ES0159259029",1.84,"Fondo activo","Acumulación",3),
 # Refuerzo de categorías finas y renta fija empresarial/activa
 ("finanzas_global","iShares Global Financials Acc","QDVH.DE","IE00B4JNQZ49",0.15,"ETF sectorial","Acumulación",3),
-("rf_credito_ig","Amundi EUR Corporate Bond Acc","CC4.PA","LU1681047236",0.14,"ETF renta fija","Acumulación",4),
 ]
 
 CATEGORIES = {
