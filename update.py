@@ -201,7 +201,7 @@ def score_category(items, cid=""):
         # subyacente es identico; constancia/caida en activa y mixtos; riesgo
         # dominante en monetarios. Sin momento reciente.
         def family(cid):
-            if cid.startswith("dividendos") or cid == "calidad_empresarial":
+            if cid.startswith("dividendos"):
                 return "dividendos"
             if cid.startswith("gestion_activa"):
                 return "activa"
