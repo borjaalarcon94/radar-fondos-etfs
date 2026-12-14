@@ -267,6 +267,7 @@ PRODUCTS = [
 ("gestion_activa_global","Seilern World Growth EUR U R","0P0000J36P.F","LU0368555768",1.71,"Fondo activo","Acumulación",4),
 ("mixtos_dinamicos","Flossbach von Storch Multiple Opportunities II RT","0P00012NDA.F","LU1038809395",1.62,"Fondo mixto activo","Acumulación",5),
 ("mixtos_defensivos","Cartesio X FI","0P00000TJ8.F","ES0116567035",0.90,"Fondo mixto activo","Acumulación",4),
+("rf_flexible","Jupiter Dynamic Bond L EUR Acc","LU0853555380.LU","LU0853555380",1.45,"Fondo renta fija activo","Acumulación",4),
 ("rf_flexible","PIMCO GIS Income E EUR Hedged Acc","0P0000X9O0","IE00B87KCF77",1.45,"Fondo renta fija activo","Acumulación",5),
 ("rf_flexible","JPM Global Bond Opportunities A EUR Hedged","0P0000YL2Z.F","LU0890597635",1.15,"Fondo renta fija activo","Acumulación",4),
 # Reparto con opciones (covered call) y materias primas nuevas
