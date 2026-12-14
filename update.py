@@ -155,8 +155,9 @@ def metrics(series):
     vals = [x for x in [rolling_pos, cal_pos] if x is not None]
     if vals:
         consistency = sum(vals)/len(vals)
-    sharpe = (a5 - 0.02)/vol if a5 is not None and vol else None
-    calmar = a5/abs(maxdd) if a5 is not None and maxdd < 0 else None
+    base_ann = a5 if a5 is not None else a3
+    sharpe = (base_ann - 0.02)/vol if base_ann is not None and vol else None
+    calmar = base_ann/abs(maxdd) if base_ann is not None and maxdd < 0 else None
     years = (end - series[0][0]).days/365.25
     # Rentabilidad anualizada de largo plazo: 10 años o todo el historial si es >=8.
     if a10 is None and years >= 8:
@@ -194,7 +195,8 @@ def score_category(items, cid=""):
             if mm["history_years"] >= 8 and mm["ann10"] is not None:
                 return mm["ann10"]
             return mm["ann5"] if mm["ann5"] is not None else mm["ann3"]
-        long_pct = 50 + (percentile([long_val(y) for y in items], long_val(x)) - 50) * shrink
+        reliability = min(m["history_years"], 10) / 10
+        long_pct = 50 + (percentile([long_val(y) for y in items], long_val(x)) - 50) * shrink * reliability
         # Pesos por familia (auditoria 2026-12-14): coste alto donde el activo
         # subyacente es identico; constancia/caida en activa y mixtos; riesgo
         # dominante en monetarios. Sin momento reciente.
@@ -378,7 +380,7 @@ def build_payload(previous=None):
     payload = {
         "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "methodology": {
-            "score": "50 rentabilidad y constancia, 32 riesgo, 10 comisiones, 8 calidad práctica; en dividendos, reparto 20. Percentiles dentro de cada categoría.",
+            "score": "Fórmula por familia de activo (auditoría 2026-12-14): percentiles dentro de cada categoría; comisiones con más peso en indexados/materias/cripto, constancia y caída en gestión activa y mixtos, no perder en monetarios, reparto 26 en dividendos. Sin momento reciente.",
             "warning": "Radar informativo con un universo curado. No es una recomendación de inversión. Verifica disponibilidad, KID y comisiones en MyInvestor antes de contratar.",
             "source": "Precios diarios públicos de Yahoo Finance convertidos a euros; comisiones revisadas manualmente en fichas públicas."
         },
