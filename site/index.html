@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797270552">
+<meta name="build" content="1797270912">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -419,10 +419,10 @@ function exportCSV(){
 }
 function weeklyMovers(){
  const seen=new Set(),all=[];
- for(const c of DATA.categories)for(const p of c.products){
+ for(const c of DATA.categories){if(c.id==='cripto_ethereum')continue;for(const p of c.products){
   if(p.metrics.r7==null||seen.has(p.ticker))continue;
   seen.add(p.ticker);all.push({c,p});
- }
+ }}
  return all.sort((a,b)=>Math.abs(b.p.metrics.r7)-Math.abs(a.p.metrics.r7)).slice(0,5);
 }
 function render(){
