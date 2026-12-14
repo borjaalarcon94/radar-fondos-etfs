@@ -136,7 +136,7 @@ PRODUCTS = [
 ("dividendos_global","VanEck Morningstar Developed Markets Dividend Leaders Dist","TDIV.AS","NL0011683594",0.38,"ETF dividendos","Reparto",4),
 ("dividendos_global","iShares STOXX Global Select Dividend 100 Dist","ISPA.DE","DE000A0F5UH1",0.46,"ETF dividendos","Reparto",4),
 ("dividendos_global","SPDR Dow Jones Global Real Estate Dist","GLRE.L","IE00B8GF1M35",0.40,"ETF dividendos","Reparto",3),
-("dividendos_global","WisdomTree Global Quality Dividend Growth Acc","GGRA.DE","IE00BZ56SW52",0.38,"ETF dividendos","Acumulación",3),
+("dividendos_global","WisdomTree Global Quality Dividend Growth Acc","GGRG.L","IE00BZ56SW52",0.38,"ETF dividendos","Acumulación",3),
 # Dividendos EEUU
 ("dividendos_eeuu","SPDR S&P US Dividend Aristocrats Dist","UDVD.L","IE00B6YX5D40",0.35,"ETF dividendos","Reparto",5),
 ("dividendos_eeuu","iShares S&P 500 Quality Dividend Acc","QDVX.DE","IE00BYYHSM20",0.35,"ETF dividendos","Acumulación",4),
@@ -217,7 +217,6 @@ PRODUCTS = [
 ("petroleo_brent_wti","WisdomTree WTI Crude Oil ETC","CRUD.L","JE00B78CGW07",0.49,"ETC petróleo","Acumulación",3),
 # Gestión activa global
 ("gestion_activa_global","GuardCap Global Equity I EUR Acc","0P000171IN.F","IE00BYQ67K80",0.85,"Fondo activo","Acumulación",4),
-("gestion_activa_global","Morgan Stanley Global Brands I EUR Acc","0P00036CK7.F","LU2295317960",0.85,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","Capital Group New Perspective C","0P00016RQ9","LU1295554833",0.79,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","MFS Meridian Global Equity I1 EUR","0P00001B5T.F","LU0094560744",0.85,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","Robeco Global Consumer Trends M2 EUR","0P0001BDCB.F","LU1831278729",1.46,"Fondo activo","Acumulación",4),
