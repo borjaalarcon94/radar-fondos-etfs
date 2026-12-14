@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797268579">
+<meta name="build" content="1797269393">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -247,6 +247,13 @@ dialog{box-shadow:0 36px 90px rgba(0,0,0,.65)}
 .crumb{margin:16px 2px 0;font-size:14px;color:var(--muted)}
 .crumb b{color:var(--text)}
 @media(max-width:760px){.types{padding:12px}.catsrow button{min-height:44px}}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.filters .flabel{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.fchip{min-height:40px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font-weight:700;cursor:pointer}
+.fchip.on{background:rgba(245,197,66,.16);border-color:var(--gold);color:var(--gold)}
+.rc{font-size:12px;font-weight:800;margin-left:6px;white-space:nowrap}
+.rc.up{color:var(--green)} .rc.down{color:#f08a8a}
 </style>
 </head>
 <body>
@@ -324,6 +331,7 @@ const TYPES=[
  {id:'cripto',label:'Cripto',cats:[['cripto_bitcoin','Bitcoin'],['cripto_ethereum','Ethereum']]},
  {id:'favs',label:'★ Favoritos',cats:[]}
 ];
+let fAcc=false,fTer=false,fVol=false;
 let DATA=null,type='rv',catId='nucleo_global_desarrollado',sort='ranking',dir='desc',query='';
 let favorites=new Set(store.get('favs',[])),openMenu='',compare=[];
 const DEFAULT_HIDDEN_CATS=['nucleo_global_total','rv_espana','rv_japon','rv_china','rv_india',
@@ -382,10 +390,23 @@ function currentRows(){
   const c=catById(catId);
   rows=c?[...c.products,...(c.reserve||[])].map(p=>({c,p})):[];
  }
+ if(fAcc)rows=rows.filter(x=>x.p.distribution==='Acumulación');
+ if(fTer)rows=rows.filter(x=>x.p.ter!=null&&x.p.ter<=0.30);
+ if(fVol)rows=rows.filter(x=>x.p.metrics.vol3!=null&&x.p.metrics.vol3<=0.12);
  const val={ranking:x=>x.p.score,r12:x=>x.p.metrics.r1,r3:x=>x.p.metrics.ann3,
   r5:x=>x.p.metrics.ann5,r10:x=>x.p.metrics.ann10,ytd:x=>x.p.metrics.ytd,reparto:x=>x.p.metrics.div_yield,vol:x=>x.p.metrics.vol3,ter:x=>x.p.ter}[sort]||(x=>x.p.score);
  rows.sort((a,b)=>{const d=(val(a)??-99)-(val(b)??-99);return dir==='desc'?-d:d;});
  return rows;
+}
+function exportCSV(){
+ const rows=currentRows();
+ const head=['Categoria','Puesto','Nombre','ISIN','Tipo','Reparto','YTD %','Rent 1A %','Rent 3A anual %','Rent 5A anual %','Rent 10A anual %','Volatilidad %','Reparto anual %','TER %','Nota'];
+ const pc=v=>v==null?'':(v*100).toFixed(2).replace('.',',');
+ const lines=[head.join(';')].concat(rows.map(({c,p})=>{const m=p.metrics;
+  return [c.title,p.rank,'"'+p.name.replace(/"/g,'""')+'"',p.isin,p.type,p.distribution,pc(m.ytd),pc(m.r1),pc(m.ann3),pc(m.ann5),pc(m.ann10),pc(m.vol3),pc(m.div_yield),p.ter==null?'':String(p.ter).replace('.',','),String(p.score).replace('.',',')].join(';')}));
+ const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='radar-fondos-etfs.csv';a.click();URL.revokeObjectURL(a.href);
 }
 function render(){
  const t=visibleTypes().find(x=>x.id===type)||visibleTypes()[0]; type=t.id;
@@ -410,6 +431,13 @@ function render(){
   </div></div>
   <div><label>Buscador de fondos</label>
    <input id="search" type="search" placeholder="Nombre o ISIN…" autocomplete="off" value="${esc(query)}"></div>
+ </div>
+ <div class="filters"><span class="flabel">Filtros</span>
+  <button class="fchip ${fAcc?'on':''}" onclick="fAcc=!fAcc;render()">Solo acumulación</button>
+  <button class="fchip ${fTer?'on':''}" onclick="fTer=!fTer;render()">TER ≤ 0,30 %</button>
+  <button class="fchip ${fVol?'on':''}" onclick="fVol=!fVol;render()">Volatilidad baja</button>
+  <button class="fchip" onclick="exportCSV()">⬇ Exportar CSV</button>
+  ${(fAcc||fTer||fVol)?`<span style="color:var(--muted);font-size:13px">${rows.length} productos</span>`:''}
  </div>
  ${favChanges().length?`<div class="panel" style="border-color:rgba(245,197,66,.5);margin-bottom:14px">
   <b style="color:var(--gold)">Cambios en tus favoritos</b>
@@ -437,7 +465,7 @@ function render(){
  </tr></thead><tbody>
  ${rows.map(({c,p})=>{const key=c.id+'|'+p.ticker,m=p.metrics;return `
  <tr class="${p.rank===1&&!query&&type!=='favs'?'first':''}" tabindex="0" onclick="showDetail('${key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDetail('${key}')}">
-  <td><div class="fname">${p.rank}º · ${esc(p.name)}</div>
+  <td><div class="fname">${p.rank}º · ${esc(p.name)}${p.rank_change?`<span class="rc ${p.rank_change>0?'up':'down'}">${p.rank_change>0?'▲':'▼'}${Math.abs(p.rank_change)}</span>`:''}</div>
    <div class="fsub">${esc(c.title)} · ${p.rank}º de ${c.candidates}${p.provisional?' · nota provisional':''}</div></td>
   <td data-col="isin" class="isin">${esc(p.isin)}</td>
   <td data-col="tipo" class="neu">${esc((p.type||'').replace('ETF ','ETF · ').replace('Fondo ','Fondo · '))}<div class="fsub">${esc(p.distribution)}</div></td>
