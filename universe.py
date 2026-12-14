@@ -3,6 +3,8 @@
 PRODUCTS = [
 # Renta variable global desarrollada
 ("nucleo_global_desarrollado","Vanguard FTSE Developed World Acc","VGVF.DE","IE00BK5BQV03",0.12,"ETF indexado","Acumulación",5),
+("nucleo_global_desarrollado","Vanguard Global Stock Index EUR Acc (fondo)","0P00000RQC.F","IE00B03HD191",0.18,"Fondo indexado","Acumulación",5),
+("nucleo_global_desarrollado","Fidelity MSCI World Index P-Acc-EUR (fondo)","0P0001CLDK.F","IE00BYX5NX33",0.12,"Fondo indexado","Acumulación",5),
 ("nucleo_global_desarrollado","iShares Core MSCI World Acc","IWDA.AS","IE00B4L5Y983",0.20,"ETF indexado","Acumulación",5),
 ("nucleo_global_desarrollado","SPDR MSCI World Acc","SWRD.L","IE00BFY0GT14",0.12,"ETF indexado","Acumulación",5),
 ("nucleo_global_desarrollado","Amundi Core MSCI World Acc","MWRD.PA","IE000BI8OT95",0.12,"ETF indexado","Acumulación",4),
@@ -116,7 +118,7 @@ PRODUCTS = [
 ("recursos_estrategicos","VanEck Uranium and Nuclear Technologies Acc","NUCL.SW","IE000M7V94E1",0.55,"ETF sectorial","Acumulación",3),
 # Infraestructura e inmobiliario
 ("infraestructura_transicion","iShares Global Infrastructure Dist","INFR.L","IE00B1FZS467",0.65,"ETF sectorial","Reparto",4),
-("inmobiliario_global","SPDR Dow Jones Global Real Estate Acc","ZPRG.DE","IE00B8GF1M35",0.40,"ETF inmobiliario","Acumulación",4),
+("inmobiliario_global","SPDR Dow Jones Global Real Estate Acc","ZPRG.DE","IE00BH4GR342",0.40,"ETF inmobiliario","Acumulación",4),
 ("inmobiliario_global","iShares Developed Markets Property Yield Acc","IWDP.AS","IE00B1FZS350",0.59,"ETF inmobiliario","Acumulación",4),
 ("inmobiliario_europa","Amundi FTSE EPRA Europe Real Estate Acc","EPRA.PA","LU1681048812",0.24,"ETF inmobiliario","Acumulación",3),
 ("inmobiliario_europa","iShares European Property Yield Acc","IPRP.AS","IE00B0M63284",0.40,"ETF inmobiliario","Acumulación",4),
@@ -130,7 +132,7 @@ PRODUCTS = [
 ("dividendos_global","iShares MSCI World Quality Dividend Dist","WQDV.L","IE00BYYHSQ67",0.38,"ETF dividendos","Reparto",4),
 ("dividendos_global","SPDR S&P Global Dividend Aristocrats Dist","GLDV.L","IE00B9CQXS71",0.45,"ETF dividendos","Reparto",4),
 ("dividendos_global","Xtrackers MSCI World High Dividend Yield 1D","XDWY.DE","IE00BCHWNQ94",0.29,"ETF dividendos","Reparto",3),
-("dividendos_global","Fidelity Global Quality Income Acc","FGEQ.DE","IE00BYXVGZ48",0.40,"ETF dividendos","Acumulación",4),
+("dividendos_global","Fidelity Global Quality Income Dist","FGEQ.DE","IE00BYXVGZ48",0.40,"ETF dividendos","Reparto",4),
 ("dividendos_global","VanEck Morningstar Developed Markets Dividend Leaders Dist","TDIV.AS","NL0011683594",0.38,"ETF dividendos","Reparto",4),
 ("dividendos_global","iShares STOXX Global Select Dividend 100 Dist","ISPA.DE","DE000A0F5UH1",0.46,"ETF dividendos","Reparto",4),
 ("dividendos_global","SPDR Dow Jones Global Real Estate Dist","GLRE.L","IE00B8GF1M35",0.40,"ETF dividendos","Reparto",3),
@@ -214,7 +216,6 @@ PRODUCTS = [
 ("petroleo_brent_wti","WisdomTree Brent Crude Oil ETC","BRNT.L","JE00B78CGV99",0.49,"ETC petróleo","Acumulación",3),
 ("petroleo_brent_wti","WisdomTree WTI Crude Oil ETC","CRUD.L","JE00B78CGW07",0.49,"ETC petróleo","Acumulación",3),
 # Gestión activa global
-("gestion_activa_global","Seilern World Growth EUR H R","0P0000GACF.F","IE00B2NXKW18",1.71,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","GuardCap Global Equity I EUR Acc","0P000171IN.F","IE00BYQ67K80",0.85,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Morgan Stanley Global Brands I EUR Acc","0P00036CK7.F","LU2295317960",0.85,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","Capital Group New Perspective C","0P00016RQ9","LU1295554833",0.79,"Fondo activo","Acumulación",5),
@@ -300,7 +301,6 @@ PRODUCTS = [
 ("mixtos_defensivos","Dunas Valor Prudente FI","0P00000J0R.F","ES0175437039",0.90,"Fondo mixto activo","Acumulación",4),
 ("gestion_activa_global","Comgest Growth World EUR Acc","0P000102GE.F","IE00BD5HXJ66",1.10,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Robeco Global Consumer Trends D EUR","LU0187079347.LU","LU0187079347",1.46,"Fondo activo","Acumulación",4),
-("gestion_activa_global","Guardcap Global Equity I EUR","0P0001CSKQ.F","IE00BYQ67K80",0.90,"Fondo activo","Acumulación",3),
 ("gestion_activa_espanola","Cobas Selección FI B","0P0001LFVN.F","ES0119199026",1.56,"Fondo activo","Acumulación",4),
 ("gestion_activa_espanola","Magallanes Microcaps Europe FI","0P0001572Y.F","ES0159259029",1.84,"Fondo activo","Acumulación",3),
 # Refuerzo de categorías finas y renta fija empresarial/activa
