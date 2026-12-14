@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797261752">
+<meta name="build" content="1797261869">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -537,7 +537,8 @@ function toggleFav(key){
  store.set('favs',[...favorites]);render();
 }
 
-function copyIsin(isin){
+function copyIsin(isin,btn){
+ if(btn){const old=btn.textContent;btn.textContent='✓ Copiado';setTimeout(()=>btn.textContent=old,1800);}
  const done=()=>{let t=document.getElementById('toast');
   if(!t){t=document.createElement('div');t.id='toast';(document.getElementById('detail')||document.body).appendChild(t);}
   t.textContent='ISIN copiado: '+isin;t.classList.add('show');
@@ -561,7 +562,7 @@ function showDetail(key){
  <button class="close" onclick="detail.close()" aria-label="Cerrar">✕</button>
  <p class="eyebrow">${esc(c.group)} · ${esc(c.title)} · ${p.rank}º de ${c.candidates}</p>
  <h2>${esc(p.name)}</h2>
- <p style="color:var(--faint);font-size:13px;margin:0">${esc(p.type)} · ${esc(p.distribution)} · <button class="copyisin" onclick="copyIsin('${p.isin}')" title="Copiar ISIN">${esc(p.isin)} ⧉</button> · ${esc(p.ticker)}${p.exchange?' · '+esc(p.exchange):''}${p.currency?' · '+esc(p.currency):''} · dato ${m.last_date}</p>
+ <p style="color:var(--faint);font-size:13px;margin:0">${esc(p.type)} · ${esc(p.distribution)} · <button class="copyisin" onclick="copyIsin('${p.isin}',this)" title="Copiar ISIN">${esc(p.isin)} ⧉</button> · ${esc(p.ticker)}${p.exchange?' · '+esc(p.exchange):''}${p.currency?' · '+esc(p.currency):''} · dato ${m.last_date}</p>
  <p style="color:var(--muted);font-size:13px;margin:6px 0 0">${p.type.startsWith('Fondo')?'Fondo de inversión: traspasable sin tributar en España. Se contrata en plataformas de fondos (p. ej. MyInvestor, Renta 4); mínimo según plataforma y clase.':'ETF/ETC cotizado: NO permite traspaso sin tributar en España. Se compra en un bróker desde 1 participación.'}</p>
  <div class="kpis">
   <div class="kpi"><span>Ranking</span><b>${p.score.toLocaleString('es-ES')} /100</b></div>
