@@ -190,6 +190,10 @@ PRODUCTS = [
 ("rf_emergente","iShares EM Local Government Bond Dist","IEML.L","IE00B5M4WH52",0.50,"ETF renta fija","Reparto",4),
 ("rf_emergente","VanEck J.P. Morgan EM Local Currency Bond Acc","EMLC.L","IE00BDS67326",0.30,"ETF renta fija","Acumulación",3),
 # Mixtos
+("biotecnologia","iShares Nasdaq US Biotechnology UCITS Acc","2B70.DE","IE00BYXG2H39",0.35,"ETF sectorial","Acumulación",5),
+("biotecnologia","Invesco Nasdaq Biotech UCITS Acc","NBTK.DE","IE00BQ70R696",0.40,"ETF sectorial","Acumulación",4),
+("mixtos_defensivos","Nordea 1 Stable Return BP EUR","0P00001EVG.F","LU0227384020",1.80,"Fondo mixto activo","Acumulación",4),
+("mixtos_dinamicos","Baelo Patrimonio FI","0P0001CTGR.F","ES0110407097",0.57,"Fondo mixto activo","Acumulación",4),
 ("mixtos_defensivos","Vanguard LifeStrategy 20% Equity Acc","V20A.DE","IE00BMVB5K07",0.25,"ETF mixto","Acumulación",5),
 ("mixtos_defensivos","Vanguard LifeStrategy 40% Equity Acc","V40A.DE","IE00BMVB5M21",0.25,"ETF mixto","Acumulación",5),
 ("mixtos_dinamicos","Vanguard LifeStrategy 60% Equity Acc","V60A.DE","IE00BMVB5P51",0.25,"ETF mixto","Acumulación",5),
@@ -346,6 +350,7 @@ CATEGORIES = {
 "tecnologia_global":("Sectores y temas","Tecnología global","Nasdaq 100 y grandes tecnológicas mundiales."),
 "semiconductores":("Sectores y temas","Semiconductores","Chips, inteligencia artificial, robótica y ciberseguridad."),
 "salud_global":("Sectores y temas","Salud global","Farmacéuticas y salud de todo el mundo."),
+ "biotecnologia":("Sectores","Biotecnología","Empresas biotecnológicas y farmacéuticas del Nasdaq: sector volátil y cíclico."),
 "salud_eeuu":("Sectores y temas","Salud EE. UU.","Salud del S&P 500."),
 "salud_europa":("Sectores y temas","Salud Europa","Salud europea."),
 "defensa":("Sectores y temas","Defensa","Aeroespacial y defensa. Categoría joven: historial corto en varios productos."),
