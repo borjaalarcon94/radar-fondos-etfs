@@ -223,6 +223,10 @@ PRODUCTS = [
 ("gestion_activa_tematica","Polar Capital Global Technology R EUR Acc (tecnología)","0P0001LT4H.F","IE00BM95B621",1.58,"Fondo activo temático","Acumulación",5),
 ("gestion_activa_tematica","Pictet Global Megatrend Selection I EUR (temático)","0P0000I3X4.F","LU0386875149",1.10,"Fondo activo","Acumulación",4),
 # Factores
+("value_global","Xtrackers MSCI World Value 1C","XDEV.DE","IE00BL25JM42",0.25,"ETF factorial value","Acumulación",4),
+("value_global","iShares MSCI World Value Factor Acc","IWFV.L","IE00BP3QZB59",0.30,"ETF factorial value","Acumulación",5),
+("value_global","iShares Edge MSCI USA Value Factor Acc","IUVL.L","IE00BD1F4M37",0.20,"ETF factorial value","Acumulación",4),
+("value_global","Robeco BP Global Premium Equities D EUR (activo)","LU0203975437.LU","LU0203975437",1.46,"Fondo activo value","Acumulación",5),
 ("factores_valor_momentum","iShares MSCI World Value Factor Acc","IWFV.L","IE00BP3QZB59",0.30,"ETF factorial","Acumulación",5),
 ("factores_valor_momentum","iShares MSCI World Momentum Factor Acc","IWFM.L","IE00BP3QZ825",0.30,"ETF factorial","Acumulación",5),
 ("factores_valor_momentum","iShares MSCI World Mid-Cap Equal Weight Acc","IWFS.L","IE00BP3QZD73",0.30,"ETF factorial","Acumulación",4),
@@ -420,5 +424,6 @@ CATEGORIES = {
 "utilities_eeuu":("Sectores y temas","Utilities EE. UU.","Utilities del S&P 500."),
 "platino_fisico":("Materias primas","Platino físico","ETC respaldado por platino físico. Metal precioso e industrial, muy volátil."),
 "agricultura":("Materias primas","Agricultura","Empresas del negocio agrícola mundial: fertilizantes, maquinaria y alimentación."),
+"value_global":("Sectores y temas","Value (empresas baratas)","Empresas cotizando baratas frente a sus beneficios y activos: ETF factoriales value y fondos activos value."),
 "mixtos_defensivos":("Núcleo de cartera","Mixtos defensivos","Poca bolsa (20-40 %) y mucha renta fija: para perfiles conservadores."),
 }
