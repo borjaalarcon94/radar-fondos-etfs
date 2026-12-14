@@ -277,6 +277,9 @@ PRODUCTS = [
 ("rf_flexible","PIMCO GIS Income E EUR Hedged Acc","0P0000X9O0","IE00B87KCF77",1.45,"Fondo renta fija activo","Acumulación",5),
 ("rf_flexible","JPM Global Bond Opportunities A EUR Hedged","0P0000YL2Z.F","LU0890597635",1.15,"Fondo renta fija activo","Acumulación",4),
 # Reparto con opciones (covered call) y materias primas nuevas
+("dividendos_global","Global X SuperDividend UCITS Dist (SDIV)","UDIV.DE","IE00077FRP95",0.45,"ETF dividendos","Reparto",3),
+("dividendos_europa","Global X European SuperDividend UCITS Dist (EUSD)","EVSD.DE","IE00082MOBL9",0.45,"ETF dividendos","Reparto",3),
+("dividendos_opciones","IncomeShares Gold+ Yield ETP (GLDI, oro con opciones, no UCITS)","YGLD.DE","XS2852999775",0.37,"ETF reparto opciones","Reparto",3),
 ("dividendos_opciones","JPM Nasdaq Equity Premium Income UCITS Dist (JEPQ)","JEPQ.L","IE000U9J8HX9",0.35,"ETF reparto opciones","Reparto",5),
 ("dividendos_opciones","JPM US Equity Premium Income UCITS Dist (JEPI)","JEPI.SW","IE000U5MJOZ6",0.35,"ETF reparto opciones","Reparto",5),
 ("dividendos_opciones","JPM Global Equity Premium Income UCITS Dist (JEPG)","JEPG.L","IE0003UVYC20",0.35,"ETF reparto opciones","Reparto",5),
