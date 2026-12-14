@@ -264,6 +264,9 @@ PRODUCTS = [
 ("cripto_ethereum","CoinShares Physical Ethereum ETP","ETHE.SW","GB00BLD4ZM24",0.15,"ETP ethereum","Acumulación",4),
 # Gestión activa conocida, mixtos y renta fija flexible
 ("gestion_activa_espanola","Cobas Internacional FI C","0P00019W2R.F","ES0119199000",1.56,"Fondo activo","Acumulación",5),
+("gestion_activa_espanola","Azvalor Blue Chips FI","0P00019O2I.F","ES0112609005",1.84,"Fondo activo","Acumulación",4),
+("gestion_activa_espanola","Magallanes Iberian Equity FI P","0P0001572V.F","ES0159201021",1.30,"Fondo activo","Acumulación",4),
+("gestion_activa_espanola","Bestinver Bolsa FI","0P00000P2N.F","ES0147622031",1.85,"Fondo activo","Acumulación",4),
 ("gestion_activa_espanola","Azvalor Internacional FI","0P00016YQ5.F","ES0112611001",1.84,"Fondo activo","Acumulación",5),
 ("gestion_activa_espanola","Magallanes European Equity FI","0P0001572X.F","ES0159259011",1.84,"Fondo activo","Acumulación",4),
 ("gestion_activa_espanola","True Value FI","0P00011MD7.F","ES0180792006",1.35,"Fondo activo","Acumulación",4),
@@ -299,8 +302,6 @@ PRODUCTS = [
 ("ia_robotica","ARK Innovation UCITS ETF Acc","ARKK.L","IE000KTTA9E0",0.75,"ETF temático","Acumulación",3),
 ("rf_credito_usd_cubierta","iShares $ Corp Bond EUR Hedged Acc","LQDE.L","IE00BYT56Y37",0.25,"ETF renta fija","Acumulación",4),
 ("mixtos_defensivos","Dunas Valor Prudente FI","0P00000J0R.F","ES0175437039",0.90,"Fondo mixto activo","Acumulación",4),
-("gestion_activa_global","Comgest Growth World EUR Acc","0P000102GE.F","IE00BD5HXJ66",1.10,"Fondo activo","Acumulación",4),
-("gestion_activa_global","Robeco Global Consumer Trends D EUR","LU0187079347.LU","LU0187079347",1.46,"Fondo activo","Acumulación",4),
 ("gestion_activa_espanola","Cobas Selección FI B","0P0001LFVN.F","ES0119199026",1.56,"Fondo activo","Acumulación",4),
 ("gestion_activa_espanola","Magallanes Microcaps Europe FI","0P0001572Y.F","ES0159259029",1.84,"Fondo activo","Acumulación",3),
 # Refuerzo de categorías finas y renta fija empresarial/activa
