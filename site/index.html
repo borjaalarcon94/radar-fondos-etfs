@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797267112">
+<meta name="build" content="1797267352">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -319,7 +319,7 @@ const DEFAULT_HIDDEN_CATS=['nucleo_global_total','rv_espana','rv_japon','rv_chin
 let prefs={hiddenTypes:[],hiddenCats:DEFAULT_HIDDEN_CATS,typeOrder:[],catOrder:{},hiddenCols:[],...(store.get('prefs',null)||{})};
 ['hiddenTypes','hiddenCats','typeOrder','hiddenCols'].forEach(k=>{if(!Array.isArray(prefs[k]))prefs[k]=k==='hiddenCats'?DEFAULT_HIDDEN_CATS:[]});
 if(!prefs.catOrder||typeof prefs.catOrder!=='object')prefs.catOrder={};
-if(!store.get('prefsV3',false)){prefs.hiddenCats=[...new Set([...prefs.hiddenCats,...DEFAULT_HIDDEN_CATS])];store.set('prefsV3',true);store.set('prefs',prefs);}
+if(!store.get('prefsV4',false)){prefs.hiddenCats=[...DEFAULT_HIDDEN_CATS];store.set('prefsV4',true);store.set('prefs',prefs);}
 function savePrefs(){store.set('prefs',prefs);}
 function visibleTypes(){
  let ts=TYPES.filter(x=>!prefs.hiddenTypes.includes(x.id));
