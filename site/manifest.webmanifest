@@ -1,12 +1,16 @@
 {
-  "name": "Radar de fondos y ETFs",
-  "short_name": "Radar ETFs",
-  "start_url": ".",
-  "display": "standalone",
-  "background_color": "#070b24",
-  "theme_color": "#070b24",
-  "icons": [
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any"}
-  ]
+ "name": "Radar de fondos y ETFs",
+ "short_name": "Radar ETFs",
+ "start_url": ".",
+ "display": "standalone",
+ "background_color": "#070b24",
+ "theme_color": "#ff5c38",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
 }
