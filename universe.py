@@ -220,6 +220,7 @@ PRODUCTS = [
 ("gestion_activa_global","MFS Meridian Global Equity A1 EUR","0P00001B5T.F","LU0094560744",1.92,"Fondo activo","Acumulación",5),
 ("gestion_activa_tematica","Robeco Global Consumer Trends M2 EUR (temático)","0P0001BDCB.F","LU1831278729",1.46,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Comgest Growth World EUR Acc","0P0001965O.F","IE00BYYLQ421",0.98,"Fondo activo","Acumulación",5),
+("gestion_activa_tematica","Polar Capital Global Technology R EUR Acc (tecnología)","0P0001LT4H.F","IE00BM95B621",1.58,"Fondo activo temático","Acumulación",5),
 ("gestion_activa_tematica","Pictet Global Megatrend Selection I EUR (temático)","0P0000I3X4.F","LU0386875149",1.10,"Fondo activo","Acumulación",4),
 # Factores
 ("factores_valor_momentum","iShares MSCI World Value Factor Acc","IWFV.L","IE00BP3QZB59",0.30,"ETF factorial","Acumulación",5),
@@ -274,6 +275,7 @@ PRODUCTS = [
 ("gestion_activa_global","Seilern World Growth EUR U R","0P0000J36P.F","LU0368555768",1.71,"Fondo activo","Acumulación",4),
 ("mixtos_dinamicos","Flossbach von Storch Multiple Opportunities II RT","0P00012NDA.F","LU1038809395",1.62,"Fondo mixto activo","Acumulación",5),
 ("mixtos_defensivos","Cartesio X FI","0P00000TJ8.F","ES0116567035",0.90,"Fondo mixto activo","Acumulación",4),
+("rf_flexible","Ábaco Renta Fija FI Clase R","0P0001NCW3.F","ES0124526015",1.40,"Fondo renta fija activo","Acumulación",4),
 ("rf_flexible","Jupiter Dynamic Bond L EUR Acc","LU0853555380.LU","LU0853555380",1.45,"Fondo renta fija activo","Acumulación",4),
 ("rf_flexible","PIMCO GIS Income E EUR Hedged Acc","0P0000X9O0","IE00B87KCF77",1.45,"Fondo renta fija activo","Acumulación",5),
 ("rf_flexible","JPM Global Bond Opportunities A EUR Hedged","0P0000YL2Z.F","LU0890597635",1.15,"Fondo renta fija activo","Acumulación",4),
