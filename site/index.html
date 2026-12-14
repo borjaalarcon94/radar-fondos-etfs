@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797260683">
+<meta name="build" content="1797261556">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -229,6 +229,10 @@ dialog{box-shadow:0 36px 90px rgba(0,0,0,.65)}
 .catsrow button.active{background:rgba(62,207,154,.16);border-color:var(--green2);color:var(--green)}
 .menu{display:none!important}
 @media(max-width:760px){thead th{position:static}.catsrow{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}.catsrow::-webkit-scrollbar{display:none}.catsrow button{flex:0 0 auto}}
+
+.copyisin{min-height:40px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-weight:700;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#1f2a38;color:var(--text);border:1px solid var(--green2);border-radius:999px;padding:10px 18px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
@@ -532,6 +536,21 @@ function toggleFav(key){
  favorites.has(key)?favorites.delete(key):favorites.add(key);
  store.set('favs',[...favorites]);render();
 }
+
+function copyIsin(isin){
+ const done=()=>{let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t);}
+  t.textContent='ISIN copiado: '+isin;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1800);};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(isin).then(done).catch(()=>fallbackCopy(isin,done));}
+ else fallbackCopy(isin,done);
+}
+function fallbackCopy(text,done){
+ const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+ document.body.appendChild(ta);ta.select();
+ try{document.execCommand('copy');}catch(e){}
+ ta.remove();done();
+}
 function showDetail(key){
  const{c,p}=findProduct(key),m=p.metrics;
  const maxComp=Math.max(...Object.values(p.components),1);
@@ -542,7 +561,7 @@ function showDetail(key){
  <button class="close" onclick="detail.close()" aria-label="Cerrar">✕</button>
  <p class="eyebrow">${esc(c.group)} · ${esc(c.title)} · ${p.rank}º de ${c.candidates}</p>
  <h2>${esc(p.name)}</h2>
- <p style="color:var(--faint);font-size:13px;margin:0">${esc(p.type)} · ${esc(p.distribution)} · ${esc(p.isin)} · ${esc(p.ticker)}${p.exchange?' · '+esc(p.exchange):''}${p.currency?' · '+esc(p.currency):''} · dato ${m.last_date}</p>
+ <p style="color:var(--faint);font-size:13px;margin:0">${esc(p.type)} · ${esc(p.distribution)} · <button class="copyisin" onclick="copyIsin('${p.isin}')" title="Copiar ISIN">${esc(p.isin)} ⧉</button> · ${esc(p.ticker)}${p.exchange?' · '+esc(p.exchange):''}${p.currency?' · '+esc(p.currency):''} · dato ${m.last_date}</p>
  <p style="color:var(--muted);font-size:13px;margin:6px 0 0">${p.type.startsWith('Fondo')?'Fondo de inversión: traspasable sin tributar en España. Se contrata en plataformas de fondos (p. ej. MyInvestor, Renta 4); mínimo según plataforma y clase.':'ETF/ETC cotizado: NO permite traspaso sin tributar en España. Se compra en un bróker desde 1 participación.'}</p>
  <div class="kpis">
   <div class="kpi"><span>Ranking</span><b>${p.score.toLocaleString('es-ES')} /100</b></div>

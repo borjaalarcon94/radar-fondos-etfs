@@ -221,7 +221,7 @@ def score_category(items, cid=""):
         WEIGHTS = {
             "renta_variable": {"long": .20, "ann3": .06, "cons": .08, "eff": .10, "vol": .08, "dd": .12, "worst": .04, "ter": .24, "qual": .08},
             "activa": {"long": .22, "ann3": .08, "cons": .12, "eff": .12, "vol": .06, "dd": .14, "worst": .04, "ter": .12, "qual": .10},
-            "dividendos": {"long": .14, "ann3": .04, "cons": .10, "eff": .08, "vol": .08, "dd": .12, "worst": .04, "ter": .08, "yield": .26, "qual": .06},
+            "dividendos": {"long": .12, "ann3": .03, "cons": .08, "eff": .07, "vol": .07, "dd": .11, "worst": .03, "ter": .07, "yield": .36, "qual": .06},
             "monetarios": {"long": .10, "ann3": .10, "cons": .06, "eff": .04, "vol": .22, "dd": .22, "worst": .08, "ter": .14, "qual": .04},
             "renta_fija": {"long": .14, "ann3": .06, "cons": .10, "eff": .10, "vol": .14, "dd": .16, "worst": .06, "ter": .16, "qual": .08},
             "mixtos": {"long": .18, "ann3": .06, "cons": .12, "eff": .12, "vol": .10, "dd": .16, "worst": .06, "ter": .12, "qual": .08},
@@ -380,7 +380,7 @@ def build_payload(previous=None):
     payload = {
         "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "methodology": {
-            "score": "Fórmula por familia de activo (auditoría 2026-12-14): percentiles dentro de cada categoría; comisiones con más peso en indexados/materias/cripto, constancia y caída en gestión activa y mixtos, no perder en monetarios, reparto 26 en dividendos. Sin momento reciente.",
+            "score": "Fórmula por familia de activo (auditoría 2026-12-14): percentiles dentro de cada categoría; comisiones con más peso en indexados/materias/cripto, constancia y caída en gestión activa y mixtos, no perder en monetarios, reparto 36 en dividendos. Sin momento reciente.",
             "warning": "Radar informativo con un universo curado. No es una recomendación de inversión. Verifica disponibilidad, KID y comisiones en MyInvestor antes de contratar.",
             "source": "Precios diarios públicos de Yahoo Finance convertidos a euros; comisiones revisadas manualmente en fichas públicas."
         },
