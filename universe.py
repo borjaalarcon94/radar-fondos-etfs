@@ -369,7 +369,7 @@ CATEGORIES = {
 "rf_euro_corto":("Renta fija","Bonos euro a corto plazo","Deuda pública euro de 1 a 3 años: poco riesgo de tipos."),
 "rf_global_cubierta":("Renta fija","Bonos globales cubiertos a euro","Deuda mundial con cobertura de divisa a euros."),
 "rf_euro":("Renta fija","Bonos euro","Deuda pública y agregada de la zona euro."),
-"rf_credito_ig":("Renta fija","Crédito grado de inversión en euros","Bonos de empresas sólidas denominados en euros."),
+"rf_credito_ig":("Renta fija","Deuda corporativa en euros","Bonos de empresas sólidas denominados en euros."),
 "rf_high_yield":("Renta fija","High yield","Bonos de empresas con más riesgo y más cupón."),
 "rf_emergente":("Renta fija","Deuda emergente en moneda local","Bonos emergentes en su propia divisa: riesgo de divisa incluido."),
 "rf_emergente_cubierta":("Renta fija","Deuda emergente en dólares cubierta","Bonos emergentes en dólares con cobertura a euros."),
