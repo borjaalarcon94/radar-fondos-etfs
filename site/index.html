@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797203535">
+<meta name="build" content="1797237157">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/png" href="favicon.png">
@@ -202,7 +202,9 @@ const DEFAULT_HIDDEN_CATS=['nucleo_global_total','rv_espana','rv_japon','rv_chin
  'calidad_empresarial','semiconductores','ia_robotica','salud_eeuu','salud_europa','defensa','energia_eeuu','energia_europa','inmobiliario_europa','rv_small_europa','rv_small_emergentes','tecnologia_eeuu',
  'dividendos_europa','dividendos_emergentes','factores_valor_momentum',
  'rf_high_yield','rf_emergente','rf_inflacion','recursos_estrategicos','infraestructura_transicion'];
-let prefs=store.get('prefs',null)||{hiddenTypes:[],hiddenCats:DEFAULT_HIDDEN_CATS,typeOrder:[],catOrder:{},hiddenCols:[]};
+let prefs={hiddenTypes:[],hiddenCats:DEFAULT_HIDDEN_CATS,typeOrder:[],catOrder:{},hiddenCols:[],...(store.get('prefs',null)||{})};
+['hiddenTypes','hiddenCats','typeOrder','hiddenCols'].forEach(k=>{if(!Array.isArray(prefs[k]))prefs[k]=k==='hiddenCats'?DEFAULT_HIDDEN_CATS:[]});
+if(!prefs.catOrder||typeof prefs.catOrder!=='object')prefs.catOrder={};
 function savePrefs(){store.set('prefs',prefs);}
 function visibleTypes(){
  let ts=TYPES.filter(x=>!prefs.hiddenTypes.includes(x.id));
@@ -215,11 +217,21 @@ function visibleTypes(){
  }).filter(x=>x.id==='favs'||x.cats.length);
 }
 async function load(){
- DATA=await (await fetch('data.json?v='+Date.now())).json();
+ let lastErr;
+ for(let i=0;i<3;i++){
+  try{
+   const r=await fetch('data.json?v='+Date.now(),{cache:'no-store'});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   DATA=await r.json();
+   if(!DATA||!Array.isArray(DATA.categories)||!DATA.categories.length)throw new Error('datos no válidos');
+   break;
+  }catch(e){lastErr=e;DATA=null;await new Promise(res=>setTimeout(res,800*(i+1)));}
+ }
+ if(!DATA)throw lastErr||new Error('sin datos');
  const d=new Date(DATA.updated_at);
  $('updated').textContent='Actualizado el '+d.toLocaleDateString('es-ES',{day:'numeric',month:'long'})+
   ' a las '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+' · se renueva cada día laborable';
- $('source').textContent=DATA.methodology.source+' '+DATA.methodology.warning;
+ $('source').textContent=(DATA.methodology?.source||'')+' '+(DATA.methodology?.warning||'');
  render();
 }
 function catById(id){return DATA.categories.find(c=>c.id===id)}
@@ -239,7 +251,7 @@ function currentRows(){
   rows=[...c.products,...(c.reserve||[])].map(p=>({c,p}));
  }
  const val={ranking:x=>x.p.score,r12:x=>x.p.metrics.r1,r3:x=>x.p.metrics.ann3,
-  r5:x=>x.p.metrics.ann5,vol:x=>x.p.metrics.vol3,ter:x=>x.p.ter}[sort];
+  r5:x=>x.p.metrics.ann5,r10:x=>x.p.metrics.ann10,ytd:x=>x.p.metrics.ytd,reparto:x=>x.p.metrics.div_yield,vol:x=>x.p.metrics.vol3,ter:x=>x.p.ter}[sort]||(x=>x.p.score);
  rows.sort((a,b)=>{const d=(val(a)??-99)-(val(b)??-99);return dir==='desc'?-d:d;});
  return rows;
 }
@@ -293,15 +305,15 @@ function render(){
   <td><div class="fname">${p.rank}º · ${esc(p.name)}</div>
    <div class="fsub">${esc(c.title)} · ${p.rank}º de ${c.candidates}${p.provisional?' · nota provisional':''}</div></td>
   <td data-col="isin" class="isin">${esc(p.isin)}</td>
-  <td data-col="tipo" class="neu">${esc(p.type.replace('ETF ','ETF · ').replace('Fondo ','Fondo · '))}<div class="fsub">${esc(p.distribution)}</div></td>
+  <td data-col="tipo" class="neu">${esc((p.type||'').replace('ETF ','ETF · ').replace('Fondo ','Fondo · '))}<div class="fsub">${esc(p.distribution)}</div></td>
   <td data-col="ytd" data-label="YTD" class="${cls(m.ytd)}">${fmt(m.ytd)}</td>
   <td data-col="r1" data-label="Rent. 1A" class="${cls(m.r1)}">${fmt(m.r1)}</td>
   <td data-col="r3" data-label="Rent. 3A" class="${cls(m.ann3)}">${fmt(m.ann3)}</td>
   <td data-col="r5" data-label="Rent. 5A" class="${cls(m.ann5)}">${fmt(m.ann5)}</td><td data-col="r10" data-label="Rent. 10A" class="${cls(m.ann10)}">${fmt(m.ann10)}</td>
   <td data-col="vol" data-label="Volatilidad" class="neu">${fmtPlain(m.vol3)}</td>
   ${catId.startsWith('dividendos')?`<td data-col="reparto" data-label="Reparto anual" style="font-weight:900;color:var(--gold)">${m.div_yield!=null?fmt(m.div_yield):'acumula'}</td>`:''}
-  <td data-col="ter" data-label="TER" class="neu">${p.ter.toLocaleString('es-ES')} %</td>
-  <td data-label="Ranking"><span class="rankpill">${p.score.toLocaleString('es-ES')}</span></td>
+  <td data-col="ter" data-label="TER" class="neu">${(p.ter??0).toLocaleString('es-ES')} %</td>
+  <td data-label="Ranking"><span class="rankpill">${(p.score??0).toLocaleString('es-ES')}</span></td>
   <td class="starcell"><button class="star ${compare.includes(key)?'on':''}" title="Comparar"
     onclick="event.stopPropagation();toggleCompare('${key}')">⚖</button><button class="star ${favorites.has(key)?'on':''}" title="Favorito"
     onclick="event.stopPropagation();toggleFav('${key}')">${favorites.has(key)?'★':'☆'}</button></td>
@@ -451,18 +463,19 @@ function showDetail(key){
  </div>`;
  d.showModal();
 }
-load().catch(()=>$('app').innerHTML='<div class="empty">No se pudieron cargar los datos. Recarga la página en unos minutos.</div>');
 // Autocomprobación de versión: si el navegador sirve una copia antigua,
 // se recarga sola con la nueva. Así no hay que borrar caché a mano.
-(async()=>{try{
+// Se compara con la versión de esta misma página y se ejecuta tras cargar
+// los datos, para no interrumpir la carga ni entrar en bucle.
+async function checkVersion(){try{
+ const mine=document.querySelector('meta[name="build"]')?.content;
  const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});
  const html=await r.text();
  const m=html.match(/name="build" content="(\d+)"/);
- if(m&&m[1]!=='1797201117'&&!sessionStorage.getItem('reloaded-'+m[1])){
-  sessionStorage.setItem('reloaded-'+m[1],'1');
-  location.replace(location.pathname+'?v='+m[1]);
- }
-}catch(e){}})();
+ const cur=new URLSearchParams(location.search).get('v');
+ if(m&&mine&&m[1]!==mine&&cur!==m[1])location.replace(location.pathname+'?v='+m[1]);
+}catch(e){}}
+load().catch(()=>$('app').innerHTML='<div class="empty">No se pudieron cargar los datos. Recarga la página en unos minutos.</div>').then(checkVersion);
 </script>
 </body>
 </html>
