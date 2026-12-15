@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797321735">
+<meta name="build" content="1797322034">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -357,7 +357,7 @@ const TYPES=[
  {id:'cripto',label:'Cripto',cats:[['cripto_bitcoin','Bitcoin'],['cripto_ethereum','Ethereum']]},
  {id:'favs',label:'★ Favoritos',cats:[]}
 ];
-let fAcc=false,fTer=false,fVol=false;
+let fAcc=false,fTer=false,fVol=false,fBest=false;
 let DATA=null,type='rv',catId='nucleo_global_desarrollado',sort='ranking',dir='desc',query='';
 let favorites=new Set(store.get('favs',[])),openMenu='',compare=[];
 const DEFAULT_HIDDEN_CATS=['nucleo_global_total','rv_espana','rv_japon','rv_china','rv_india',
@@ -418,6 +418,7 @@ function currentRows(){
   const c=catById(catId);
   rows=c?[...c.products,...(c.reserve||[])].map(p=>({c,p})):[];
  }
+ if(fBest&&!query&&type!=='favs'){rows=DATA.categories.filter(c=>c.products.length).map(c=>({c,p:c.products[0]}));}
  if(fAcc)rows=rows.filter(x=>x.p.distribution==='Acumulación');
  if(fTer)rows=rows.filter(x=>x.p.ter!=null&&x.p.ter<=0.30);
  if(fVol)rows=rows.filter(x=>x.p.metrics.vol3!=null&&x.p.metrics.vol3<=0.12);
@@ -472,8 +473,9 @@ function render(){
   <button class="fchip ${fAcc?'on':''}" onclick="fAcc=!fAcc;render()">Solo acumulación</button>
   <button class="fchip ${fTer?'on':''}" onclick="fTer=!fTer;render()">TER ≤ 0,30 %</button>
   <button class="fchip ${fVol?'on':''}" onclick="fVol=!fVol;render()">Volatilidad baja</button>
+  <button class="fchip ${fBest?'on':''}" onclick="fBest=!fBest;render()">🏆 Nº1 de cada categoría</button>
   <button class="fchip" onclick="exportCSV()">⬇ Exportar CSV</button>
-  ${(fAcc||fTer||fVol)?`<span style="color:var(--muted);font-size:13px">${rows.length} productos</span>`:''}
+  ${(fAcc||fTer||fVol||fBest)?`<span style="color:var(--muted);font-size:13px">${rows.length} productos</span>`:''}
  </div>
  ${favChanges().length?`<div class="panel" style="border-color:rgba(245,197,66,.5);margin-bottom:14px">
   <b style="color:var(--gold)">Cambios en tus favoritos</b>
@@ -587,12 +589,12 @@ function moveCat(typeId,i,dir){const t=TYPES.find(x=>x.id===typeId);moveItem(t.c
  prefs.catOrder[typeId]=t.cats.map(c=>c[0]);savePrefs();render();openCustomize();}
 function resetPrefs(){prefs={hiddenTypes:[],hiddenCats:DEFAULT_HIDDEN_CATS,typeOrder:[],catOrder:{},hiddenCols:[]};savePrefs();render();openCustomize();}
 function toggleCompare(key){
- compare=compare.includes(key)?compare.filter(k=>k!==key):[...compare.slice(-1),key];
+ compare=compare.includes(key)?compare.filter(k=>k!==key):[...compare.slice(-3),key];
  render();
 }
 function openCompare(){
  if(compare.length<2)return;
- const [a,b]=compare.map(k=>findProduct(k));
+ const items=compare.map(k=>findProduct(k));const a=items[0],b=items[1];
  const rows=[['Nota',x=>x.p.score],['Reparto anual',x=>x.p.metrics.div_yield!=null?fmt(x.p.metrics.div_yield):'acumula'],
   ['YTD',x=>fmt(x.p.metrics.ytd)],['Rent. 1A',x=>fmt(x.p.metrics.r1)],
   ['Rent. 3A anual',x=>fmt(x.p.metrics.ann3)],['Rent. 5A anual',x=>fmt(x.p.metrics.ann5)],
@@ -603,11 +605,11 @@ function openCompare(){
  d.innerHTML=`<div class="dlg"><button class="close" onclick="detail.close()">✕</button>
  <h2>Comparador</h2>
  <table style="min-width:0"><thead><tr><th style="text-align:left"></th>
- <th style="text-align:left">${esc(a.p.name)}</th><th style="text-align:left">${esc(b.p.name)}</th></tr></thead>
+ ${items.map(x=>`<th style="text-align:left">${esc(x.p.name)}</th>`).join('')}</tr></thead>
  <tbody>${rows.map(r=>`<tr><td style="text-align:left;color:var(--muted)">${r[0]}</td>
- <td style="text-align:left;font-weight:800">${r[1](a)}</td><td style="text-align:left;font-weight:800">${r[1](b)}</td></tr>`).join('')}
+ ${items.map(x=>`<td style="text-align:left;font-weight:800">${r[1](x)}</td>`).join('')}</tr>`).join('')}
  </tbody></table>
- <p style="color:var(--muted);line-height:1.6">${a.p.score>=b.p.score?esc(a.p.name):esc(b.p.name)} sale mejor en la nota global de su categoría. Mira también el reparto y la caída máxima: la nota resume, pero tu objetivo manda.</p>
+ <p style="color:var(--muted);line-height:1.6">${esc(items.reduce((x,y)=>y.p.score>x.p.score?y:x).p.name)} sale mejor en la nota global de su categoría. Mira también el reparto y la caída máxima: la nota resume, pero tu objetivo manda.</p>
  </div>`;
  d.showModal();
 }
