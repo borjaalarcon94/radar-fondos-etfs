@@ -553,7 +553,7 @@ CASHFLOW_SLOTS = [
     ("JEPG.L", "JPM Global Equity Premium Income UCITS (JGPI/JEPG)", 0.20),
     ("STHE.MI", "PIMCO US Short-Term High Yield EUR Hedged (STHE)", 0.20),
     ("YGLD.DE", "IncomeShares Gold+ Yield ETP (GLDI)", 0.20),
-    ("EVSD.DE", "Global X European SuperDividend UCITS (EUSD)", 0.15),
+    ("EVSD.DE", "Global X European SuperDividend UCITS (EUSD)", 0.20),
 ]
 
 def _eur_amount(raw, fx, day, amount):
