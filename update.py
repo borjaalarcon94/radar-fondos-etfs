@@ -549,13 +549,11 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
 
 # --- Cartera cash flow: reparto mensual simulado con 10.000 EUR ---
 CASHFLOW_SLOTS = [
-    ("JEPQ.L", "JPM Nasdaq Equity Premium Income UCITS (JEPQ)", 0.20),
-    ("JEPG.L", "JPM Global Equity Premium Income UCITS (JGPI/JEPG)", 0.20),
-    ("XY7D.DE", "Global X S&P 500 Covered Call UCITS (XYLU)", 0.15),
+    ("JEPQ.L", "JPM Nasdaq Equity Premium Income UCITS (JEPQ)", 0.30),
+    ("JEPG.L", "JPM Global Equity Premium Income UCITS (JGPI/JEPG)", 0.25),
     ("STHE.MI", "PIMCO US Short-Term High Yield EUR Hedged (STHE)", 0.15),
-    ("WINC.AS", "iShares World Equity High Income UCITS (WINC)", 0.10),
-    ("YGLD.DE", "IncomeShares Gold+ Yield ETP (GLDI)", 0.10),
-    ("EVSD.DE", "Global X European SuperDividend UCITS (EUSD)", 0.10),
+    ("YGLD.DE", "IncomeShares Gold+ Yield ETP (GLDI)", 0.15),
+    ("EVSD.DE", "Global X European SuperDividend UCITS (EUSD)", 0.15),
 ]
 
 def _eur_amount(raw, fx, day, amount):
