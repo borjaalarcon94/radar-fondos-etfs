@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797363000">
+<meta name="build" content="1797364000">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -646,6 +646,8 @@ function cashPanel(){
    <div class="kpi"><span>Reparto total desde ene-2025</span><b class="pos">${eur(cf.total_dividends)}</b></div>
    <div class="kpi"><span>Valor hoy de los ETFs</span><b class="${cls(cf.price_return)}">${eur(cf.end_value)} (${fmt(cf.price_return)})</b></div>
    <div class="kpi"><span>Total (ETFs + repartos cobrados)</span><b class="${cls(cf.total_return)}">${eur(cf.end_value+cf.total_dividends)} (${fmt(cf.total_return)})</b></div>
+   <div class="kpi"><span>Sueldo neto estimado ${cy} (tras 19 %)</span><b class="pos">${eur(cyAvg*0.81)}/mes</b></div>
+   <div class="kpi"><span>Rentabilidad total anualizada</span><b class="${cls(cf.total_return)}">${fmt(Math.pow(1+cf.total_return,12/cf.months.length)-1)}/año bruto · ${fmt(Math.pow((cf.end_value+cf.total_dividends*0.81)/cf.capital,12/cf.months.length)-1)}/año neto</b></div>
   </div>
   <h4 style="margin:16px 0 8px">Los ${cf.holdings.length} ETFs de la cartera</h4>
   ${cf.holdings.map((h,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px">
