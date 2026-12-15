@@ -452,9 +452,10 @@ def _model_year(categories, series_by_ticker, year, today):
                 # fondo se queda solo con lo que aporto mientras estuvo.
                 c = contributions.setdefault((role, p["name"]),
                         {"role": role, "weight": w, "points": 0.0, "funds": [p["name"]]})
-                c["points"] += w * (rel_p - 1) * v_start
+                c["points"] += w / (sum(x[1] for x in picks) or 1) * (rel_p - 1) * v_start
         for d in days:
-            rel = sum(w * (_price_at(series_by_ticker[p["ticker"]], d) / base[p["ticker"]])
+            tot_w = sum(w for cid, w, role, p in picks if base[p["ticker"]]) or 1
+            rel = sum(w / tot_w * (_price_at(series_by_ticker[p["ticker"]], d) / base[p["ticker"]])
                       for cid, w, role, p in picks if base[p["ticker"]])
             value = v_start * rel
             if bench and bench_base:
