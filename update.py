@@ -491,7 +491,7 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
                              "role": role, "score": p["score"], "rank": p["rank"],
                              "cat": p.get("_cat", cid), "ticker": p["ticker"],
                              "ytd": p["metrics"].get("ytd"), "since": pick_since.get(cid)}
-                            for cid, w, role, p in picks]
+                            for cid, w, role, p in picks if w > 0]
         # dias del trimestre
         days = sorted({d for cid, w, role, p in picks
                        for d, _ in series_by_ticker.get(p["ticker"], [])
