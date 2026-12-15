@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797330049">
+<meta name="build" content="1797330690">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -657,7 +657,7 @@ function modelPanel(){
  </svg>`;
  return `<div class="panel" style="margin-bottom:14px;border-color:rgba(62,207,154,.45)">
   <h3 style="margin:0 0 4px">Cartera modelo diversificada</h3>
-  <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px;line-height:1.55">6 fondos de la propia app que se compensan entre sí, simulados como si se hubieran comprado el 1 de enero de ${mp.since.slice(0,4)}. Objetivo: acercarse a la renta variable mundial con menos sobresaltos. Es una cartera de muestra, no una recomendación.</p>
+  <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px;line-height:1.55">${mp.holdings.length} fondos de la propia app que se compensan entre sí. Objetivo: buscar más del 10 % anual y acercarse o batir a la renta variable mundial diversificando, sin disparar la volatilidad. Es una simulación aplicando la regla actual desde el 1 de enero de ${mp.since.slice(0,4)}, no una rentabilidad real ya obtenida ni una recomendación.</p>
   <div class="kpis">
    <div class="kpi"><span>Rentabilidad este año</span><b class="${cls(mp.return_ytd)}">${fmt(mp.return_ytd)}</b></div>
    <div class="kpi"><span>Renta variable mundial</span><b class="${cls(mp.benchmark_return_ytd)}">${fmt(mp.benchmark_return_ytd)}</b></div>
@@ -668,19 +668,19 @@ function modelPanel(){
   </div>
   ${chart}
   <p style="font-size:12.5px;color:var(--muted);margin:6px 0 14px"><span style="color:#3ecf9a">━</span> Cartera modelo &nbsp; <span style="color:#8fa3b8">━</span> ${esc(mp.benchmark_name||'Renta variable mundial')} · rentabilidad acumulada desde el 1 de enero</p>
-  <h4 style="margin:14px 0 4px">Qué ha aportado cada pieza este año</h4>
-  <p style="color:var(--muted);font-size:12.5px;margin:0 0 8px">Puntos de rentabilidad de la cartera total. Sumados dan el ${fmt(mp.return_ytd)}.</p>
+  <h4 style="margin:14px 0 4px">Qué ha aportado cada fondo este año</h4>
+  <p style="color:var(--muted);font-size:12.5px;margin:0 0 8px">Puntos de rentabilidad de la cartera total. Si un hueco ha rotado, cada fondo sale por separado con lo que aportó mientras estuvo. Sumados dan el ${fmt(mp.return_ytd)}.</p>
   ${(mp.contributions||[]).map(c=>`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)">
-    <div style="flex:1;min-width:0"><b style="font-size:14px">${esc(c.role)}</b><div style="color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.funds.join(' → '))}</div></div>
+    <div style="flex:1;min-width:0"><b style="font-size:14px">${esc(c.funds.join(' → '))}</b><div style="color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.role)}</div></div>
     <div style="width:110px;height:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,Math.abs(c.points)/Math.max(...mp.contributions.map(x=>Math.abs(x.points)),0.01)*100)}%;background:${c.points>=0?'#3ecf9a':'#e0655f'}"></i></div>
     <b class="${cls(c.points/100)}" style="width:74px;text-align:right">${c.points>=0?'+':''}${c.points.toFixed(2).replace('.',',')} pts</b></div>`).join('')}
   <h4 style="margin:16px 0 8px">Los ${mp.holdings.length} fondos de la cartera ahora</h4>
-  ${mp.holdings.map((h,i)=>{const con=(mp.contributions||[]).find(c=>c.role===h.role);return `<div onclick="showDetail('${h.cat}|${h.ticker}')" style="cursor:pointer;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px">
+  ${mp.holdings.map((h,i)=>{const con=(mp.contributions||[]).find(c=>(c.funds||[]).includes(h.name));return `<div onclick="showDetail('${h.cat}|${h.ticker}')" style="cursor:pointer;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px">
     <div style="flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:rgba(62,207,154,.16);color:var(--green);font-weight:900;display:flex;align-items:center;justify-content:center">${i+1}</div>
     <div style="flex:1;min-width:0"><b>${esc(h.name)}</b><div style="color:var(--muted);font-size:12.5px;margin-top:2px">${esc(h.role)}</div>
     <div style="color:var(--faint);font-size:12px;margin-top:1px">ISIN ${esc(h.isin)}</div></div>
     <div style="text-align:right;white-space:nowrap"><b style="color:var(--green);font-size:17px">${Math.round(h.weight*100)} %</b>
-    ${con?`<div class="${cls(con.points/100)}" style="font-size:12.5px;font-weight:800">(${con.points>=0?'+':''}${con.points.toFixed(2).replace('.',',')} pts${h.ytd!=null?' · fondo '+fmt(h.ytd):''})</div>`:''}</div></div>`}).join('')}
+    ${con?`<div class="${cls(con.points/100)}" style="font-size:12.5px;font-weight:800">(${con.points>=0?'+':''}${con.points.toFixed(2).replace('.',',')} pts suyos${h.ytd!=null?' · fondo YTD '+fmt(h.ytd):''})</div>`:''}</div></div>`}).join('')}
   <p style="font-size:13.5px;margin:12px 0 0"><b>Régimen actual: ${mp.regime==='defensivo'?'🛡 defensivo':'🚀 ofensivo'}</b> <span style="color:var(--muted)">(según el índice mundial frente a su media de 200 días en la última revisión trimestral)</span></p>
   <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 0">${esc(mp.rule)}</p>
   ${mp.rotations.length?`<p style="font-size:13px;margin:10px 0 0"><b>Rotaciones este año:</b></p>${mp.rotations.map(r=>`<div style="font-size:13px;color:var(--muted);margin-top:4px">${r.date} · ${esc(r.slot)}: sale ${esc(r.out)}, entra ${esc(r.in)}</div>`).join('')}`:'<p style="font-size:13px;color:var(--muted);margin:10px 0 0">Sin rotaciones todavía este año.</p>'}

@@ -408,9 +408,11 @@ def model_portfolio(categories, series_by_ticker):
         for cid, w, role, p in picks:
             if base[p["ticker"]]:
                 rel_p = _price_at(series_by_ticker[p["ticker"]], q_last) / base[p["ticker"]]
-                c = contributions.setdefault(role, {"role": role, "weight": w, "points": 0.0, "funds": []})
+                # Aportacion por fondo, no por hueco: si el hueco rota, cada
+                # fondo se queda solo con lo que aporto mientras estuvo.
+                c = contributions.setdefault((role, p["name"]),
+                        {"role": role, "weight": w, "points": 0.0, "funds": [p["name"]]})
                 c["points"] += w * (rel_p - 1) * v_start
-                if p["name"] not in c["funds"]: c["funds"].append(p["name"])
         for d in days:
             rel = sum(w * (_price_at(series_by_ticker[p["ticker"]], d) / base[p["ticker"]])
                       for cid, w, role, p in picks if base[p["ticker"]])
