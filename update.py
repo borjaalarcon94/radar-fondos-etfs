@@ -314,6 +314,110 @@ DURATION_BY_CAT = {
 }
 DURATION_BY_TICKER = {"TR7A.DE": 4.4, "TRDX.DE": 7.6, "IS04.DE": 15.5}
 
+# --- Cartera modelo: 6 huecos diversificados, rotacion trimestral por regla ---
+MODEL_SLOTS = [
+    ("nucleo_global_desarrollado", 0.40, "Núcleo: renta variable mundial"),
+    ("value_global", 0.15, "Value: aguanta mejor las caídas"),
+    ("rv_emergentes", 0.10, "Emergentes: crecimiento fuera de Occidente"),
+    ("rf_flexible", 0.15, "Renta fija activa: colchón"),
+    ("oro_fisico", 0.10, "Oro físico: refugio"),
+    ("dividendos_opciones", 0.10, "Reparto con opciones: ingreso mensual"),
+]
+
+def _price_at(series, day):
+    v = None
+    for d, p in series:
+        if d > day: break
+        v = p
+    return v
+
+def _pick_at(items, series_by_ticker, day):
+    """Mejor del hueco en esa fecha: rentabilidad 3 años menos volatilidad."""
+    best, best_score = None, None
+    for x in items:
+        s = series_by_ticker.get(x["ticker"])
+        if not s: continue
+        p_now = _price_at(s, day)
+        p_3y = _price_at(s, day - dt.timedelta(days=365*3))
+        if not p_now or not p_3y: continue
+        ann3 = (p_now/p_3y) ** (1/3) - 1
+        pts = [p for d, p in s if day - dt.timedelta(days=365) <= d <= day]
+        if len(pts) < 60: continue
+        daily = [math.log(pts[i]/pts[i-1]) for i in range(1, len(pts))]
+        vol = statistics.pstdev(daily) * math.sqrt(252)
+        score = ann3 - 0.5 * vol
+        if best_score is None or score > best_score:
+            best, best_score = x, score
+    return best or (items[0] if items else None)
+
+def model_portfolio(categories, series_by_ticker):
+    by_id = {c["id"]: c for c in categories}
+    today = max(d for s in series_by_ticker.values() for d, _ in s[-1:])
+    year_start = dt.date(today.year, 1, 1)
+    quarters = [dt.date(today.year, m, 1) for m in (1, 4, 7, 10) if dt.date(today.year, m, 1) <= today]
+    rotations, holdings_now = [], []
+    # valor diario encadenado por trimestre
+    value, bench_value = 100.0, 100.0
+    curve, bench_curve = [], []
+    bench_items = by_id.get("nucleo_global_desarrollado", {}).get("products", [])
+    bench = bench_items[0] if bench_items else None
+    prev_pick = {}
+    for qi, qstart in enumerate(quarters):
+        qend = quarters[qi+1] if qi+1 < len(quarters) else today + dt.timedelta(days=1)
+        picks = []
+        for cid, w, role in MODEL_SLOTS:
+            items = by_id.get(cid, {}).get("products", [])
+            pick = _pick_at(items, series_by_ticker, qstart)
+            if pick:
+                picks.append((cid, w, role, pick))
+                if prev_pick.get(cid) and prev_pick[cid] != pick["name"]:
+                    rotations.append({"date": qstart.isoformat(), "slot": role,
+                                      "out": prev_pick[cid], "in": pick["name"]})
+                prev_pick[cid] = pick["name"]
+        if qi == len(quarters) - 1:
+            holdings_now = [{"name": p["name"], "isin": p["isin"], "weight": w,
+                             "role": role, "score": p["score"], "rank": p["rank"]}
+                            for cid, w, role, p in picks]
+        # dias del trimestre
+        days = sorted({d for cid, w, role, p in picks
+                       for d, _ in series_by_ticker.get(p["ticker"], [])
+                       if qstart <= d < qend})
+        base = {p["ticker"]: _price_at(series_by_ticker[p["ticker"]], qstart - dt.timedelta(days=1))
+                for cid, w, role, p in picks}
+        bench_base = _price_at(series_by_ticker[bench["ticker"]], qstart - dt.timedelta(days=1)) if bench else None
+        v_start, b_start = value, bench_value
+        for d in days:
+            rel = sum(w * (_price_at(series_by_ticker[p["ticker"]], d) / base[p["ticker"]])
+                      for cid, w, role, p in picks if base[p["ticker"]])
+            value = v_start * rel
+            if bench and bench_base:
+                bench_value = b_start * _price_at(series_by_ticker[bench["ticker"]], d) / bench_base
+            curve.append([d.isoformat(), round(value, 2)])
+            bench_curve.append([d.isoformat(), round(bench_value, 2)])
+    vals = [v for _, v in curve]
+    peak, maxdd = -1, 0
+    for v in vals:
+        peak = max(peak, v); maxdd = min(maxdd, v/peak - 1)
+    daily = [math.log(vals[i]/vals[i-1]) for i in range(1, len(vals))] if len(vals) > 2 else []
+    vol = statistics.pstdev(daily) * math.sqrt(252) if daily else None
+    bvals = [v for _, v in bench_curve]
+    bpeak, bmaxdd = -1, 0
+    for v in bvals:
+        bpeak = max(bpeak, v); bmaxdd = min(bmaxdd, v/bpeak - 1)
+    bdaily = [math.log(bvals[i]/bvals[i-1]) for i in range(1, len(bvals))] if len(bvals) > 2 else []
+    bvol = statistics.pstdev(bdaily) * math.sqrt(252) if bdaily else None
+    # curva semanal para no engordar el fichero
+    curve_w = curve[::5] + ([curve[-1]] if curve and curve[-1] not in curve[::5] else [])
+    bench_w = bench_curve[::5] + ([bench_curve[-1]] if bench_curve and bench_curve[-1] not in bench_curve[::5] else [])
+    return {"since": year_start.isoformat(), "holdings": holdings_now,
+            "return_ytd": value/100 - 1, "vol": vol, "maxdd": maxdd,
+            "benchmark_name": bench["name"] if bench else None,
+            "benchmark_return_ytd": bench_value/100 - 1, "benchmark_vol": bvol,
+            "benchmark_maxdd": bmaxdd, "curve": curve_w, "benchmark_curve": bench_w,
+            "rotations": rotations,
+            "rule": "Revisión trimestral (1 ene, 1 abr, 1 jul, 1 oct): en cada hueco se queda el fondo con mejor rentabilidad a 3 años ajustada por volatilidad en esa fecha. Pesos fijos, rebalanceo trimestral."}
+
+
 def validate_payload(payload, old_total):
     """Blindaje: si los datos nuevos parecen rotos, no publicar nada.
 
@@ -353,6 +457,7 @@ def build_payload(previous=None):
             except Exception as e:
                 errors[s] = str(e)
     by_cat = {cid: [] for cid in CATEGORIES}
+    series_by_ticker = {}
     seen_keys = set()
     products = []
     for row in PRODUCTS:
@@ -368,6 +473,7 @@ def build_payload(previous=None):
             continue
         try:
             series = to_eur(raw, fx)
+            series_by_ticker[ticker] = clean_series(series)
             m = metrics(series); m["div_yield"] = raw.get("div_yield")
         except Exception as e:
             errors[ticker] = str(e)
@@ -400,6 +506,7 @@ def build_payload(previous=None):
             "source": "Precios diarios públicos de Yahoo Finance convertidos a euros; comisiones revisadas manualmente en fichas públicas."
         },
         "errors": errors,
+        "model_portfolio": model_portfolio(categories, series_by_ticker),
         "categories": categories,
     }
     return payload

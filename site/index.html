@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797325248">
+<meta name="build" content="1797328321">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -474,6 +474,7 @@ function render(){
   <button class="fchip ${fTer?'on':''}" onclick="fTer=!fTer;render()">TER ≤ 0,30 %</button>
   <button class="fchip ${fVol?'on':''}" onclick="fVol=!fVol;render()">Volatilidad baja</button>
   <button class="fchip ${fBest?'on':''}" onclick="fBest=!fBest;render()">🏆 Nº1 de cada categoría</button>
+  <button class="fchip ${showModel?'on':''}" onclick="showModel=!showModel;render()">🧺 Cartera modelo</button>
   <button class="fchip" onclick="exportCSV()">⬇ Exportar CSV</button>
   ${(fAcc||fTer||fVol||fBest)?`<span style="color:var(--muted);font-size:13px">${rows.length} productos</span>`:''}
  </div>
@@ -486,6 +487,7 @@ function render(){
   ${compare.length<2?'<span style="color:var(--muted)">elige otro fondo con ⚖</span>':
    '<button class="btn small primary" onclick="openCompare()">Comparar</button>'}
   <button class="btn small" onclick="compare=[];render()">Limpiar</button></div>`:''}
+ ${modelPanel()}
  ${!query?`<div class="movers"><div class="mtitle">⚡ Lo que más se ha movido esta semana</div>
   <div class="mrow">${weeklyMovers().map(({c,p})=>`<button class="mover" onclick="showDetail('${c.id}|${p.ticker}')">
    <span class="mname">${esc(p.name)}</span>
@@ -623,6 +625,33 @@ function openCompare(){
  <p style="color:var(--muted);line-height:1.6">${esc(items.reduce((x,y)=>y.p.score>x.p.score?y:x).p.name)} sale mejor en la nota global de su categoría. Mira también el reparto y la caída máxima: la nota resume, pero tu objetivo manda.</p>
  </div>`;
  d.showModal();
+}
+
+let showModel=false;
+function modelPanel(){
+ const mp=DATA.model_portfolio;if(!mp||!showModel)return '';
+ const all=[...mp.curve.map(x=>x[1]),...mp.benchmark_curve.map(x=>x[1])];
+ const mn=Math.min(...all)*0.995,mx=Math.max(...all)*1.005;
+ const line=(curve,color)=>`<polyline fill="none" stroke="${color}" stroke-width="2.4" points="${curve.map((x,i)=>`${(i/(curve.length-1)*100).toFixed(1)},${(100-(x[1]-mn)/(mx-mn)*100).toFixed(1)}`).join(' ')}"/>`;
+ return `<div class="panel" style="margin-bottom:14px;border-color:rgba(62,207,154,.45)">
+  <h3 style="margin:0 0 4px">Cartera modelo diversificada</h3>
+  <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px;line-height:1.55">6 fondos de la propia app que se compensan entre sí, simulados como si se hubieran comprado el 1 de enero de ${mp.since.slice(0,4)}. Objetivo: acercarse a la renta variable mundial con menos sobresaltos. Es una cartera de muestra, no una recomendación.</p>
+  <div class="kpis">
+   <div class="kpi"><span>Rentabilidad este año</span><b class="${cls(mp.return_ytd)}">${fmt(mp.return_ytd)}</b></div>
+   <div class="kpi"><span>Renta variable mundial</span><b class="${cls(mp.benchmark_return_ytd)}">${fmt(mp.benchmark_return_ytd)}</b></div>
+   <div class="kpi"><span>Volatilidad cartera</span><b>${fmtPlain(mp.vol)}</b></div>
+   <div class="kpi"><span>Volatilidad mundial</span><b>${fmtPlain(mp.benchmark_vol)}</b></div>
+   <div class="kpi"><span>Peor caída cartera</span><b class="neg">${fmt(mp.maxdd)}</b></div>
+   <div class="kpi"><span>Peor caída mundial</span><b class="neg">${fmt(mp.benchmark_maxdd)}</b></div>
+  </div>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:150px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px">${line(mp.benchmark_curve,'#8fa3b8')}${line(mp.curve,'var(--green)')}</svg>
+  <p style="font-size:12.5px;color:var(--muted);margin:6px 0 14px"><span style="color:var(--green)">━</span> Cartera modelo &nbsp; <span style="color:#8fa3b8">━</span> ${esc(mp.benchmark_name||'Renta variable mundial')} (base 100 el 1 de enero)</p>
+  ${mp.holdings.map(h=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)">
+    <div><b>${esc(h.name)}</b><div style="color:var(--muted);font-size:12.5px">${esc(h.role)} · ${esc(h.isin)}</div></div>
+    <b style="color:var(--green);white-space:nowrap">${Math.round(h.weight*100)} %</b></div>`).join('')}
+  <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:12px 0 0">${esc(mp.rule)}</p>
+  ${mp.rotations.length?`<p style="font-size:13px;margin:10px 0 0"><b>Rotaciones este año:</b></p>${mp.rotations.map(r=>`<div style="font-size:13px;color:var(--muted);margin-top:4px">${r.date} · ${esc(r.slot)}: sale ${esc(r.out)}, entra ${esc(r.in)}</div>`).join('')}`:'<p style="font-size:13px;color:var(--muted);margin:10px 0 0">Sin rotaciones todavía este año.</p>'}
+ </div>`;
 }
 function favChanges(){
  const snap=store.get('favSnap',{}),out=[];
