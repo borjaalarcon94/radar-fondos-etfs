@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797322991">
+<meta name="build" content="1797323333">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -695,7 +695,11 @@ function showDetail(key){
  <p style="color:var(--faint);font-size:13px;margin-top:16px">Historial usado: ${m.history_years.toFixed(1).replace('.',',')} años.
  Constancia: ${m.consistency==null?'—':Math.round(m.consistency*100)+' % de ventanas y años positivos'}.
  Peor ventana de 12 meses: ${fmt(m.worst12)}.</p>
- <button class="btn primary" onclick="toggleFav('${key}');showDetail('${key}')">
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+ <button class="btn" onclick="copyIsin('${p.isin}',this)">⧉ Copiar ISIN para contratar</button>
+ <button class="btn" onclick="toggleCompare('${key}');detail.close()">${compare.includes(key)?'Quitar del comparador':'⚖ Añadir al comparador'}</button>
+ </div>
+ <button class="btn primary" style="margin-top:10px" onclick="toggleFav('${key}');showDetail('${key}')">
   ${favorites.has(key)?'★ En favoritos':'☆ Añadir a favoritos'}</button>
  </div>`;
  d.showModal();
