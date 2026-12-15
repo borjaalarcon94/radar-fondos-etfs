@@ -584,7 +584,7 @@ def cashflow_portfolio(raw_by_symbol, fx, start=dt.date(2025, 1, 1), capital=100
         last_day = closes[-1][0]; h_value = shares * eur[last_day]
         total_div += h_div; end_value += h_value
         holdings.append({"name": name, "ticker": ticker, "weight": w, "since": buy_day.isoformat(),
-                         "dividends": round(h_div, 2), "value": round(h_value, 2),
+                         "dividends": round(h_div, 2), "dividends_year": round(sum(a for d, a in divs if d.year == dt.date.today().year), 2), "value": round(h_value, 2),
                          "price_return": h_value / (capital * w) - 1})
     months = []
     y, m = start.year, start.month
