@@ -316,13 +316,17 @@ DURATION_BY_TICKER = {"TR7A.DE": 4.4, "TRDX.DE": 7.6, "IS04.DE": 15.5}
 
 # --- Cartera modelo: 6 huecos diversificados, rotacion trimestral por regla ---
 MODEL_SLOTS = [
-    ("nucleo_global_desarrollado", 0.45, "Núcleo: renta variable mundial"),
-    ("value_global", 0.20, "Value: aguanta mejor las caídas"),
+    ("nucleo_global_desarrollado", 0.35, "Núcleo: renta variable mundial"),
+    ("tematica_momentum", 0.25, "Temática con viento de cola (rota por trimestre)"),
+    ("value_global", 0.15, "Value: aguanta mejor las caídas"),
     ("rv_emergentes", 0.10, "Emergentes: crecimiento fuera de Occidente"),
-    ("rf_flexible", 0.10, "Renta fija activa: colchón"),
-    ("oro_fisico", 0.05, "Oro físico: refugio"),
     ("dividendos_opciones", 0.10, "Reparto con opciones: ingreso mensual"),
+    ("oro_fisico", 0.05, "Oro físico: refugio"),
 ]
+THEMATIC_CATS = ["tecnologia_global", "semiconductores", "ia_robotica", "ciberseguridad",
+                 "biotecnologia", "salud_global", "defensa", "energia_global",
+                 "finanzas_global", "industriales_global", "consumo_global",
+                 "utilities_global", "inmobiliario_global", "nasdaq_eeuu"]
 
 def _price_at(series, day):
     v = None
@@ -346,6 +350,25 @@ def _pick_at(items, series_by_ticker, day):
         daily = [math.log(pts[i]/pts[i-1]) for i in range(1, len(pts))]
         vol = statistics.pstdev(daily) * math.sqrt(252)
         score = ann3 - 0.5 * vol
+        if best_score is None or score > best_score:
+            best, best_score = x, score
+    return best or (items[0] if items else None)
+
+def _pick_momentum(items, series_by_ticker, day):
+    """Tematica con viento de cola: momentum 6 meses menos volatilidad."""
+    best, best_score = None, None
+    for x in items:
+        s = series_by_ticker.get(x["ticker"])
+        if not s: continue
+        p_now = _price_at(s, day)
+        p_6m = _price_at(s, day - dt.timedelta(days=182))
+        if not p_now or not p_6m: continue
+        mom = p_now/p_6m - 1
+        pts = [p for d, p in s if day - dt.timedelta(days=182) <= d <= day]
+        if len(pts) < 60: continue
+        daily = [math.log(pts[i]/pts[i-1]) for i in range(1, len(pts))]
+        vol = statistics.pstdev(daily) * math.sqrt(252)
+        score = mom - 0.3 * vol
         if best_score is None or score > best_score:
             best, best_score = x, score
     return best or (items[0] if items else None)
@@ -375,14 +398,21 @@ def model_portfolio(categories, series_by_ticker):
                 regime = "defensivo"
         weights = {cid: w for cid, w, role in MODEL_SLOTS}
         if regime == "defensivo":
-            weights = {"nucleo_global_desarrollado": 0.30, "value_global": 0.15,
-                       "rv_emergentes": 0.05, "rf_flexible": 0.25,
-                       "oro_fisico": 0.15, "dividendos_opciones": 0.10}
+            weights = {"nucleo_global_desarrollado": 0.35, "tematica_momentum": 0.05,
+                       "value_global": 0.15, "rv_emergentes": 0.05,
+                       "oro_fisico": 0.20, "dividendos_opciones": 0.20}
         picks = []
         for cid, w0, role in MODEL_SLOTS:
             w = weights[cid]
-            items = by_id.get(cid, {}).get("products", [])
-            pick = _pick_at(items, series_by_ticker, qstart)
+            if cid == "tematica_momentum":
+                items = []
+                for tc in THEMATIC_CATS:
+                    for p in by_id.get(tc, {}).get("products", [])[:2]:
+                        q = dict(p); q["_cat"] = tc; items.append(q)
+                pick = _pick_momentum(items, series_by_ticker, qstart)
+            else:
+                items = by_id.get(cid, {}).get("products", [])
+                pick = _pick_at(items, series_by_ticker, qstart)
             if pick:
                 picks.append((cid, w, role, pick))
                 if prev_pick.get(cid) and prev_pick[cid] != pick["name"]:
@@ -392,7 +422,7 @@ def model_portfolio(categories, series_by_ticker):
         if qi == len(quarters) - 1:
             holdings_now = [{"name": p["name"], "isin": p["isin"], "weight": w,
                              "role": role, "score": p["score"], "rank": p["rank"],
-                             "cat": cid, "ticker": p["ticker"],
+                             "cat": p.get("_cat", cid), "ticker": p["ticker"],
                              "ytd": p["metrics"].get("ytd")}
                             for cid, w, role, p in picks]
         # dias del trimestre
