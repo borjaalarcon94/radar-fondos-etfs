@@ -316,11 +316,12 @@ DURATION_BY_TICKER = {"TR7A.DE": 4.4, "TRDX.DE": 7.6, "IS04.DE": 15.5}
 
 # --- Cartera modelo: 6 huecos diversificados, rotacion trimestral por regla ---
 MODEL_SLOTS = [
-    ("nucleo_global_desarrollado", 0.45, "Núcleo: renta variable mundial"),
+    ("nucleo_global_desarrollado", 0.40, "Núcleo: renta variable mundial"),
     ("value_global", 0.20, "Value: aguanta mejor las caídas"),
     ("rv_emergentes", 0.10, "Emergentes: crecimiento fuera de Occidente"),
     ("tecnologia_global", 0.10, "Tecnología global: acelerador"),
     ("oro_fisico", 0.05, "Oro físico: refugio"),
+    ("satelite_contrario", 0.05, "Satélite contrario: temática castigada con tendencia de fondo sana"),
     ("dividendos_opciones", 0.10, "Reparto con opciones: ingreso mensual"),
 ]
 
@@ -369,6 +370,25 @@ def _pick_momentum(items, series_by_ticker, day):
             best, best_score = x, score
     return best or (items[0] if items else None)
 
+def _pick_contrarian(items, series_by_ticker, day):
+    """Tematica castigada en 12 meses pero con tendencia de 3 anos sana:
+    comprar barato con catalizador de fondo, no perseguir momentum."""
+    best, best_score = None, None
+    for x in items:
+        s = series_by_ticker.get(x["ticker"])
+        if not s: continue
+        p_now = _price_at(s, day)
+        p_1y = _price_at(s, day - dt.timedelta(days=365))
+        p_3y = _price_at(s, day - dt.timedelta(days=365*3))
+        if not p_now or not p_1y or not p_3y: continue
+        r1 = p_now/p_1y - 1
+        ann3 = (p_now/p_3y) ** (1/3) - 1
+        if ann3 <= 0: continue
+        score = ann3 - r1
+        if best_score is None or score > best_score:
+            best, best_score = x, score
+    return best or (items[0] if items else None)
+
 def model_portfolio(categories, series_by_ticker):
     today = max(d for s in series_by_ticker.values() for d, _ in s[-1:])
     current = _model_year(categories, series_by_ticker, today.year, today)
@@ -410,11 +430,20 @@ def _model_year(categories, series_by_ticker, year, today):
         if regime == "defensivo":
             weights = {"nucleo_global_desarrollado": 0.30, "value_global": 0.15,
                        "rv_emergentes": 0.05, "tecnologia_global": 0.05,
-                       "oro_fisico": 0.25, "dividendos_opciones": 0.15}
+                       "oro_fisico": 0.25, "dividendos_opciones": 0.15, "satelite_contrario": 0.0}
         picks = []
         for cid, w0, role in MODEL_SLOTS:
             w = weights[cid]
-            if cid == "tematica_momentum":
+            if cid == "satelite_contrario":
+                items = []
+                for tc in ["tecnologia_global","semiconductores","ia_robotica","ciberseguridad",
+                           "biotecnologia","salud_global","defensa","energia_global",
+                           "finanzas_global","industriales_global","consumo_global",
+                           "utilities_global","inmobiliario_global"]:
+                    for p in by_id.get(tc, {}).get("products", [])[:2]:
+                        q = dict(p); q["_cat"] = tc; items.append(q)
+                pick = _pick_contrarian(items, series_by_ticker, qstart)
+            elif cid == "tematica_momentum":
                 items = []
                 for tc in THEMATIC_CATS:
                     for p in by_id.get(tc, {}).get("products", [])[:2]:
