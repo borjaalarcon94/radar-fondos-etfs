@@ -38,7 +38,7 @@ def fetch_chart(symbol):
                 raise ValueError("historial insuficiente")
             # Rentabilidad por dividendo: reparto de los ultimos 365 dias / precio.
             divs = (result.get("events") or {}).get("dividends") or {}
-            last_close = (close or [None])[-1]
+            last_close = next((x for x in reversed(close or []) if x), None)
             cutoff = ts[-1] - 365*86400 if ts else 0
             paid = sum(float(v.get("amount", 0)) for v in divs.values()
                        if int(v.get("date", 0)) >= cutoff)
@@ -422,6 +422,10 @@ def main():
         except Exception:
             pass
     problems = validate_payload(payload, old_total)
+    div_sin_yield = [p["name"] for c in payload["categories"] if c["id"].startswith("dividendos")
+                     for p in c["products"] if p["metrics"].get("div_yield") is None]
+    if len(div_sin_yield) > 3:
+        problems.append(f"dividendos sin reparto calculado: {div_sin_yield[:5]}")
     if problems:
         print("DATOS RECHAZADOS, se conserva la versión anterior:", file=sys.stderr)
         for pr in problems:

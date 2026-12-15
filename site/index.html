@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797322034">
+<meta name="build" content="1797322308">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -525,7 +525,7 @@ function render(){
   <td data-col="r3" data-label="Rent. 3A" class="${cls(m.ann3)}">${fmt(m.ann3)}</td>
   <td data-col="r5" data-label="Rent. 5A" class="${cls(m.ann5)}">${fmt(m.ann5)}</td><td data-col="r10" data-label="Rent. 10A" class="${cls(m.ann10)}">${fmt(m.ann10)}</td>
   <td data-col="vol" data-label="Volatilidad" class="neu">${fmtPlain(m.vol3)}</td>
-  ${catId.startsWith('dividendos')?`<td data-col="reparto" data-label="Reparto anual" style="font-weight:900;color:var(--gold)">${p.distribution==='Reparto'&&m.div_yield!=null?fmt(m.div_yield):'acumula'}</td>`:''}
+  ${catId.startsWith('dividendos')?`<td data-col="reparto" data-label="Reparto anual" style="font-weight:900;color:var(--gold)">${m.div_yield!=null?fmt(m.div_yield):'—'}</td>`:''}
   <td data-col="ter" data-label="TER" class="neu">${(p.ter??0).toLocaleString('es-ES')} %</td>
   <td data-label="Ranking"><span class="rankpill ${p.score>=60?'sHi':p.score>=45?'sMid':'sLo'}">${(p.score??0).toLocaleString('es-ES')}</span></td>
   <td class="starcell"><button class="star ${compare.includes(key)?'on':''}" title="Comparar" aria-label="Comparar ${esc(p.name)}" 
