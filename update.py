@@ -365,8 +365,22 @@ def model_portfolio(categories, series_by_ticker):
     prev_pick = {}
     for qi, qstart in enumerate(quarters):
         qend = quarters[qi+1] if qi+1 < len(quarters) else today + dt.timedelta(days=1)
+        # Regimen de mercado: indice mundial frente a su media de 200 dias.
+        # Alcista: pesos ofensivos. Bajista: mas colchon (renta fija y oro).
+        regime = "alcista"
+        if bench:
+            bs = series_by_ticker.get(bench["ticker"], [])
+            past = [p for d, p in bs if d <= qstart][-200:]
+            if len(past) >= 100 and past[-1] < sum(past)/len(past):
+                regime = "defensivo"
+        weights = {cid: w for cid, w, role in MODEL_SLOTS}
+        if regime == "defensivo":
+            weights = {"nucleo_global_desarrollado": 0.30, "value_global": 0.15,
+                       "rv_emergentes": 0.05, "rf_flexible": 0.25,
+                       "oro_fisico": 0.15, "dividendos_opciones": 0.10}
         picks = []
-        for cid, w, role in MODEL_SLOTS:
+        for cid, w0, role in MODEL_SLOTS:
+            w = weights[cid]
             items = by_id.get(cid, {}).get("products", [])
             pick = _pick_at(items, series_by_ticker, qstart)
             if pick:
@@ -424,7 +438,7 @@ def model_portfolio(categories, series_by_ticker):
             "benchmark_return_ytd": bench_value/100 - 1, "benchmark_vol": bvol,
             "benchmark_maxdd": bmaxdd, "curve": curve_w, "benchmark_curve": bench_w,
             "rotations": rotations, "contributions": sorted(contributions.values(), key=lambda x: -x["points"]),
-            "rule": "Revisión trimestral (1 ene, 1 abr, 1 jul, 1 oct): en cada hueco se queda el fondo con mejor rentabilidad a 3 años ajustada por volatilidad en esa fecha. Pesos fijos, rebalanceo trimestral."}
+            "regime": regime, "rule": "Revisión trimestral (1 ene, 1 abr, 1 jul, 1 oct): en cada hueco se queda el fondo con mejor rentabilidad a 3 años ajustada por volatilidad en esa fecha. Rebalanceo trimestral. Régimen de mercado: si el índice mundial cotiza bajo su media de 200 días al revisar, la cartera se pone defensiva (más renta fija y oro, menos bolsa); si cotiza por encima, ofensiva."}
 
 
 def validate_payload(payload, old_total):

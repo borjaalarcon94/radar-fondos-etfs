@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797329566">
+<meta name="build" content="1797329809">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -678,7 +678,8 @@ function modelPanel(){
     <div style="flex:1;min-width:0"><b>${esc(h.name)}</b><div style="color:var(--muted);font-size:12.5px;margin-top:2px">${esc(h.role)}</div>
     <div style="color:var(--faint);font-size:12px;margin-top:1px">ISIN ${esc(h.isin)}</div></div>
     <b style="color:var(--green);white-space:nowrap;font-size:17px">${Math.round(h.weight*100)} %</b></div>`).join('')}
-  <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:12px 0 0">${esc(mp.rule)}</p>
+  <p style="font-size:13.5px;margin:12px 0 0"><b>Régimen actual: ${mp.regime==='defensivo'?'🛡 defensivo':'🚀 ofensivo'}</b> <span style="color:var(--muted)">(según el índice mundial frente a su media de 200 días en la última revisión trimestral)</span></p>
+  <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 0">${esc(mp.rule)}</p>
   ${mp.rotations.length?`<p style="font-size:13px;margin:10px 0 0"><b>Rotaciones este año:</b></p>${mp.rotations.map(r=>`<div style="font-size:13px;color:var(--muted);margin-top:4px">${r.date} · ${esc(r.slot)}: sale ${esc(r.out)}, entra ${esc(r.in)}</div>`).join('')}`:'<p style="font-size:13px;color:var(--muted);margin:10px 0 0">Sin rotaciones todavía este año.</p>'}
  </div>`;
 }
