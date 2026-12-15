@@ -317,16 +317,12 @@ DURATION_BY_TICKER = {"TR7A.DE": 4.4, "TRDX.DE": 7.6, "IS04.DE": 15.5}
 # --- Cartera modelo: 6 huecos diversificados, rotacion trimestral por regla ---
 MODEL_SLOTS = [
     ("nucleo_global_desarrollado", 0.45, "Núcleo: renta variable mundial"),
-    ("tematica_momentum", 0.15, "Temática con viento de cola (rota por trimestre)"),
-    ("value_global", 0.15, "Value: aguanta mejor las caídas"),
+    ("value_global", 0.20, "Value: aguanta mejor las caídas"),
     ("rv_emergentes", 0.10, "Emergentes: crecimiento fuera de Occidente"),
-    ("dividendos_opciones", 0.10, "Reparto con opciones: ingreso mensual"),
+    ("rf_flexible", 0.10, "Renta fija activa: colchón"),
     ("oro_fisico", 0.05, "Oro físico: refugio"),
+    ("dividendos_opciones", 0.10, "Reparto con opciones: ingreso mensual"),
 ]
-THEMATIC_CATS = ["tecnologia_global", "semiconductores", "ia_robotica", "ciberseguridad",
-                 "biotecnologia", "salud_global", "defensa", "energia_global",
-                 "finanzas_global", "industriales_global", "consumo_global",
-                 "utilities_global", "inmobiliario_global", "nasdaq_eeuu"]
 
 def _price_at(series, day):
     v = None
@@ -398,9 +394,9 @@ def model_portfolio(categories, series_by_ticker):
                 regime = "defensivo"
         weights = {cid: w for cid, w, role in MODEL_SLOTS}
         if regime == "defensivo":
-            weights = {"nucleo_global_desarrollado": 0.35, "tematica_momentum": 0.05,
-                       "value_global": 0.15, "rv_emergentes": 0.05,
-                       "oro_fisico": 0.20, "dividendos_opciones": 0.20}
+            weights = {"nucleo_global_desarrollado": 0.30, "value_global": 0.15,
+                       "rv_emergentes": 0.05, "rf_flexible": 0.25,
+                       "oro_fisico": 0.15, "dividendos_opciones": 0.10}
         picks = []
         for cid, w0, role in MODEL_SLOTS:
             w = weights[cid]
