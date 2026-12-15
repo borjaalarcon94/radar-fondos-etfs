@@ -43,7 +43,9 @@ def fetch_chart(symbol):
             paid = sum(float(v.get("amount", 0)) for v in divs.values()
                        if int(v.get("date", 0)) >= cutoff)
             div_yield = paid/last_close if paid and last_close else None
-            return {"symbol": symbol, "currency": meta.get("currency", "EUR"),
+            div_list = sorted([dt.datetime.fromtimestamp(int(v["date"]), dt.timezone.utc).date().isoformat(), float(v.get("amount", 0))] for v in divs.values())
+            close_series = [[dt.datetime.fromtimestamp(t, dt.timezone.utc).date().isoformat(), float(p)] for t, p in zip(ts, close or []) if p]
+            return {"symbol": symbol, "currency": meta.get("currency", "EUR"), "dividends": div_list, "close_series": close_series,
                     "exchange": meta.get("fullExchangeName") or meta.get("exchangeName"),
                     "adjusted": bool(adj and any(x is not None for x in adj)), "div_yield": div_yield,
                     "series": series, "fetched_at": dt.datetime.now(dt.timezone.utc).isoformat()}
@@ -545,6 +547,66 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
             "regime": regime, "signals": signals, "rule": "Revisión mensual (día 1): en cada hueco se queda el fondo con mejor rentabilidad a 3 años ajustada por volatilidad, y se rebalancea a los pesos objetivo. Adaptación macro: si se activa alguna señal de riesgo (índice mundial bajo su media de 200 días, VIX por encima de 25, tipos de EE. UU. subiendo fuerte o dólar fortaleciéndose), la cartera se pone defensiva (núcleo 45 %, oro 25 %, reparto con opciones 15 %, value 15 %, tecnología fuera); sin señales, ofensiva (núcleo 60 %, value 15 %, oro 10 %, opciones 10 %, tecnología 5 %). Objetivo: superar al índice mundial controlando volatilidad y caída máxima."}
 
 
+# --- Cartera cash flow: reparto mensual simulado con 10.000 EUR ---
+CASHFLOW_SLOTS = [
+    ("JEPQ.L", "JPM Nasdaq Equity Premium Income UCITS (JEPQ)", 0.20),
+    ("JEPG.L", "JPM Global Equity Premium Income UCITS (JGPI/JEPG)", 0.20),
+    ("XY7D.DE", "Global X S&P 500 Covered Call UCITS (XYLU)", 0.15),
+    ("STHE.MI", "PIMCO US Short-Term High Yield EUR Hedged (STHE)", 0.15),
+    ("WINC.AS", "iShares World Equity High Income UCITS (WINC)", 0.10),
+    ("YGLD.DE", "IncomeShares Gold+ Yield ETP (GLDI)", 0.10),
+    ("EVSD.DE", "Global X European SuperDividend UCITS (EUSD)", 0.10),
+]
+
+def _eur_amount(raw, fx, day, amount):
+    cur = raw["currency"]; scale = 0.01 if cur == "GBp" else 1.0
+    if cur == "GBp": cur = "GBP"
+    if cur == "EUR": return amount
+    rates = fx.get(cur) or {}
+    keys = sorted(rates); i = bisect.bisect_right(keys, day.isoformat()) - 1
+    return amount * scale / rates[keys[i]] if i >= 0 else amount
+
+def cashflow_portfolio(raw_by_symbol, fx, start=dt.date(2025, 1, 1), capital=10000.0):
+    holdings, monthly = [], {}
+    total_div = 0.0; end_value = 0.0
+    for ticker, name, w in CASHFLOW_SLOTS:
+        raw = raw_by_symbol.get(ticker)
+        if not raw: continue
+        closes = [(dt.date.fromisoformat(d), p) for d, p in raw.get("close_series", [])]
+        eur = {d: _eur_amount(raw, fx, d, p) for d, p in closes}
+        buy_day = next((d for d, _ in closes if d >= start), None)
+        if not buy_day: continue
+        shares = capital * w / eur[buy_day]
+        divs = [(dt.date.fromisoformat(d), _eur_amount(raw, fx, dt.date.fromisoformat(d), a) * shares)
+                for d, a in raw.get("dividends", []) if dt.date.fromisoformat(d) >= buy_day]
+        for d, amt in divs:
+            monthly.setdefault(d.strftime("%Y-%m"), 0.0)
+            monthly[d.strftime("%Y-%m")] += amt
+        h_div = sum(a for _, a in divs)
+        last_day = closes[-1][0]; h_value = shares * eur[last_day]
+        total_div += h_div; end_value += h_value
+        holdings.append({"name": name, "ticker": ticker, "weight": w, "since": buy_day.isoformat(),
+                         "dividends": round(h_div, 2), "value": round(h_value, 2),
+                         "price_return": h_value / (capital * w) - 1})
+    months = []
+    y, m = start.year, start.month
+    today = dt.date.today()
+    while (y, m) <= (today.year, today.month):
+        key = f"{y:04d}-{m:02d}"
+        months.append({"month": key, "dividends": round(monthly.get(key, 0.0), 2)})
+        m += 1
+        if m > 12: m = 1; y += 1
+    last12 = sum(x["dividends"] for x in months[-12:])
+    return {"capital": capital, "since": start.isoformat(), "holdings": holdings,
+            "months": months, "total_dividends": round(total_div, 2),
+            "end_value": round(end_value, 2),
+            "price_return": end_value / capital - 1,
+            "total_return": (end_value + total_div) / capital - 1,
+            "last12_dividends": round(last12, 2),
+            "monthly_avg_last12": round(last12 / 12, 2),
+            "yield_last12": last12 / capital}
+
+
 def validate_payload(payload, old_total):
     """Blindaje: si los datos nuevos parecen rotos, no publicar nada.
 
@@ -640,6 +702,7 @@ def build_payload(previous=None):
         },
         "errors": errors,
         "model_portfolio": model_portfolio(categories, series_by_ticker, macro_series),
+        "cashflow_portfolio": cashflow_portfolio(raw_by_symbol, fx),
         "categories": categories,
     }
     return payload
