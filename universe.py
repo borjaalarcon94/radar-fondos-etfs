@@ -11,8 +11,6 @@ PRODUCTS = [
 ("nucleo_global_desarrollado","Xtrackers MSCI World 1C","XDWD.DE","IE00BJ0KDQ92",0.19,"ETF indexado","Acumulación",5),
 ("nucleo_global_desarrollado","HSBC MSCI World Acc","H4ZJ.DE","IE00B4X9L533",0.15,"ETF indexado","Acumulación",4),
 ("nucleo_global_desarrollado","Amundi MSCI World Acc","CW8.PA","LU1681043599",0.38,"ETF indexado","Acumulación",5),
-("nucleo_global_desarrollado","Vanguard Global Stock Index EUR Acc","0P00000RQC.F","IE00B03HCZ61",0.18,"Fondo indexado","Acumulación",5),
-("nucleo_global_desarrollado","Fidelity MSCI World Index EUR P Acc","0P0001CLDK.F","IE00BYX5NX33",0.12,"Fondo indexado","Acumulación",4),
 ("nucleo_global_desarrollado","iShares Developed World Index Flex Acc","0P0000SWHK","IE00B62WCL09",0.12,"Fondo indexado","Acumulación",4),
 ("nucleo_global_desarrollado","UBS MSCI World Acc","WRDUSY.SW","IE00B7KQ7B66",0.10,"ETF indexado","Acumulación",4),
 ("nucleo_global_desarrollado","Invesco MSCI World Acc","SC0J.DE","IE00B60SX394",0.19,"ETF indexado","Acumulación",3),
@@ -214,14 +212,11 @@ PRODUCTS = [
 ("petroleo_brent_wti","WisdomTree WTI Crude Oil ETC","CRUD.L","JE00B78CGW07",0.49,"ETC petróleo","Acumulación",3),
 # Gestión activa global
 ("gestion_activa_global","Carmignac Investissement A EUR Acc","0P0000TY64.F","FR0010148981",1.80,"Fondo activo","Acumulación",4),
-("gestion_activa_global","GuardCap Global Equity S EUR Acc","0P000171IN.F","IE00BYQ67K80",1.55,"Fondo activo","Acumulación",4),
-("gestion_activa_global","Capital Group New Perspective Z EUR","0P00016RQ9","LU1295554833",0.79,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","Robeco BP Global Premium Equities D EUR","LU0203975437.LU","LU0203975437",1.46,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","MFS Meridian Global Equity A1 EUR","0P00001B5T.F","LU0094560744",1.92,"Fondo activo","Acumulación",5),
 ("gestion_activa_tematica","Robeco Global Consumer Trends M2 EUR (temático)","0P0001BDCB.F","LU1831278729",1.46,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Comgest Growth World EUR Acc","0P0001965O.F","IE00BYYLQ421",0.98,"Fondo activo","Acumulación",5),
 ("gestion_activa_tematica","Polar Capital Global Technology R EUR Acc (tecnología)","0P0001LT4H.F","IE00BM95B621",1.58,"Fondo activo temático","Acumulación",5),
-("gestion_activa_tematica","Pictet Global Megatrend Selection I EUR (temático)","0P0000I3X4.F","LU0386875149",1.10,"Fondo activo","Acumulación",4),
 # Factores
 ("value_global","Xtrackers MSCI World Value 1C","XDEV.DE","IE00BL25JM42",0.25,"ETF factorial value","Acumulación",4),
 ("value_global","iShares MSCI World Value Factor Acc","IWFV.L","IE00BP3QZB59",0.30,"ETF factorial value","Acumulación",5),
@@ -258,12 +253,9 @@ PRODUCTS = [
 # Ciberseguridad y cripto
 ("ciberseguridad","iShares Digital Security Acc","L0CK.DE","IE00BG0J4C88",0.40,"ETF temático","Acumulación",5),
 ("ciberseguridad","Rize Cybersecurity & Data Privacy Acc","CYBR.L","IE00BJXRZ273",0.45,"ETF temático","Acumulación",3),
-("cripto_bitcoin","CoinShares Physical Bitcoin ETP","BITC.SW","GB00BLD4ZL17",0.15,"ETP bitcoin","Acumulación",5),
 ("cripto_bitcoin","WisdomTree Physical Bitcoin ETP","BTCW.SW","GB00BJYDH287",0.15,"ETP bitcoin","Acumulación",5),
-("cripto_bitcoin","21Shares Bitcoin ETP","ABTC.SW","CH0454664001",1.49,"ETP bitcoin","Acumulación",4),
 ("cripto_bitcoin","Bitwise Physical Bitcoin ETC","BTCE.SW","DE000A27Z304",2.00,"ETP bitcoin","Acumulación",4),
-("cripto_ethereum","21Shares Ethereum ETP","AETH.SW","CH0454664027",1.49,"ETP ethereum","Acumulación",3),
-("cripto_ethereum","CoinShares Physical Ethereum ETP","ETHE.SW","GB00BLD4ZM24",0.15,"ETP ethereum","Acumulación",4),
+("cripto_ethereum","Bitwise Physical Ethereum ETP","ZETH.SW","DE000A3GMKD7",1.49,"ETP ethereum","Acumulación",4),
 # Gestión activa conocida, mixtos y renta fija flexible
 ("gestion_activa_espanola","Cobas Internacional FI C","0P00019W2R.F","ES0119199000",1.56,"Fondo activo","Acumulación",5),
 ("gestion_activa_espanola","Azvalor Blue Chips FI","0P00019O2I.F","ES0112609005",1.84,"Fondo activo","Acumulación",4),
