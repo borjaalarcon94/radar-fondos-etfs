@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797283470">
+<meta name="build" content="1797321140">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -270,6 +270,16 @@ dialog{box-shadow:0 36px 90px rgba(0,0,0,.65)}
 .year span{font-size:10.5px;white-space:nowrap}
 .year .col{left:18%;width:64%}
 @media(min-width:761px){.year b{font-size:12px}.year span{font-size:11.5px}}
+
+.rankpill.sHi{background:rgba(62,207,154,.22);color:#7df0c3}
+.rankpill.sMid{background:rgba(245,197,66,.16);color:var(--gold)}
+.rankpill.sLo{background:rgba(240,138,138,.14);color:#f0a3a3}
+.catsummary{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.catsummary span{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:rgba(255,255,255,.03)}
+.catsummary b{color:var(--text)}
+.vsmed{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.vsmed span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--muted)}
+.vsmed b{color:var(--text)}
 </style>
 </head>
 <body>
@@ -353,11 +363,12 @@ let favorites=new Set(store.get('favs',[])),openMenu='',compare=[];
 const DEFAULT_HIDDEN_CATS=['nucleo_global_total','rv_espana','rv_japon','rv_china','rv_india',
  'calidad_empresarial','semiconductores','ia_robotica','salud_eeuu','salud_europa','defensa','energia_eeuu','energia_europa','inmobiliario_europa','rv_small_europa','rv_small_emergentes','tecnologia_eeuu',
  'dividendos_europa','dividendos_emergentes','factores_valor_momentum',
- 'rf_high_yield','rf_emergente','rf_emergente_cubierta','rf_credito_usd_cubierta','rf_inflacion','recursos_estrategicos','infraestructura_transicion','rv_small_eeuu','nasdaq_eeuu','finanzas_eeuu','industriales_eeuu','consumo_eeuu','utilities_eeuu','rf_euro_corto','rf_tesoro_usa'];
+ 'rf_emergente','rf_emergente_cubierta','rf_credito_usd_cubierta','rf_inflacion','recursos_estrategicos','infraestructura_transicion','rv_small_eeuu','nasdaq_eeuu','finanzas_eeuu','industriales_eeuu','consumo_eeuu','utilities_eeuu','rf_euro_corto','rf_tesoro_usa'];
 let prefs={hiddenTypes:[],hiddenCats:DEFAULT_HIDDEN_CATS,typeOrder:[],catOrder:{},hiddenCols:[],...(store.get('prefs',null)||{})};
 ['hiddenTypes','hiddenCats','typeOrder','hiddenCols'].forEach(k=>{if(!Array.isArray(prefs[k]))prefs[k]=k==='hiddenCats'?DEFAULT_HIDDEN_CATS:[]});
 if(!prefs.catOrder||typeof prefs.catOrder!=='object')prefs.catOrder={};
 if(!store.get('prefsV4',false)){prefs.hiddenCats=[...DEFAULT_HIDDEN_CATS];store.set('prefsV4',true);store.set('prefs',prefs);}
+if(!store.get('prefsV5',false)){prefs.hiddenCats=prefs.hiddenCats.filter(x=>x!=='rf_high_yield');store.set('prefsV5',true);store.set('prefs',prefs);}
 function savePrefs(){store.set('prefs',prefs);}
 function visibleTypes(){
  let ts=TYPES.filter(x=>!prefs.hiddenTypes.includes(x.id));
@@ -487,6 +498,14 @@ function render(){
   ${(()=>{const t=TYPES.find(x=>x.id===type);return t&&t.cats.length>1?`<div class="subcats"><div class="sublabel">Subcategorías de <b>${t.label}</b></div><div class="catsrow">${t.cats.filter(c=>!prefs.hiddenCats.includes(c[0])).map(c=>`<button class="${c[0]===catId?'active':''}" onclick="pickCat('${t.id}','${c[0]}')">${c[1]}</button>`).join('')}</div></div>`:''})()}
  </div>
  <div class="crumb">${(()=>{const t=TYPES.find(x=>x.id===type);return t&&type!=='favs'&&!query?esc(t.label)+' <span style="color:var(--green)">›</span> ':''})()}<b>${title}</b></div>
+ ${!query&&type!=='favs'&&rows.length?(()=>{const ps=rows.map(x=>x.p);
+   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+   const nota=avg(ps.map(p=>p.score)),ter=avg(ps.map(p=>p.ter).filter(v=>v!=null));
+   const best=ps.reduce((a,p)=>(p.metrics.ytd??-9)>(a.metrics.ytd??-9)?p:a,ps[0]);
+   return `<div class="catsummary"><span><b>${ps.length}</b> productos</span>
+   <span>Nota media <b>${nota.toFixed(0).replace('.',',')}</b></span>
+   <span>TER medio <b>${ter.toFixed(2).replace('.',',')} %</b></span>
+   <span>Mejor YTD <b class="${cls(best.metrics.ytd)}">${fmt(best.metrics.ytd)}</b></span></div>`})():''}
  ${!query&&type!=='favs'?`<p style="color:var(--muted);font-size:13.5px;margin:10px 2px 0">${esc(DATA.categories.find(c=>c.id===catId)?.description||'')}</p>
  ${(DATA.categories.find(c=>c.id===catId)?.candidates||0)<=2?'<p style="color:var(--gold);font-size:13px;margin:8px 2px 0">Categoría con muy pocos productos con datos fiables: la nota es solo orientativa.</p>':''}`:''}
  <div class="tablewrap">${rows.length?`<table><thead><tr>
@@ -494,7 +513,7 @@ function render(){
  </tr></thead><tbody>
  ${rows.map(({c,p})=>{const key=c.id+'|'+p.ticker,m=p.metrics;return `
  <tr class="${p.rank===1&&!query&&type!=='favs'?'first':''}" tabindex="0" onclick="showDetail('${key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDetail('${key}')}">
-  <td><div class="fname">${p.rank}º · ${esc(p.name)}${p.rank_change?`<span class="rc ${p.rank_change>0?'up':'down'}">${p.rank_change>0?'▲':'▼'}${Math.abs(p.rank_change)}</span>`:''}</div>
+  <td><div class="fname">${!query&&type!=='favs'&&sort==='ranking'&&p.rank<=3?['🥇','🥈','🥉'][p.rank-1]+' ':p.rank+'º · '}${esc(p.name)}${p.rank_change?`<span class="rc ${p.rank_change>0?'up':'down'}">${p.rank_change>0?'▲':'▼'}${Math.abs(p.rank_change)}</span>`:''}</div>
    <div class="fsub">${esc(c.title)} · ${p.rank}º de ${c.candidates}${p.provisional?' · nota provisional':''}</div></td>
   <td data-col="isin" class="isin">${esc(p.isin)}</td>
   <td data-col="tipo" class="neu">${esc((p.type||'').replace('ETF ','ETF · ').replace('Fondo ','Fondo · '))}<div class="fsub">${esc(p.distribution)}</div></td>
@@ -505,7 +524,7 @@ function render(){
   <td data-col="vol" data-label="Volatilidad" class="neu">${fmtPlain(m.vol3)}</td>
   ${catId.startsWith('dividendos')?`<td data-col="reparto" data-label="Reparto anual" style="font-weight:900;color:var(--gold)">${p.distribution==='Reparto'&&m.div_yield!=null?fmt(m.div_yield):'acumula'}</td>`:''}
   <td data-col="ter" data-label="TER" class="neu">${(p.ter??0).toLocaleString('es-ES')} %</td>
-  <td data-label="Ranking"><span class="rankpill">${(p.score??0).toLocaleString('es-ES')}</span></td>
+  <td data-label="Ranking"><span class="rankpill ${p.score>=60?'sHi':p.score>=45?'sMid':'sLo'}">${(p.score??0).toLocaleString('es-ES')}</span></td>
   <td class="starcell"><button class="star ${compare.includes(key)?'on':''}" title="Comparar" aria-label="Comparar ${esc(p.name)}" 
     onclick="event.stopPropagation();toggleCompare('${key}')">⚖</button><button class="star ${favorites.has(key)?'on':''}" title="Favorito" aria-label="Marcar favorito ${esc(p.name)}" 
     onclick="event.stopPropagation();toggleFav('${key}')">${favorites.has(key)?'★':'☆'}</button></td>
@@ -660,6 +679,11 @@ function showDetail(key){
    return `<div class="year"><b class="${cls(v)}" style="${lab}">${(v>=0?"+":"")+(v*100).toFixed(1).replace(".",",")}</b>
    <div class="col" style="${bar};background:${v>=0?'var(--green)':'var(--red)'}"></div>
    <span>${i===years.length-1?'YTD':"'"+String(thisYear-years.length+i).slice(2)}</span></div>`}).join('')}</div>`:''}
+ ${(()=>{const med=a=>{const v=a.filter(x=>x!=null).sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:null};
+   const ps=c.products,chip=(lab,val,medv,better)=>val==null||medv==null?'':`<span>${lab}: <b>${fmt(val)}</b> · mediana categoría ${fmt(medv)} ${better(val,medv)?'✓':'✗'}</span>`;
+   return `<div class="vsmed">${chip('Rent. 5A anual',m.ann5,med(ps.map(x=>x.metrics.ann5)),(a,b)=>a>=b)}
+   ${chip('Volatilidad',m.vol3,med(ps.map(x=>x.metrics.vol3)),(a,b)=>a<=b)}
+   <span>TER: <b>${p.ter.toLocaleString('es-ES')} %</b> · mediana ${med(ps.map(x=>x.ter))?.toLocaleString('es-ES')} % ${p.ter<=med(ps.map(x=>x.ter))?'✓':'✗'}</span></div>`})()}
  <h3 style="margin:22px 0 10px">Desglose de la nota</h3>
  ${Object.entries(p.components).map(([k,v])=>`<div class="comp">
   <div class="lab"><span>${esc(k)}</span><b>${v.toLocaleString('es-ES')}</b></div>
