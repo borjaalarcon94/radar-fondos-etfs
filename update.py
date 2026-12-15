@@ -356,6 +356,7 @@ def model_portfolio(categories, series_by_ticker):
     year_start = dt.date(today.year, 1, 1)
     quarters = [dt.date(today.year, m, 1) for m in (1, 4, 7, 10) if dt.date(today.year, m, 1) <= today]
     rotations, holdings_now = [], []
+    contributions = {}
     # valor diario encadenado por trimestre
     value, bench_value = 100.0, 100.0
     curve, bench_curve = [], []
@@ -386,6 +387,14 @@ def model_portfolio(categories, series_by_ticker):
                 for cid, w, role, p in picks}
         bench_base = _price_at(series_by_ticker[bench["ticker"]], qstart - dt.timedelta(days=1)) if bench else None
         v_start, b_start = value, bench_value
+        # aportacion de cada hueco en el trimestre (puntos de rentabilidad)
+        q_last = days[-1] if days else qstart
+        for cid, w, role, p in picks:
+            if base[p["ticker"]]:
+                rel_p = _price_at(series_by_ticker[p["ticker"]], q_last) / base[p["ticker"]]
+                c = contributions.setdefault(role, {"role": role, "weight": w, "points": 0.0, "funds": []})
+                c["points"] += w * (rel_p - 1) * v_start / 100
+                if p["name"] not in c["funds"]: c["funds"].append(p["name"])
         for d in days:
             rel = sum(w * (_price_at(series_by_ticker[p["ticker"]], d) / base[p["ticker"]])
                       for cid, w, role, p in picks if base[p["ticker"]])
@@ -414,7 +423,7 @@ def model_portfolio(categories, series_by_ticker):
             "benchmark_name": bench["name"] if bench else None,
             "benchmark_return_ytd": bench_value/100 - 1, "benchmark_vol": bvol,
             "benchmark_maxdd": bmaxdd, "curve": curve_w, "benchmark_curve": bench_w,
-            "rotations": rotations,
+            "rotations": rotations, "contributions": sorted(contributions.values(), key=lambda x: -x["points"]),
             "rule": "Revisión trimestral (1 ene, 1 abr, 1 jul, 1 oct): en cada hueco se queda el fondo con mejor rentabilidad a 3 años ajustada por volatilidad en esa fecha. Pesos fijos, rebalanceo trimestral."}
 
 
