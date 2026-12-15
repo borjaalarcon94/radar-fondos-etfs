@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797329809">
+<meta name="build" content="1797330049">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -641,6 +641,8 @@ function modelPanel(){
  const seenM=new Set();const xlabels=[];
  mp.curve.forEach((x,i)=>{const m=x[0].slice(5,7);if(!seenM.has(m)){seenM.add(m);xlabels.push([i,months[+m-1]])}});
  const lastC=mp.curve[mp.curve.length-1][1],lastB=mp.benchmark_curve[mp.benchmark_curve.length-1][1];
+ let labC=Y(lastC),labB=Y(lastB);
+ if(Math.abs(labC-labB)<20){const mid=(labC+labB)/2;labC=mid-11;labB=mid+11;}
  const chart=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:14px" role="img" aria-label="Evolución cartera modelo frente a renta variable mundial">
   ${ticks.map(t=>`<line x1="${PL}" x2="${W-PR}" y1="${Y(t)}" y2="${Y(t)}" stroke="rgba(255,255,255,.08)"/><text x="${PL-8}" y="${Y(t)+4}" text-anchor="end" font-size="12" fill="#8fa3b8">${t>=100?'+':''}${(t-100).toFixed(0)} %</text>`).join('')}
   <line x1="${PL}" x2="${W-PR}" y1="${Y(100)}" y2="${Y(100)}" stroke="rgba(255,255,255,.28)" stroke-dasharray="4 4"/>
@@ -650,8 +652,8 @@ function modelPanel(){
   <polyline fill="none" stroke="#3ecf9a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${pts(mp.curve)}"/>
   <circle cx="${X(mp.curve.length-1)}" cy="${Y(lastC)}" r="4.5" fill="#3ecf9a"/>
   <circle cx="${X(mp.curve.length-1)}" cy="${Y(lastB)}" r="4" fill="#8fa3b8"/>
-  <text x="${X(mp.curve.length-1)+10}" y="${Y(lastC)+4}" font-size="14" font-weight="800" fill="#3ecf9a">Cartera ${fmt(mp.return_ytd)}</text>
-  <text x="${X(mp.curve.length-1)+10}" y="${Y(lastB)+4}" font-size="13" font-weight="700" fill="#aebfd2">Mundial ${fmt(mp.benchmark_return_ytd)}</text>
+  <text x="${X(mp.curve.length-1)+10}" y="${labC+4}" font-size="14" font-weight="800" fill="#3ecf9a">Cartera ${fmt(mp.return_ytd)}</text>
+  <text x="${X(mp.curve.length-1)+10}" y="${labB+4}" font-size="13" font-weight="700" fill="#aebfd2">Mundial ${fmt(mp.benchmark_return_ytd)}</text>
  </svg>`;
  return `<div class="panel" style="margin-bottom:14px;border-color:rgba(62,207,154,.45)">
   <h3 style="margin:0 0 4px">Cartera modelo diversificada</h3>
@@ -673,11 +675,12 @@ function modelPanel(){
     <div style="width:110px;height:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,Math.abs(c.points)/Math.max(...mp.contributions.map(x=>Math.abs(x.points)),0.01)*100)}%;background:${c.points>=0?'#3ecf9a':'#e0655f'}"></i></div>
     <b class="${cls(c.points/100)}" style="width:74px;text-align:right">${c.points>=0?'+':''}${c.points.toFixed(2).replace('.',',')} pts</b></div>`).join('')}
   <h4 style="margin:16px 0 8px">Los ${mp.holdings.length} fondos de la cartera ahora</h4>
-  ${mp.holdings.map((h,i)=>`<div style="display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px">
+  ${mp.holdings.map((h,i)=>{const con=(mp.contributions||[]).find(c=>c.role===h.role);return `<div onclick="showDetail('${h.cat}|${h.ticker}')" style="cursor:pointer;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px">
     <div style="flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:rgba(62,207,154,.16);color:var(--green);font-weight:900;display:flex;align-items:center;justify-content:center">${i+1}</div>
     <div style="flex:1;min-width:0"><b>${esc(h.name)}</b><div style="color:var(--muted);font-size:12.5px;margin-top:2px">${esc(h.role)}</div>
     <div style="color:var(--faint);font-size:12px;margin-top:1px">ISIN ${esc(h.isin)}</div></div>
-    <b style="color:var(--green);white-space:nowrap;font-size:17px">${Math.round(h.weight*100)} %</b></div>`).join('')}
+    <div style="text-align:right;white-space:nowrap"><b style="color:var(--green);font-size:17px">${Math.round(h.weight*100)} %</b>
+    ${con?`<div class="${cls(con.points/100)}" style="font-size:12.5px;font-weight:800">(${con.points>=0?'+':''}${con.points.toFixed(2).replace('.',',')} pts${h.ytd!=null?' · fondo '+fmt(h.ytd):''})</div>`:''}</div></div>`}).join('')}
   <p style="font-size:13.5px;margin:12px 0 0"><b>Régimen actual: ${mp.regime==='defensivo'?'🛡 defensivo':'🚀 ofensivo'}</b> <span style="color:var(--muted)">(según el índice mundial frente a su media de 200 días en la última revisión trimestral)</span></p>
   <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 0">${esc(mp.rule)}</p>
   ${mp.rotations.length?`<p style="font-size:13px;margin:10px 0 0"><b>Rotaciones este año:</b></p>${mp.rotations.map(r=>`<div style="font-size:13px;color:var(--muted);margin-top:4px">${r.date} · ${esc(r.slot)}: sale ${esc(r.out)}, entra ${esc(r.in)}</div>`).join('')}`:'<p style="font-size:13px;color:var(--muted);margin:10px 0 0">Sin rotaciones todavía este año.</p>'}

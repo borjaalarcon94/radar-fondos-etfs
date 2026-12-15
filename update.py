@@ -391,7 +391,9 @@ def model_portfolio(categories, series_by_ticker):
                 prev_pick[cid] = pick["name"]
         if qi == len(quarters) - 1:
             holdings_now = [{"name": p["name"], "isin": p["isin"], "weight": w,
-                             "role": role, "score": p["score"], "rank": p["rank"]}
+                             "role": role, "score": p["score"], "rank": p["rank"],
+                             "cat": cid, "ticker": p["ticker"],
+                             "ytd": p["metrics"].get("ytd")}
                             for cid, w, role, p in picks]
         # dias del trimestre
         days = sorted({d for cid, w, role, p in picks
