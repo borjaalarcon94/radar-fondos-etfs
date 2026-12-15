@@ -178,6 +178,7 @@ PRODUCTS = [
 ("rf_high_yield","Xtrackers EUR High Yield Corporate Bond 1C","XHYA.DE","LU1109943388",0.35,"ETF renta fija","Acumulación",4),
 ("rf_high_yield","SPDR Bloomberg Euro High Yield Bond Acc","SYBJ.DE","IE00B6YX5M31",0.40,"ETF renta fija","Acumulación",3),
 ("rf_high_yield","iShares Euro High Yield Corporate Bond Acc","HIGH.L","IE00BF3N7094",0.55,"ETF renta fija","Acumulación",3),
+("rf_high_yield","PIMCO US Short-Term High Yield EUR Hedged Dist (STHE)","STHE.MI","IE00BF8HV600",0.60,"ETF renta fija","Reparto",4),
 ("rf_credito_ig","Invesco EUR IG Corporate Bond ESG Acc","PSFE.DE","IE00BF51K249",0.15,"ETF renta fija","Acumulación",3),
 # Renta fija emergente e inflación
 ("rf_emergente_cubierta","Xtrackers USD Emerging Markets Bond EUR Hedged 1C","XEMB.DE","IE00BZ036H21",0.40,"ETF renta fija","Acumulación",3),
@@ -288,6 +289,7 @@ PRODUCTS = [
 ("dividendos_opciones","Global X EURO STOXX 50 Covered Call UCITS Dist","SYLD.L","IE000SAXJ1M1",0.45,"ETF reparto opciones","Reparto",3),
 ("dividendos_opciones","YieldMax Big Tech Option Income UCITS Dist","YMAP.L","IE000MMRLY96",0.99,"ETF reparto opciones","Reparto",3),
 ("dividendos_opciones","REX Tech Innovation Premium Income UCITS Dist","ASWK.DE","IE000HF69TA9",0.65,"ETF reparto opciones","Reparto",3),
+("dividendos_opciones","IncomeShares Gold+ Yield ETP (GLDI, oro con opciones, no UCITS)","YGLD.DE","XS2852999775",0.37,"ETF reparto opciones","Reparto",3),
 ("oro_plata","WisdomTree Physical Precious Metals ETC","PHPM.L","JE00B1VS3W29",0.44,"ETC metales preciosos","Acumulación",4),
 ("gas_natural","WisdomTree Natural Gas ETC","NGAS.L","JE00BN7KB334",0.54,"ETC gas natural","Acumulación",3),
 # Versiones UCITS de estrategias famosas de EE. UU. y sectores que faltaban
