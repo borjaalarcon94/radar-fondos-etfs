@@ -243,11 +243,21 @@ def score_category(items, cid=""):
         med_ter = ters[len(ters)//2] if ters else x["ter"]
         ter_mag = max(0, min(100, 50 + (med_ter - x["ter"]) / max(ters[-1]-ters[0], 0.30) * 50)) if ters else 50
         ter_score = 0.5 * ter_pct + 0.5 * (50 + (ter_mag - 50) * shrink)
-        yields = sorted(y["metrics"].get("div_yield") for y in items if y["metrics"].get("div_yield") is not None)
-        if yields and m.get("div_yield") is not None:
+        # Reparto sostenible: por encima del 12 % no se premia mas, porque
+        # ese exceso suele ser devolucion de capital que deteriora el precio.
+        def eff_yield(y):
+            v = y["metrics"].get("div_yield")
+            return min(v, 0.12) if v is not None else None
+        yields = sorted(eff_yield(y) for y in items if eff_yield(y) is not None)
+        if yields and eff_yield(x) is not None:
             med_y = yields[len(yields)//2]
-            y_mag = max(0, min(100, 50 + (m["div_yield"] - med_y) / max(yields[-1]-yields[0], 0.04) * 50))
-            yield_score = 0.5 * pct("div_yield", x) + 0.5 * (50 + (y_mag - 50) * shrink)
+            y_mag = max(0, min(100, 50 + (eff_yield(x) - med_y) / max(yields[-1]-yields[0], 0.04) * 50))
+            y_pct = 50 + (percentile([eff_yield(y) for y in items], eff_yield(x)) - 50) * shrink
+            yield_score = 0.5 * y_pct + 0.5 * (50 + (y_mag - 50) * shrink)
+            # Penaliza deterioro: si reparte mucho pero la rentabilidad total
+            # (con dividendos) es negativa, parte del reparto es capital.
+            if m.get("div_yield") and m["div_yield"] > 0.12 and (m.get("r1") or 0) < 0:
+                yield_score = max(0, yield_score - min(40, abs(m["r1"]) * 100))
         else:
             yield_score = pct("div_yield", x)
         ann3_score = pct("ann3", x) if (m.get("ann5") is not None or m.get("ann10") is not None) else 50
