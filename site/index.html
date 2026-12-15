@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797321140">
+<meta name="build" content="1797321419">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -361,7 +361,7 @@ let fAcc=false,fTer=false,fVol=false;
 let DATA=null,type='rv',catId='nucleo_global_desarrollado',sort='ranking',dir='desc',query='';
 let favorites=new Set(store.get('favs',[])),openMenu='',compare=[];
 const DEFAULT_HIDDEN_CATS=['nucleo_global_total','rv_espana','rv_japon','rv_china','rv_india',
- 'calidad_empresarial','semiconductores','ia_robotica','salud_eeuu','salud_europa','defensa','energia_eeuu','energia_europa','inmobiliario_europa','rv_small_europa','rv_small_emergentes','tecnologia_eeuu',
+ 'semiconductores','ia_robotica','salud_eeuu','salud_europa','defensa','energia_eeuu','energia_europa','inmobiliario_europa','rv_small_europa','rv_small_emergentes','tecnologia_eeuu',
  'dividendos_europa','dividendos_emergentes','factores_valor_momentum',
  'rf_emergente','rf_emergente_cubierta','rf_credito_usd_cubierta','rf_inflacion','recursos_estrategicos','infraestructura_transicion','rv_small_eeuu','nasdaq_eeuu','finanzas_eeuu','industriales_eeuu','consumo_eeuu','utilities_eeuu','rf_euro_corto','rf_tesoro_usa'];
 let prefs={hiddenTypes:[],hiddenCats:DEFAULT_HIDDEN_CATS,typeOrder:[],catOrder:{},hiddenCols:[],...(store.get('prefs',null)||{})};
@@ -369,6 +369,7 @@ let prefs={hiddenTypes:[],hiddenCats:DEFAULT_HIDDEN_CATS,typeOrder:[],catOrder:{
 if(!prefs.catOrder||typeof prefs.catOrder!=='object')prefs.catOrder={};
 if(!store.get('prefsV4',false)){prefs.hiddenCats=[...DEFAULT_HIDDEN_CATS];store.set('prefsV4',true);store.set('prefs',prefs);}
 if(!store.get('prefsV5',false)){prefs.hiddenCats=prefs.hiddenCats.filter(x=>x!=='rf_high_yield');store.set('prefsV5',true);store.set('prefs',prefs);}
+if(!store.get('prefsV6',false)){prefs.hiddenCats=prefs.hiddenCats.filter(x=>x!=='calidad_empresarial');store.set('prefsV6',true);store.set('prefs',prefs);}
 function savePrefs(){store.set('prefs',prefs);}
 function visibleTypes(){
  let ts=TYPES.filter(x=>!prefs.hiddenTypes.includes(x.id));

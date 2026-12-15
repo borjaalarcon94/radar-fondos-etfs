@@ -216,29 +216,43 @@ def score_category(items, cid=""):
                 return "inmobiliario"
             if cid.startswith("cripto"):
                 return "cripto"
-            if any(k in cid for k in ("oro", "plata", "cobre", "gas", "mineras", "materias", "recursos")):
+            if any(k in cid for k in ("oro", "plata", "platino", "cobre", "gas", "mineras", "materias", "recursos")):
                 return "materias"
             return "renta_variable"
         WEIGHTS = {
-            "renta_variable": {"long": .20, "ann3": .06, "cons": .08, "eff": .10, "vol": .08, "dd": .12, "worst": .04, "ter": .24, "qual": .08},
-            "activa": {"long": .22, "ann3": .08, "cons": .12, "eff": .12, "vol": .06, "dd": .14, "worst": .04, "ter": .12, "qual": .10},
-            "dividendos": {"long": .12, "ann3": .03, "cons": .08, "eff": .07, "vol": .07, "dd": .11, "worst": .03, "ter": .07, "yield": .36, "qual": .06},
-            "monetarios": {"long": .10, "ann3": .10, "cons": .06, "eff": .04, "vol": .22, "dd": .22, "worst": .08, "ter": .14, "qual": .04},
-            "renta_fija": {"long": .14, "ann3": .06, "cons": .10, "eff": .10, "vol": .14, "dd": .16, "worst": .06, "ter": .16, "qual": .08},
-            "mixtos": {"long": .18, "ann3": .06, "cons": .12, "eff": .12, "vol": .10, "dd": .16, "worst": .06, "ter": .12, "qual": .08},
-            "inmobiliario": {"long": .18, "ann3": .06, "cons": .10, "eff": .10, "vol": .08, "dd": .14, "worst": .04, "ter": .14, "yield": .08, "qual": .08},
-            "materias": {"long": .16, "ann3": .06, "cons": .06, "eff": .10, "vol": .06, "dd": .12, "worst": .04, "ter": .28, "qual": .12},
-            "cripto": {"long": .14, "ann3": .06, "cons": .04, "eff": .10, "vol": .08, "dd": .16, "worst": .06, "ter": .24, "qual": .12},
+            "renta_variable": {"long": 0.240, "ann3": .06, "cons": .08, "eff": .10, "vol": .08, "dd": .12, "worst": .04, "ter": .24, "qual": 0.040},
+            "activa": {"long": 0.270, "ann3": .08, "cons": .12, "eff": .12, "vol": .06, "dd": .14, "worst": .04, "ter": .12, "qual": 0.050},
+            "dividendos": {"long": 0.150, "ann3": .03, "cons": .08, "eff": .07, "vol": .07, "dd": .11, "worst": .03, "ter": .07, "yield": .36, "qual": 0.030},
+            "monetarios": {"long": 0.120, "ann3": .10, "cons": .06, "eff": .04, "vol": .22, "dd": .22, "worst": .08, "ter": .14, "qual": 0.020},
+            "renta_fija": {"long": 0.180, "ann3": .06, "cons": .10, "eff": .10, "vol": .14, "dd": .16, "worst": .06, "ter": .16, "qual": 0.040},
+            "mixtos": {"long": 0.220, "ann3": .06, "cons": .12, "eff": .12, "vol": .10, "dd": .16, "worst": .06, "ter": .12, "qual": 0.040},
+            "inmobiliario": {"long": 0.220, "ann3": .06, "cons": .10, "eff": .10, "vol": .08, "dd": .14, "worst": .04, "ter": .14, "yield": .08, "qual": 0.040},
+            "materias": {"long": 0.220, "ann3": .06, "cons": .06, "eff": .10, "vol": .06, "dd": .12, "worst": .04, "ter": .28, "qual": 0.060},
+            "cripto": {"long": 0.200, "ann3": .06, "cons": .04, "eff": .10, "vol": .08, "dd": .16, "worst": .06, "ter": .24, "qual": 0.060},
         }
         w = WEIGHTS[family(cid)]
         freshness = 2 if (dt.date.today() - dt.date.fromisoformat(m["last_date"])).days <= 7 else 1
         quality = x["quality"]/5*4 + min(m["history_years"], 5)/5*2 + freshness
         if not x["adjusted"] and x["distribution"] == "Reparto":
             quality = max(0, quality-2)
+        # Magnitud, no solo orden: si las comisiones de la categoria son casi
+        # iguales, su diferencia no debe mover la nota como si fuera enorme.
+        ters = sorted(y["ter"] for y in items if y["ter"] is not None)
+        med_ter = ters[len(ters)//2] if ters else x["ter"]
+        ter_mag = max(0, min(100, 50 + (med_ter - x["ter"]) / max(ters[-1]-ters[0], 0.30) * 50)) if ters else 50
+        ter_score = 0.5 * ter_pct + 0.5 * (50 + (ter_mag - 50) * shrink)
+        yields = sorted(y["metrics"].get("div_yield") for y in items if y["metrics"].get("div_yield") is not None)
+        if yields and m.get("div_yield") is not None:
+            med_y = yields[len(yields)//2]
+            y_mag = max(0, min(100, 50 + (m["div_yield"] - med_y) / max(yields[-1]-yields[0], 0.04) * 50))
+            yield_score = 0.5 * pct("div_yield", x) + 0.5 * (50 + (y_mag - 50) * shrink)
+        else:
+            yield_score = pct("div_yield", x)
+        ann3_score = pct("ann3", x) if (m.get("ann5") is not None or m.get("ann10") is not None) else 50
         vals = {
-            "long": long_pct, "ann3": pct("ann3", x), "cons": pct("consistency", x),
+            "long": long_pct, "ann3": ann3_score, "cons": pct("consistency", x),
             "eff": efficiency, "vol": pct("vol3", x, False), "dd": pct("maxdd5", x),
-            "worst": pct("worst12", x), "ter": ter_pct, "yield": pct("div_yield", x),
+            "worst": pct("worst12", x), "ter": ter_score, "yield": yield_score,
             "qual": quality / 8 * 100,
         }
         labels = {"long": "Rentabilidad largo plazo", "ann3": "Rentabilidad 3 años",
