@@ -419,6 +419,7 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
     bench_items = by_id.get("nucleo_global_desarrollado", {}).get("products", [])
     bench = next((x for x in bench_items if x["ticker"] == "VGVF.DE"), bench_items[0] if bench_items else None)
     prev_pick = {}
+    pick_since = {}
     for qi, qstart in enumerate(quarters):
         qend = quarters[qi+1] if qi+1 < len(quarters) else today + dt.timedelta(days=1)
         # Regimen macro mensual (backtest 2019-2026: revision mensual con
@@ -479,6 +480,8 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
                 pick = _pick_at(items, series_by_ticker, qstart)
             if pick:
                 picks.append((cid, w, role, pick))
+                if prev_pick.get(cid) != pick["name"]:
+                    pick_since[cid] = qstart.isoformat()
                 if prev_pick.get(cid) and prev_pick[cid] != pick["name"]:
                     rotations.append({"date": qstart.isoformat(), "slot": role,
                                       "out": prev_pick[cid], "in": pick["name"]})
@@ -487,7 +490,7 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
             holdings_now = [{"name": p["name"], "isin": p["isin"], "weight": w,
                              "role": role, "score": p["score"], "rank": p["rank"],
                              "cat": p.get("_cat", cid), "ticker": p["ticker"],
-                             "ytd": p["metrics"].get("ytd")}
+                             "ytd": p["metrics"].get("ytd"), "since": pick_since.get(cid)}
                             for cid, w, role, p in picks]
         # dias del trimestre
         days = sorted({d for cid, w, role, p in picks
