@@ -393,7 +393,7 @@ def model_portfolio(categories, series_by_ticker):
             if base[p["ticker"]]:
                 rel_p = _price_at(series_by_ticker[p["ticker"]], q_last) / base[p["ticker"]]
                 c = contributions.setdefault(role, {"role": role, "weight": w, "points": 0.0, "funds": []})
-                c["points"] += w * (rel_p - 1) * v_start / 100
+                c["points"] += w * (rel_p - 1) * v_start
                 if p["name"] not in c["funds"]: c["funds"].append(p["name"])
         for d in days:
             rel = sum(w * (_price_at(series_by_ticker[p["ticker"]], d) / base[p["ticker"]])
