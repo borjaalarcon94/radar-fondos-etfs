@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797335783">
+<meta name="build" content="1797336118">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -668,7 +668,7 @@ function modelPanel(){
   </div>
   ${chart}
   <p style="font-size:12.5px;color:var(--muted);margin:6px 0 14px"><span style="color:#3ecf9a">━</span> Cartera modelo &nbsp; <span style="color:#8fa3b8">━</span> ${esc(mp.benchmark_name||'Renta variable mundial')} · rentabilidad acumulada desde el 1 de enero</p>
-  <h4 style="margin:14px 0 4px">Qué ha aportado cada fondo este año</h4>
+  <details style="margin:6px 0 2px"><summary style="cursor:pointer;font-weight:800;font-size:15px;padding:8px 0">Qué ha aportado cada fondo este año ▾</summary>
   <p style="color:var(--muted);font-size:12.5px;margin:0 0 8px">Puntos de rentabilidad de la cartera total. Si un hueco ha rotado, cada fondo sale por separado con lo que aportó mientras estuvo. Sumados dan el ${fmt(mp.return_ytd)}.</p>
   ${(mp.contributions||[]).map(c=>`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)">
     <div style="flex:1;min-width:0"><b style="font-size:14px">${esc(c.funds.join(' → '))}</b><div style="color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.role)}</div></div>
