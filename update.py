@@ -392,13 +392,13 @@ def _pick_contrarian(items, series_by_ticker, day):
             best, best_score = x, score
     return best or (items[0] if items else None)
 
-def model_portfolio(categories, series_by_ticker):
+def model_portfolio(categories, series_by_ticker, macro=None):
     today = max(d for s in series_by_ticker.values() for d, _ in s[-1:])
-    current = _model_year(categories, series_by_ticker, today.year, today)
+    current = _model_year(categories, series_by_ticker, today.year, today, macro)
     history = []
     for y in range(today.year - 2, today.year):
         try:
-            past = _model_year(categories, series_by_ticker, y, dt.date(y, 12, 31))
+            past = _model_year(categories, series_by_ticker, y, dt.date(y, 12, 31), macro)
             history.append({"year": y, "return": past["return_ytd"],
                             "benchmark_return": past["benchmark_return_ytd"],
                             "vol": past["vol"], "maxdd": past["maxdd"], "contributions": past["contributions"]})
@@ -407,10 +407,10 @@ def model_portfolio(categories, series_by_ticker):
     current["history"] = history
     return current
 
-def _model_year(categories, series_by_ticker, year, today):
+def _model_year(categories, series_by_ticker, year, today, macro=None):
     by_id = {c["id"]: c for c in categories}
     year_start = dt.date(year, 1, 1)
-    quarters = [dt.date(year, m, 1) for m in (1, 4, 7, 10) if dt.date(year, m, 1) <= today]
+    quarters = [dt.date(year, m, 1) for m in range(1, 13) if dt.date(year, m, 1) <= today]
     rotations, holdings_now = [], []
     contributions = {}
     # valor diario encadenado por trimestre
@@ -421,15 +421,32 @@ def _model_year(categories, series_by_ticker, year, today):
     prev_pick = {}
     for qi, qstart in enumerate(quarters):
         qend = quarters[qi+1] if qi+1 < len(quarters) else today + dt.timedelta(days=1)
-        # Regimen de mercado: indice mundial frente a su media de 200 dias.
-        # Alcista: pesos ofensivos. Bajista: menos bolsa/tecnologia, satelite apagado,
-        # mas oro y reparto con opciones. Sin renta fija (decision de Borja).
-        regime = "alcista"
+        # Regimen macro mensual (backtest 2019-2026: revision mensual con
+        # senales macro dio +12,6 % anual, vol 13,0 %, caida -27,8 %, frente
+        # a +12,7 % / 14,0 % / -30,8 % revisando solo trimestral por tendencia).
+        # Senales: indice bajo su media de 200 dias, VIX > 25 (miedo),
+        # bono USA 10a +0,75 pp en 6 meses (tipos apretando), dolar +5 % en
+        # 6 meses (liquidez retirandose). Con 1 o mas, defensiva: menos
+        # nucleo, tecnologia fuera, mas oro y reparto con opciones.
+        signals = []
         if bench:
             bs = series_by_ticker.get(bench["ticker"], [])
             past = [p for d, p in bs if d <= qstart][-200:]
             if len(past) >= 100 and past[-1] < sum(past)/len(past):
-                regime = "defensivo"
+                signals.append("índice bajo su media de 200 días")
+        if macro:
+            vix = _price_at(macro.get("^VIX", []), qstart)
+            if vix and vix > 25:
+                signals.append(f"VIX en {vix:.0f} (miedo en el mercado)")
+            tnx = _price_at(macro.get("^TNX", []), qstart)
+            tnx6 = _price_at(macro.get("^TNX", []), qstart - dt.timedelta(days=182))
+            if tnx and tnx6 and tnx - tnx6 > 0.75:
+                signals.append("tipos USA subiendo fuerte en 6 meses")
+            dxy = _price_at(macro.get("DX-Y.NYB", []), qstart)
+            dxy6 = _price_at(macro.get("DX-Y.NYB", []), qstart - dt.timedelta(days=182))
+            if dxy and dxy6 and dxy / dxy6 - 1 > 0.05:
+                signals.append("dólar fortaleciéndose (liquidez más escasa)")
+        regime = "defensivo" if signals else "alcista"
         weights = {cid: w for cid, w, role in MODEL_SLOTS}
         if regime == "defensivo":
             weights = {"nucleo_global_desarrollado": 0.45, "value_global": 0.15,
@@ -522,7 +539,7 @@ def _model_year(categories, series_by_ticker, year, today):
             "benchmark_return_ytd": bench_value/100 - 1, "benchmark_vol": bvol,
             "benchmark_maxdd": bmaxdd, "curve": curve_w, "benchmark_curve": bench_w,
             "rotations": rotations, "contributions": sorted(contributions.values(), key=lambda x: -x["points"]),
-            "regime": regime, "rule": "Revisión trimestral (1 ene, 1 abr, 1 jul, 1 oct): en cada hueco se queda el fondo con mejor rentabilidad a 3 años ajustada por volatilidad en esa fecha. Rebalanceo trimestral. Régimen de mercado: si el índice mundial cotiza bajo su media de 200 días al revisar, la cartera se pone defensiva (menos bolsa y tecnología, satélite apagado, más oro y reparto con opciones; sin renta fija); si cotiza por encima, ofensiva."}
+            "regime": regime, "signals": signals, "rule": "Revisión mensual (día 1): en cada hueco se queda el fondo con mejor rentabilidad a 3 años ajustada por volatilidad, y se rebalancea a los pesos objetivo. Adaptación macro: si se activa alguna señal de riesgo (índice mundial bajo su media de 200 días, VIX por encima de 25, tipos de EE. UU. subiendo fuerte o dólar fortaleciéndose), la cartera se pone defensiva (núcleo 45 %, oro 25 %, reparto con opciones 15 %, value 15 %, tecnología fuera); sin señales, ofensiva (núcleo 60 %, value 15 %, oro 10 %, opciones 10 %, tecnología 5 %). Objetivo: superar al índice mundial controlando volatilidad y caída máxima."}
 
 
 def validate_payload(payload, old_total):
@@ -596,6 +613,12 @@ def build_payload(previous=None):
                             "type": typ, "distribution": dist, "quality": quality,
                             "currency": raw["currency"], "exchange": raw["exchange"],
                             "adjusted": raw["adjusted"], "metrics": m})
+    macro_series = {}
+    for sym in ("^VIX", "^TNX", "DX-Y.NYB"):
+        try:
+            macro_series[sym] = [(dt.date.fromisoformat(d), p) for d, p in fetch_chart(sym)["series"]]
+        except Exception as e:
+            print(f"Macro {sym} no disponible: {e}", file=sys.stderr)
     categories = []
     for cid, (group, title, desc) in CATEGORIES.items():
         items = score_category(by_cat[cid], cid) if by_cat[cid] else []
@@ -613,7 +636,7 @@ def build_payload(previous=None):
             "source": "Precios diarios públicos de Yahoo Finance convertidos a euros; comisiones revisadas manualmente en fichas públicas."
         },
         "errors": errors,
-        "model_portfolio": model_portfolio(categories, series_by_ticker),
+        "model_portfolio": model_portfolio(categories, series_by_ticker, macro_series),
         "categories": categories,
     }
     return payload

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797351394">
+<meta name="build" content="1797355000">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -688,7 +688,7 @@ function modelPanel(){
   ${(mp.history||[]).length?`<h4 style="margin:16px 0 6px">Historial año a año (misma regla)</h4>
   ${mp.history.map(y=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:14px"><b>${y.year}</b><span>Cartera <b class="${cls(y.return)}">${fmt(y.return)}</b> · Mundial <b class="${cls(y.benchmark_return)}">${fmt(y.benchmark_return)}</b> · volatilidad ${fmtPlain(y.vol)}</span></div>`).join('')}
   <div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:14px"><b>${mp.since.slice(0,4)} (en curso)</b><span>Cartera <b class="${cls(mp.return_ytd)}">${fmt(mp.return_ytd)}</b> · Mundial <b class="${cls(mp.benchmark_return_ytd)}">${fmt(mp.benchmark_return_ytd)}</b> · volatilidad ${fmtPlain(mp.vol)}</span></div>`:''}
-  <p style="font-size:13.5px;margin:12px 0 0"><b>Régimen actual: ${mp.regime==='defensivo'?'🛡 defensivo':'🚀 ofensivo'}</b> <span style="color:var(--muted)">(según el índice mundial frente a su media de 200 días en la última revisión trimestral)</span></p>
+  <p style="font-size:13.5px;margin:12px 0 0"><b>Régimen actual: ${mp.regime==='defensivo'?'🛡 defensivo':'🚀 ofensivo'}</b> <span style="color:var(--muted)">${mp.signals&&mp.signals.length?'— señales activas: '+esc(mp.signals.join('; ')):'— sin señales macro de riesgo en la última revisión mensual'}</span></p>
   <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 0">${esc(mp.rule)}</p>
   ${mp.rotations.length?`<p style="font-size:13px;margin:10px 0 0"><b>Rotaciones este año:</b></p>${mp.rotations.map(r=>`<div style="font-size:13px;color:var(--muted);margin-top:4px">${r.date} · ${esc(r.slot)}: sale ${esc(r.out)}, entra ${esc(r.in)}</div>`).join('')}`:'<p style="font-size:13px;color:var(--muted);margin:10px 0 0">Sin rotaciones todavía este año.</p>'}
  </div>`;
