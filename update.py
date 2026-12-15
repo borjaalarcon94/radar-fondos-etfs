@@ -314,7 +314,7 @@ DURATION_BY_CAT = {
 }
 DURATION_BY_TICKER = {"TR7A.DE": 4.4, "TRDX.DE": 7.6, "IS04.DE": 15.5}
 
-# --- Cartera modelo: 6 huecos diversificados, rotacion trimestral por regla ---
+# --- Cartera modelo: 7 huecos agresivos, rotacion trimestral por regla ---
 MODEL_SLOTS = [
     ("nucleo_global_desarrollado", 0.40, "Núcleo: renta variable mundial"),
     ("value_global", 0.20, "Value: aguanta mejor las caídas"),
@@ -419,7 +419,8 @@ def _model_year(categories, series_by_ticker, year, today):
     for qi, qstart in enumerate(quarters):
         qend = quarters[qi+1] if qi+1 < len(quarters) else today + dt.timedelta(days=1)
         # Regimen de mercado: indice mundial frente a su media de 200 dias.
-        # Alcista: pesos ofensivos. Bajista: mas colchon (renta fija y oro).
+        # Alcista: pesos ofensivos. Bajista: menos bolsa/tecnologia, satelite apagado,
+        # mas oro y reparto con opciones. Sin renta fija (decision de Borja).
         regime = "alcista"
         if bench:
             bs = series_by_ticker.get(bench["ticker"], [])
@@ -436,11 +437,15 @@ def _model_year(categories, series_by_ticker, year, today):
             w = weights[cid]
             if cid == "satelite_contrario":
                 items = []
-                for tc in ["tecnologia_global","semiconductores","ia_robotica","ciberseguridad",
+                # Sin tecnologia_global: ya hay un hueco fijo de tecnologia y el
+                # satelite no debe duplicar esa exposicion (paso en ene-2026).
+                for tc in ["semiconductores","ia_robotica","ciberseguridad",
                            "biotecnologia","salud_global","defensa","energia_global",
                            "finanzas_global","industriales_global","consumo_global",
                            "utilities_global","inmobiliario_global"]:
                     for p in by_id.get(tc, {}).get("products", [])[:2]:
+                        if p["ticker"] in {x[3]["ticker"] for x in picks}:
+                            continue
                         q = dict(p); q["_cat"] = tc; items.append(q)
                 pick = _pick_contrarian(items, series_by_ticker, qstart)
             elif cid == "tematica_momentum":
@@ -481,6 +486,8 @@ def _model_year(categories, series_by_ticker, year, today):
                 # fondo se queda solo con lo que aporto mientras estuvo.
                 c = contributions.setdefault((role, p["name"]),
                         {"role": role, "weight": w, "points": 0.0, "funds": [p["name"]]})
+                if w > 0:
+                    c["weight"] = w
                 c["points"] += w / (sum(x[1] for x in picks) or 1) * (rel_p - 1) * v_start
         for d in days:
             tot_w = sum(w for cid, w, role, p in picks if base[p["ticker"]]) or 1
@@ -512,7 +519,7 @@ def _model_year(categories, series_by_ticker, year, today):
             "benchmark_return_ytd": bench_value/100 - 1, "benchmark_vol": bvol,
             "benchmark_maxdd": bmaxdd, "curve": curve_w, "benchmark_curve": bench_w,
             "rotations": rotations, "contributions": sorted(contributions.values(), key=lambda x: -x["points"]),
-            "regime": regime, "rule": "Revisión trimestral (1 ene, 1 abr, 1 jul, 1 oct): en cada hueco se queda el fondo con mejor rentabilidad a 3 años ajustada por volatilidad en esa fecha. Rebalanceo trimestral. Régimen de mercado: si el índice mundial cotiza bajo su media de 200 días al revisar, la cartera se pone defensiva (más renta fija y oro, menos bolsa); si cotiza por encima, ofensiva."}
+            "regime": regime, "rule": "Revisión trimestral (1 ene, 1 abr, 1 jul, 1 oct): en cada hueco se queda el fondo con mejor rentabilidad a 3 años ajustada por volatilidad en esa fecha. Rebalanceo trimestral. Régimen de mercado: si el índice mundial cotiza bajo su media de 200 días al revisar, la cartera se pone defensiva (menos bolsa y tecnología, satélite apagado, más oro y reparto con opciones; sin renta fija); si cotiza por encima, ofensiva."}
 
 
 def validate_payload(payload, old_total):
