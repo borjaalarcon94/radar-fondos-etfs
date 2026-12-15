@@ -333,11 +333,11 @@ DURATION_BY_TICKER = {"TR7A.DE": 4.4, "TRDX.DE": 7.6, "IS04.DE": 15.5}
 # +11,5 % / 16,1 % / -33,1 % del índice mundial y +12,3 % / 15,2 % / -32,1 %
 # de la versión anterior (con emergentes y satélite contrario).
 MODEL_SLOTS = [
-    ("nucleo_global_desarrollado", 0.60, "Núcleo: renta variable mundial"),
+    ("nucleo_global_desarrollado", 0.55, "Núcleo: renta variable mundial"),
     ("value_global", 0.15, "Value: aguanta mejor las caídas"),
     ("oro_fisico", 0.10, "Oro físico: refugio"),
-    ("dividendos_opciones", 0.10, "Reparto con opciones: ingreso mensual"),
-    ("tecnologia_global", 0.05, "Tecnología global: acelerador"),
+    ("calidad_empresarial", 0.10, "Calidad empresarial: empresas sólidas"),
+    ("tecnologia_global", 0.10, "Tecnología global: acelerador"),
 ]
 
 def _price_at(series, day):
@@ -464,7 +464,7 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
         if regime == "defensivo":
             weights = {"nucleo_global_desarrollado": 0.45, "value_global": 0.15,
                        "tecnologia_global": 0.0, "oro_fisico": 0.25,
-                       "dividendos_opciones": 0.15}
+                       "calidad_empresarial": 0.15}
         picks = []
         for cid, w0, role in MODEL_SLOTS:
             w = weights[cid]
