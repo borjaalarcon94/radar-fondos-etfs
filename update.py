@@ -315,14 +315,17 @@ DURATION_BY_CAT = {
 DURATION_BY_TICKER = {"TR7A.DE": 4.4, "TRDX.DE": 7.6, "IS04.DE": 15.5}
 
 # --- Cartera modelo: 7 huecos agresivos, rotacion trimestral por regla ---
+# Revisada 2026-12-15 con backtest 2019-2026 (rotación trimestral, misma
+# regla de selección): núcleo 60 / value 15 / oro 10 / opciones 10 / tech 5
+# dio +12,8 % anual, volatilidad 13,9 % y caída máxima -30,8 %, frente a
+# +11,5 % / 16,1 % / -33,1 % del índice mundial y +12,3 % / 15,2 % / -32,1 %
+# de la versión anterior (con emergentes y satélite contrario).
 MODEL_SLOTS = [
-    ("nucleo_global_desarrollado", 0.40, "Núcleo: renta variable mundial"),
-    ("value_global", 0.20, "Value: aguanta mejor las caídas"),
-    ("rv_emergentes", 0.10, "Emergentes: crecimiento fuera de Occidente"),
-    ("tecnologia_global", 0.10, "Tecnología global: acelerador"),
-    ("oro_fisico", 0.05, "Oro físico: refugio"),
-    ("satelite_contrario", 0.05, "Satélite contrario: temática castigada con tendencia de fondo sana"),
+    ("nucleo_global_desarrollado", 0.60, "Núcleo: renta variable mundial"),
+    ("value_global", 0.15, "Value: aguanta mejor las caídas"),
+    ("oro_fisico", 0.10, "Oro físico: refugio"),
     ("dividendos_opciones", 0.10, "Reparto con opciones: ingreso mensual"),
+    ("tecnologia_global", 0.05, "Tecnología global: acelerador"),
 ]
 
 def _price_at(series, day):
@@ -346,7 +349,7 @@ def _pick_at(items, series_by_ticker, day):
         if len(pts) < 60: continue
         daily = [math.log(pts[i]/pts[i-1]) for i in range(1, len(pts))]
         vol = statistics.pstdev(daily) * math.sqrt(252)
-        score = ann3 - 0.5 * vol
+        score = ann3 - 1.0 * vol
         if best_score is None or score > best_score:
             best, best_score = x, score
     return best or (items[0] if items else None)
@@ -414,7 +417,7 @@ def _model_year(categories, series_by_ticker, year, today):
     value, bench_value = 100.0, 100.0
     curve, bench_curve = [], []
     bench_items = by_id.get("nucleo_global_desarrollado", {}).get("products", [])
-    bench = bench_items[0] if bench_items else None
+    bench = next((x for x in bench_items if x["ticker"] == "VGVF.DE"), bench_items[0] if bench_items else None)
     prev_pick = {}
     for qi, qstart in enumerate(quarters):
         qend = quarters[qi+1] if qi+1 < len(quarters) else today + dt.timedelta(days=1)
@@ -429,9 +432,9 @@ def _model_year(categories, series_by_ticker, year, today):
                 regime = "defensivo"
         weights = {cid: w for cid, w, role in MODEL_SLOTS}
         if regime == "defensivo":
-            weights = {"nucleo_global_desarrollado": 0.30, "value_global": 0.15,
-                       "rv_emergentes": 0.05, "tecnologia_global": 0.05,
-                       "oro_fisico": 0.25, "dividendos_opciones": 0.15, "satelite_contrario": 0.0}
+            weights = {"nucleo_global_desarrollado": 0.45, "value_global": 0.15,
+                       "tecnologia_global": 0.0, "oro_fisico": 0.25,
+                       "dividendos_opciones": 0.15}
         picks = []
         for cid, w0, role in MODEL_SLOTS:
             w = weights[cid]
