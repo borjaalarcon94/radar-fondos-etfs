@@ -370,10 +370,24 @@ def _pick_momentum(items, series_by_ticker, day):
     return best or (items[0] if items else None)
 
 def model_portfolio(categories, series_by_ticker):
-    by_id = {c["id"]: c for c in categories}
     today = max(d for s in series_by_ticker.values() for d, _ in s[-1:])
-    year_start = dt.date(today.year, 1, 1)
-    quarters = [dt.date(today.year, m, 1) for m in (1, 4, 7, 10) if dt.date(today.year, m, 1) <= today]
+    current = _model_year(categories, series_by_ticker, today.year, today)
+    history = []
+    for y in range(today.year - 2, today.year):
+        try:
+            past = _model_year(categories, series_by_ticker, y, dt.date(y, 12, 31))
+            history.append({"year": y, "return": past["return_ytd"],
+                            "benchmark_return": past["benchmark_return_ytd"],
+                            "vol": past["vol"], "maxdd": past["maxdd"]})
+        except Exception:
+            pass
+    current["history"] = history
+    return current
+
+def _model_year(categories, series_by_ticker, year, today):
+    by_id = {c["id"]: c for c in categories}
+    year_start = dt.date(year, 1, 1)
+    quarters = [dt.date(year, m, 1) for m in (1, 4, 7, 10) if dt.date(year, m, 1) <= today]
     rotations, holdings_now = [], []
     contributions = {}
     # valor diario encadenado por trimestre
