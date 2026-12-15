@@ -378,7 +378,7 @@ def model_portfolio(categories, series_by_ticker):
             past = _model_year(categories, series_by_ticker, y, dt.date(y, 12, 31))
             history.append({"year": y, "return": past["return_ytd"],
                             "benchmark_return": past["benchmark_return_ytd"],
-                            "vol": past["vol"], "maxdd": past["maxdd"]})
+                            "vol": past["vol"], "maxdd": past["maxdd"], "contributions": past["contributions"]})
         except Exception:
             pass
     current["history"] = history
