@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797322578">
+<meta name="build" content="1797322793">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -681,7 +681,7 @@ function showDetail(key){
    const lab=v>=0?`bottom:calc(50% + ${h}% + 3px)`:`top:calc(50% + ${h}% + 3px)`;
    return `<div class="year"><b class="${cls(v)}" style="${lab}">${(v>=0?"+":"")+(v*100).toFixed(1).replace(".",",")}</b>
    <div class="col" style="${bar};background:${v>=0?'var(--green)':'var(--red)'}"></div>
-   <span>${i===years.length-1?'YTD':"'"+String(thisYear-years.length+i).slice(2)}</span></div>`}).join('')}</div>`:''}
+   <span>${i===years.length-1?'YTD':"'"+String(thisYear-years.length+1+i).slice(2)}</span></div>`}).join('')}</div>`:''}
  ${(()=>{const med=a=>{const v=a.filter(x=>x!=null).sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:null};
    const ps=c.products,chip=(lab,val,medv,better)=>val==null||medv==null?'':`<span>${lab}: <b>${fmt(val)}</b> · mediana categoría ${fmt(medv)} ${better(val,medv)?'✓':'✗'}</span>`;
    return `<div class="vsmed">${chip('Rent. 5A anual',m.ann5,med(ps.map(x=>x.metrics.ann5)),(a,b)=>a>=b)}
