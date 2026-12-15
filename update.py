@@ -319,7 +319,7 @@ MODEL_SLOTS = [
     ("nucleo_global_desarrollado", 0.45, "Núcleo: renta variable mundial"),
     ("value_global", 0.20, "Value: aguanta mejor las caídas"),
     ("rv_emergentes", 0.10, "Emergentes: crecimiento fuera de Occidente"),
-    ("rf_flexible", 0.10, "Renta fija activa: colchón"),
+    ("tecnologia_global", 0.10, "Tecnología global: acelerador"),
     ("oro_fisico", 0.05, "Oro físico: refugio"),
     ("dividendos_opciones", 0.10, "Reparto con opciones: ingreso mensual"),
 ]
@@ -409,8 +409,8 @@ def _model_year(categories, series_by_ticker, year, today):
         weights = {cid: w for cid, w, role in MODEL_SLOTS}
         if regime == "defensivo":
             weights = {"nucleo_global_desarrollado": 0.30, "value_global": 0.15,
-                       "rv_emergentes": 0.05, "rf_flexible": 0.25,
-                       "oro_fisico": 0.15, "dividendos_opciones": 0.10}
+                       "rv_emergentes": 0.05, "tecnologia_global": 0.05,
+                       "oro_fisico": 0.25, "dividendos_opciones": 0.15}
         picks = []
         for cid, w0, role in MODEL_SLOTS:
             w = weights[cid]
