@@ -279,7 +279,6 @@ PRODUCTS = [
 # Reparto con opciones (covered call) y materias primas nuevas
 ("dividendos_global","Global X SuperDividend UCITS Dist (SDIV)","UDIV.DE","IE00077FRP95",0.45,"ETF dividendos","Reparto",3),
 ("dividendos_europa","Global X European SuperDividend UCITS Dist (EUSD)","EVSD.DE","IE00082MOBL9",0.45,"ETF dividendos","Reparto",3),
-("dividendos_opciones","IncomeShares Gold+ Yield ETP (GLDI, oro con opciones, no UCITS)","YGLD.DE","XS2852999775",0.37,"ETF reparto opciones","Reparto",3),
 ("dividendos_opciones","Global X Nasdaq 100 Covered Call UCITS Dist (QYLD)","QYLE.DE","IE00BM8R0J59",0.45,"ETF reparto opciones","Reparto",4),
 ("dividendos_opciones","JPM Nasdaq Equity Premium Income UCITS Dist (JEPQ)","JEPQ.L","IE000U9J8HX9",0.35,"ETF reparto opciones","Reparto",5),
 ("dividendos_opciones","JPM US Equity Premium Income UCITS Dist (JEPI)","JEPI.SW","IE000U5MJOZ6",0.35,"ETF reparto opciones","Reparto",5),
