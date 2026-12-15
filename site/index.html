@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797329275">
+<meta name="build" content="1797329566">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -672,9 +672,12 @@ function modelPanel(){
     <div style="flex:1;min-width:0"><b style="font-size:14px">${esc(c.role)}</b><div style="color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.funds.join(' → '))}</div></div>
     <div style="width:110px;height:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,Math.abs(c.points)/Math.max(...mp.contributions.map(x=>Math.abs(x.points)),0.01)*100)}%;background:${c.points>=0?'#3ecf9a':'#e0655f'}"></i></div>
     <b class="${cls(c.points/100)}" style="width:74px;text-align:right">${c.points>=0?'+':''}${c.points.toFixed(2).replace('.',',')} pts</b></div>`).join('')}
-  ${mp.holdings.map(h=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)">
-    <div><b>${esc(h.name)}</b><div style="color:var(--muted);font-size:12.5px">${esc(h.role)} · ${esc(h.isin)}</div></div>
-    <b style="color:var(--green);white-space:nowrap">${Math.round(h.weight*100)} %</b></div>`).join('')}
+  <h4 style="margin:16px 0 8px">Los ${mp.holdings.length} fondos de la cartera ahora</h4>
+  ${mp.holdings.map((h,i)=>`<div style="display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px">
+    <div style="flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:rgba(62,207,154,.16);color:var(--green);font-weight:900;display:flex;align-items:center;justify-content:center">${i+1}</div>
+    <div style="flex:1;min-width:0"><b>${esc(h.name)}</b><div style="color:var(--muted);font-size:12.5px;margin-top:2px">${esc(h.role)}</div>
+    <div style="color:var(--faint);font-size:12px;margin-top:1px">ISIN ${esc(h.isin)}</div></div>
+    <b style="color:var(--green);white-space:nowrap;font-size:17px">${Math.round(h.weight*100)} %</b></div>`).join('')}
   <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:12px 0 0">${esc(mp.rule)}</p>
   ${mp.rotations.length?`<p style="font-size:13px;margin:10px 0 0"><b>Rotaciones este año:</b></p>${mp.rotations.map(r=>`<div style="font-size:13px;color:var(--muted);margin-top:4px">${r.date} · ${esc(r.slot)}: sale ${esc(r.out)}, entra ${esc(r.in)}</div>`).join('')}`:'<p style="font-size:13px;color:var(--muted);margin:10px 0 0">Sin rotaciones todavía este año.</p>'}
  </div>`;

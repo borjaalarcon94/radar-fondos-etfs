@@ -316,11 +316,11 @@ DURATION_BY_TICKER = {"TR7A.DE": 4.4, "TRDX.DE": 7.6, "IS04.DE": 15.5}
 
 # --- Cartera modelo: 6 huecos diversificados, rotacion trimestral por regla ---
 MODEL_SLOTS = [
-    ("nucleo_global_desarrollado", 0.40, "Núcleo: renta variable mundial"),
-    ("value_global", 0.15, "Value: aguanta mejor las caídas"),
+    ("nucleo_global_desarrollado", 0.45, "Núcleo: renta variable mundial"),
+    ("value_global", 0.20, "Value: aguanta mejor las caídas"),
     ("rv_emergentes", 0.10, "Emergentes: crecimiento fuera de Occidente"),
-    ("rf_flexible", 0.15, "Renta fija activa: colchón"),
-    ("oro_fisico", 0.10, "Oro físico: refugio"),
+    ("rf_flexible", 0.10, "Renta fija activa: colchón"),
+    ("oro_fisico", 0.05, "Oro físico: refugio"),
     ("dividendos_opciones", 0.10, "Reparto con opciones: ingreso mensual"),
 ]
 
