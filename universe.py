@@ -284,6 +284,10 @@ PRODUCTS = [
 ("dividendos_opciones","JPM US Equity Premium Income UCITS Dist (JEPI)","JEPI.SW","IE000U5MJOZ6",0.35,"ETF reparto opciones","Reparto",5),
 ("dividendos_opciones","JPM Global Equity Premium Income UCITS Dist (JEPG)","JEPG.L","IE0003UVYC20",0.35,"ETF reparto opciones","Reparto",5),
 ("dividendos_opciones","iShares World Equity High Income Active Dist (WINC)","WINC.AS","IE000KJPDY61",0.35,"ETF reparto opciones","Reparto",4),
+("dividendos_opciones","Global X S&P 500 Covered Call UCITS Dist (XYLU)","XY7D.DE","IE0002L5QB31",0.45,"ETF reparto opciones","Reparto",4),
+("dividendos_opciones","Global X EURO STOXX 50 Covered Call UCITS Dist","SYLD.L","IE000SAXJ1M1",0.45,"ETF reparto opciones","Reparto",3),
+("dividendos_opciones","YieldMax Big Tech Option Income UCITS Dist","YMAP.L","IE000MMRLY96",0.99,"ETF reparto opciones","Reparto",3),
+("dividendos_opciones","REX Tech Innovation Premium Income UCITS Dist","ASWK.DE","IE000HF69TA9",0.65,"ETF reparto opciones","Reparto",3),
 ("oro_plata","WisdomTree Physical Precious Metals ETC","PHPM.L","JE00B1VS3W29",0.44,"ETC metales preciosos","Acumulación",4),
 ("gas_natural","WisdomTree Natural Gas ETC","NGAS.L","JE00BN7KB334",0.54,"ETC gas natural","Acumulación",3),
 # Versiones UCITS de estrategias famosas de EE. UU. y sectores que faltaban
