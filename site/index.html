@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797336118">
+<meta name="build" content="1797351394">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -675,12 +675,16 @@ function modelPanel(){
     <div style="width:110px;height:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,Math.abs(c.points)/Math.max(...mp.contributions.map(x=>Math.abs(x.points)),0.01)*100)}%;background:${c.points>=0?'#3ecf9a':'#e0655f'}"></i></div>
     <b class="${cls(c.points/100)}" style="width:74px;text-align:right">${c.points>=0?'+':''}${c.points.toFixed(2).replace('.',',')} pts</b></div>`).join('')}</details>
   <h4 style="margin:16px 0 8px">Los ${mp.holdings.length} fondos de la cartera ahora</h4>
-  ${mp.holdings.map((h,i)=>{const con=(mp.contributions||[]).find(c=>c.role===h.role&&(c.funds||[]).includes(h.name));return `<div onclick="showDetail('${h.cat}|${h.ticker}')" style="cursor:pointer;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px">
-    <div style="flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:rgba(62,207,154,.16);color:var(--green);font-weight:900;display:flex;align-items:center;justify-content:center">${i+1}</div>
-    <div style="flex:1;min-width:0"><b>${esc(h.name)}</b><div style="color:var(--muted);font-size:12.5px;margin-top:2px">${esc(h.role)}</div>
-    <div style="color:var(--faint);font-size:12px;margin-top:1px">ISIN ${esc(h.isin)}</div></div>
-    <div style="text-align:right;white-space:nowrap"><b style="color:var(--green);font-size:17px">${Math.round(h.weight*100)} %</b>
-    ${con?`<div class="${cls(con.points/100)}" style="font-size:12.5px;font-weight:800">(${con.points>=0?'+':''}${con.points.toFixed(2).replace('.',',')} pts suyos${h.ytd!=null?' · fondo YTD '+fmt(h.ytd):''})</div>`:''}</div></div>`}).join('')}
+  ${mp.holdings.map((h,i)=>{const con=(mp.contributions||[]).find(c=>c.role===h.role&&(c.funds||[]).includes(h.name));return `<div onclick="showDetail('${h.cat}|${h.ticker}')" style="cursor:pointer;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px">
+    <div style="display:flex;gap:10px;align-items:flex-start">
+     <div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:rgba(62,207,154,.16);color:var(--green);font-weight:900;display:flex;align-items:center;justify-content:center">${i+1}</div>
+     <div style="flex:1;min-width:0"><b style="line-height:1.3">${esc(h.name)}</b>
+      <div style="color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.4">${esc(h.role)}</div>
+      <div style="color:var(--faint);font-size:12px;margin-top:1px">ISIN ${esc(h.isin)}</div></div>
+     <b style="color:var(--green);font-size:18px;white-space:nowrap">${Math.round(h.weight*100)} %</b>
+    </div>
+    ${con?`<div class="${cls(con.points/100)}" style="font-size:12.5px;font-weight:800;margin-top:7px;text-align:right">(${con.points>=0?'+':''}${con.points.toFixed(2).replace('.',',')} pts suyos · ${con.points>=0?'+':''}${Math.round(con.points*100).toLocaleString('es-ES')} €${h.ytd!=null?' · fondo YTD '+fmt(h.ytd):''})</div>`:''}
+   </div>`}).join('')}
   ${(mp.history||[]).length?`<h4 style="margin:16px 0 6px">Historial año a año (misma regla)</h4>
   ${mp.history.map(y=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:14px"><b>${y.year}</b><span>Cartera <b class="${cls(y.return)}">${fmt(y.return)}</b> · Mundial <b class="${cls(y.benchmark_return)}">${fmt(y.benchmark_return)}</b> · volatilidad ${fmtPlain(y.vol)}</span></div>`).join('')}
   <div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:14px"><b>${mp.since.slice(0,4)} (en curso)</b><span>Cartera <b class="${cls(mp.return_ytd)}">${fmt(mp.return_ytd)}</b> · Mundial <b class="${cls(mp.benchmark_return_ytd)}">${fmt(mp.benchmark_return_ytd)}</b> · volatilidad ${fmtPlain(mp.vol)}</span></div>`:''}
