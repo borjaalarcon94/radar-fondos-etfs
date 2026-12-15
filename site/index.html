@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797357000">
+<meta name="build" content="1797358000">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -683,7 +683,7 @@ function modelPanel(){
       <div style="color:var(--faint);font-size:12px;margin-top:1px">ISIN ${esc(h.isin)}</div></div>
      <b style="color:var(--green);font-size:18px;white-space:nowrap">${Math.round(h.weight*100)} %</b>
     </div>
-    ${con?`<div style="font-size:13px;margin-top:9px;padding-top:8px;border-top:1px solid var(--line);line-height:1.55"><span style="color:var(--muted)">Este año ha generado para la cartera</span> <b class="${cls(con.points/100)}">${con.points>=0?'+':''}${Math.round(con.points*100).toLocaleString('es-ES')} €</b> <span style="color:var(--muted)">por cada 10.000 € invertidos${h.since?' (está en la cartera desde el '+h.since.slice(8,10)+'/'+h.since.slice(5,7)+')':''}. El fondo en sí lleva</span> <b class="${cls(h.ytd)}">${fmt(h.ytd)}</b> <span style="color:var(--muted)">en el año.</span></div>`:''}
+    
    </div>`}).join('')}
   ${(mp.history||[]).length?`<h4 style="margin:16px 0 6px">Historial año a año (misma regla)</h4>
   ${mp.history.map(y=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:14px"><b>${y.year}</b><span>Cartera <b class="${cls(y.return)}">${fmt(y.return)}</b> · Mundial <b class="${cls(y.benchmark_return)}">${fmt(y.benchmark_return)}</b> · volatilidad ${fmtPlain(y.vol)}</span></div>`).join('')}
