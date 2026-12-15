@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797322793">
+<meta name="build" content="1797322991">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -89,7 +89,7 @@ dialog::backdrop{background:rgba(3,5,20,.72);backdrop-filter:blur(4px)}
 .comp .lab b{color:var(--text)}
 .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green2),var(--green))}
-.years{display:flex;gap:8px;height:150px;margin-top:8px;position:relative}
+.yearpanel{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:16px 14px 8px;margin-top:10px}.years{display:flex;gap:8px;height:150px;margin-top:8px;position:relative}
 .years:before{content:"";position:absolute;left:0;right:0;top:46%;border-top:1px solid var(--line)}
 .year{flex:1;text-align:center;position:relative}
 .year .col{position:absolute;left:11%;width:78%;min-height:3px;border-radius:5px}
@@ -660,28 +660,29 @@ function showDetail(key){
  <p style="color:var(--muted);font-size:13px;margin:6px 0 0">${p.type.startsWith('Fondo')?'Fondo de inversión: traspasable sin tributar en España. Se contrata en plataformas de fondos (p. ej. MyInvestor, Renta 4); mínimo según plataforma y clase.':'ETF/ETC cotizado: NO permite traspaso sin tributar en España. Se compra en un bróker desde 1 participación.'}</p>
  <div class="kpis">
   <div class="kpi"><span>Ranking</span><b>${p.score.toLocaleString('es-ES')} /100</b></div>
-  <div class="kpi"><span>Rent. 10A anual</span><b class="${cls(m.ann10)}">${fmt(m.ann10)}</b></div>
+  <div class="kpi"><span>10 años, por año</span><b class="${cls(m.ann10)}">${fmt(m.ann10)}</b></div>
   <div class="kpi"><span>Volatilidad</span><b>${fmtPlain(m.vol3)}</b></div>
-  <div class="kpi"><span>TER anual</span><b>${p.ter.toLocaleString('es-ES')} %</b></div>
+  <div class="kpi"><span>Comisiones (TER)</span><b>${p.ter.toLocaleString('es-ES')} %</b></div>
  </div>
  <p style="color:var(--muted);line-height:1.65;margin:0">${esc(p.why)}</p>
  <div class="kpis">
-  <div class="kpi"><span>YTD</span><b class="${cls(m.ytd)}">${fmt(m.ytd)}</b></div>
-  <div class="kpi"><span>12 meses</span><b class="${cls(m.r1)}">${fmt(m.r1)}</b></div>
-  <div class="kpi"><span>3A anual</span><b class="${cls(m.ann3)}">${fmt(m.ann3)}</b></div>
-  <div class="kpi"><span>5A anual</span><b class="${cls(m.ann5)}">${fmt(m.ann5)}</b></div>
+  <div class="kpi"><span>Este año (YTD)</span><b class="${cls(m.ytd)}">${fmt(m.ytd)}</b></div>
+  <div class="kpi"><span>Últimos 12 meses</span><b class="${cls(m.r1)}">${fmt(m.r1)}</b></div>
+  <div class="kpi"><span>3 años, por año</span><b class="${cls(m.ann3)}">${fmt(m.ann3)}</b></div>
+  <div class="kpi"><span>5 años, por año</span><b class="${cls(m.ann5)}">${fmt(m.ann5)}</b></div>
   ${p.distribution==='Reparto'&&m.div_yield!=null?`<div class="kpi"><span>Reparto anual</span><b style="color:var(--gold)">${fmt(m.div_yield)}</b></div>`:''}
-  <div class="kpi"><span>Caída máxima</span><b class="neg">${fmt(m.maxdd5)}</b></div>
+  <div class="kpi"><span>Peor caída (5 años)</span><b class="neg">${fmt(m.maxdd5)}</b></div>
   ${p.duration!=null?`<div class="kpi"><span>Duración aprox.</span><b>${p.duration.toLocaleString('es-ES')} años</b></div>`:''}
  </div>
- ${years.length?`<h3 style="margin:20px 0 4px">Rentabilidad por años (últimos 10)</h3>
- <div class="years">${years.map((v,i)=>{
+ ${years.length?`<h3 style="margin:20px 0 4px">Rentabilidad por años</h3>
+ <p style="color:var(--muted);font-size:13px;margin:0">Lo que ganó o perdió cada año natural. La última barra es lo que va de ${thisYear}.</p>
+ <div class="yearpanel"><div class="years">${years.map((v,i)=>{
    const h=Math.max(3,Math.abs(v)/maxY*40);
    const bar=v>=0?`bottom:50%;height:${h}%`:`top:50%;height:${h}%`;
    const lab=v>=0?`bottom:calc(50% + ${h}% + 3px)`:`top:calc(50% + ${h}% + 3px)`;
-   return `<div class="year"><b class="${cls(v)}" style="${lab}">${(v>=0?"+":"")+(v*100).toFixed(1).replace(".",",")}</b>
+   return `<div class="year"><b class="${cls(v)}" style="${lab}">${(v>=0?"+":"")+(v*100).toFixed(1).replace(".",",")} %</b>
    <div class="col" style="${bar};background:${v>=0?'var(--green)':'var(--red)'}"></div>
-   <span>${i===years.length-1?'YTD':"'"+String(thisYear-years.length+1+i).slice(2)}</span></div>`}).join('')}</div>`:''}
+   <span>${i===years.length-1?thisYear+' (YTD)':thisYear-years.length+1+i}</span></div>`}).join('')}</div></div>`:''}
  ${(()=>{const med=a=>{const v=a.filter(x=>x!=null).sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:null};
    const ps=c.products,chip=(lab,val,medv,better)=>val==null||medv==null?'':`<span>${lab}: <b>${fmt(val)}</b> · mediana categoría ${fmt(medv)} ${better(val,medv)?'✓':'✗'}</span>`;
    return `<div class="vsmed">${chip('Rent. 5A anual',m.ann5,med(ps.map(x=>x.metrics.ann5)),(a,b)=>a>=b)}
