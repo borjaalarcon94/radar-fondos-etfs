@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797322308">
+<meta name="build" content="1797322578">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -65,8 +65,8 @@ tr.first{background:linear-gradient(90deg,rgba(255,201,77,.13),transparent 55%)}
 .fsub{font-size:12px;color:var(--faint);margin-top:3px}
 .isin{color:var(--muted);font-size:13px}
 .pos{color:var(--green)}.neg{color:var(--red)}.neu{color:var(--muted)}
-.rankpill{display:inline-block;min-width:54px;text-align:center;border-radius:999px;padding:5px 9px;background:rgba(46,230,168,.14);color:var(--green);font-weight:900}
-tr.first .rankpill{background:linear-gradient(145deg,var(--gold),#ff9d2e);color:#3a2400}
+.scorebar{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.scorebar i{display:block;height:100%;border-radius:3px}.rankpill{display:inline-block;min-width:54px;text-align:center;border-radius:999px;padding:5px 9px;background:rgba(46,230,168,.14);color:var(--green);font-weight:900}
+tr.first .scorebar{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.scorebar i{display:block;height:100%;border-radius:3px}.rankpill{background:linear-gradient(145deg,var(--gold),#ff9d2e);color:#3a2400}
 .star{background:none;border:0;font-size:20px;cursor:pointer;color:var(--faint);padding:4px 6px;line-height:1}
 .star.on{color:var(--gold)}
 .note{color:var(--faint);font-size:13px;line-height:1.65;margin-top:14px}
@@ -153,8 +153,8 @@ tbody tr:nth-child(even){background:rgba(255,255,255,.018)}
 tbody tr:hover{background:rgba(62,207,154,.07)}
 tr.first{background:linear-gradient(90deg,rgba(216,184,110,.14),transparent 55%)}
 .fsub{color:var(--faint);font-size:12.5px}
-.rankpill{background:rgba(62,207,154,.13)}
-tr.first .rankpill{background:linear-gradient(145deg,#e3c37c,#c9a24f);color:#2e2208}
+.scorebar{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.scorebar i{display:block;height:100%;border-radius:3px}.rankpill{background:rgba(62,207,154,.13)}
+tr.first .scorebar{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.scorebar i{display:block;height:100%;border-radius:3px}.rankpill{background:linear-gradient(145deg,#e3c37c,#c9a24f);color:#2e2208}
 .star{min-width:44px;min-height:44px;font-size:21px}
 .note,.method,footer{color:var(--muted)}
 dialog{background:#161e28}
@@ -180,7 +180,7 @@ dialog{background:#161e28}
  tbody td{font-size:15px}
  tbody td[data-label]::before{font-size:10.5px;color:var(--faint)}
  .fname{font-size:16px;line-height:1.35}
- .rankpill{min-width:58px;padding:7px 10px}
+ .scorebar{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.scorebar i{display:block;height:100%;border-radius:3px}.rankpill{min-width:58px;padding:7px 10px}
  .dlg{padding:20px}
  .kpis{gap:8px}.kpi{padding:12px}.kpi b{font-size:18px}
 }
@@ -205,7 +205,7 @@ select,input[type=search]{box-shadow:inset 0 2px 6px rgba(0,0,0,.28)}
 .tablewrap{box-shadow:0 18px 44px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06);background:rgba(255,255,255,.02)}
 thead th{position:sticky;top:0;z-index:5;background:#1b2431;box-shadow:0 1px 0 var(--line)}
 tbody tr{transition:background .15s ease}
-.rankpill{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.28)}
+.scorebar{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.scorebar i{display:block;height:100%;border-radius:3px}.rankpill{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.28)}
 dialog{box-shadow:0 36px 90px rgba(0,0,0,.65)}
 .kpi{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 20px rgba(0,0,0,.24)}
 @media(min-width:761px){
@@ -214,7 +214,7 @@ dialog{box-shadow:0 36px 90px rgba(0,0,0,.65)}
  th:first-child,td:first-child{width:19%}
  th[data-col="isin"],td[data-col="isin"]{width:10%}
  th[data-col="tipo"],td[data-col="tipo"]{width:9%}
- .rankpill{min-width:46px;padding:5px 7px}
+ .scorebar{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.scorebar i{display:block;height:100%;border-radius:3px}.rankpill{min-width:46px;padding:5px 7px}
  .star{min-width:34px;padding:4px 2px}
 }
 @media(max-width:1280px){th[data-col="isin"],td[data-col="isin"],th[data-col="tipo"],td[data-col="tipo"]{display:none}}
@@ -527,7 +527,7 @@ function render(){
   <td data-col="vol" data-label="Volatilidad" class="neu">${fmtPlain(m.vol3)}</td>
   ${catId.startsWith('dividendos')?`<td data-col="reparto" data-label="Reparto anual" style="font-weight:900;color:var(--gold)">${m.div_yield!=null?fmt(m.div_yield):'—'}</td>`:''}
   <td data-col="ter" data-label="TER" class="neu">${(p.ter??0).toLocaleString('es-ES')} %</td>
-  <td data-label="Ranking"><span class="rankpill ${p.score>=60?'sHi':p.score>=45?'sMid':'sLo'}">${(p.score??0).toLocaleString('es-ES')}</span></td>
+  <td data-label="Ranking"><span class="rankpill ${p.score>=60?'sHi':p.score>=45?'sMid':'sLo'}">${(p.score??0).toLocaleString('es-ES')}</span><span class="scorebar"><i style="width:${p.score}%;background:${p.score>=60?'var(--green)':p.score>=45?'var(--gold)':'#c0392b'}"></i></span></td>
   <td class="starcell"><button class="star ${compare.includes(key)?'on':''}" title="Comparar" aria-label="Comparar ${esc(p.name)}" 
     onclick="event.stopPropagation();toggleCompare('${key}')">⚖</button><button class="star ${favorites.has(key)?'on':''}" title="Favorito" aria-label="Marcar favorito ${esc(p.name)}" 
     onclick="event.stopPropagation();toggleFav('${key}')">${favorites.has(key)?'★':'☆'}</button></td>
