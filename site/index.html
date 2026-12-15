@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797362000">
+<meta name="build" content="1797363000">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -634,12 +634,15 @@ function cashPanel(){
  const cf=DATA.cashflow_portfolio;if(!cf||!showCash)return '';
  const eur=v=>Math.round(v).toLocaleString('es-ES')+' €';
  const years={};cf.months.forEach(m=>{const y=m.month.slice(0,4);years[y]=(years[y]||0)+m.dividends;});
+ const cy=String(new Date().getFullYear());
+ const cyMonths=cf.months.filter(m=>m.month.startsWith(cy));
+ const cyDiv=years[cy]||0, cyAvg=cyMonths.length?cyDiv/cyMonths.length:0;
  return `<div class="panel" style="margin-bottom:14px;border-color:rgba(245,197,66,.45)">
   <h3 style="margin:0 0 4px">Cartera cash flow (reparto mensual)</h3>
   <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px;line-height:1.55">Simulación: <b>10.000 €</b> invertidos el 1 de enero de 2025 en ETFs de opciones cubiertas y reparto, sin reinvertir los dividendos. El reparto se cobra en efectivo; el valor de los ETFs sube o baja aparte. No es una recomendación. Los repartos tributan cada año en España.</p>
   <div class="kpis">
-   <div class="kpi"><span>Sueldo medio mensual (últimos 12 meses)</span><b class="pos">${eur(cf.monthly_avg_last12)}/mes</b></div>
-   <div class="kpi"><span>Reparto últimos 12 meses</span><b class="pos">${eur(cf.last12_dividends)} (${fmtPlain(cf.yield_last12)})</b></div>
+   <div class="kpi"><span>Sueldo medio mensual ${cy}</span><b class="pos">${eur(cyAvg)}/mes</b></div>
+   <div class="kpi"><span>Reparto en ${cy}</span><b class="pos">${eur(cyDiv)} (${fmtPlain(cyDiv/cf.capital)})</b></div>
    <div class="kpi"><span>Reparto total desde ene-2025</span><b class="pos">${eur(cf.total_dividends)}</b></div>
    <div class="kpi"><span>Valor hoy de los ETFs</span><b class="${cls(cf.price_return)}">${eur(cf.end_value)} (${fmt(cf.price_return)})</b></div>
    <div class="kpi"><span>Total (ETFs + repartos cobrados)</span><b class="${cls(cf.total_return)}">${eur(cf.end_value+cf.total_dividends)} (${fmt(cf.total_return)})</b></div>
