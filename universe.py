@@ -209,6 +209,12 @@ PRODUCTS = [
 ("petroleo_brent_wti","WisdomTree Brent Crude Oil ETC","BRNT.L","JE00B78CGV99",0.49,"ETC petróleo","Acumulación",3),
 ("petroleo_brent_wti","WisdomTree WTI Crude Oil ETC","CRUD.L","JE00B78CGW07",0.49,"ETC petróleo","Acumulación",3),
 # Gestión activa global
+("gestion_activa_global","Azvalor Internacional FI (concentrado, ~40% energía)","0P00016YQ5.F","ES0112611001",1.88,"Fondo activo","Acumulación",5),
+("gestion_activa_global","Bestinver Internacional FI","0P00000P2J.F","ES0114673033",1.80,"Fondo activo","Acumulación",4),
+("gestion_activa_global","Numantia Patrimonio Global FI","0P000168OI.F","ES0173311103",1.40,"Fondo activo","Acumulación",3),
+("gestion_activa_global","True Value FI","0P00011MD7.F","ES0180792006",1.35,"Fondo activo","Acumulación",4),
+("gestion_activa_global","Valentum FI","0P000125T9.F","ES0182769002",1.35,"Fondo activo","Acumulación",3),
+("gestion_activa_global","Cobas Selección FI B","0P0001LFVN.F","ES0119199026",1.56,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Cobas Internacional FI C","0P00019W2R.F","ES0119199000",1.56,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","Carmignac Investissement A EUR Acc","0P0000TY64.F","FR0010148981",1.80,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Robeco BP Global Premium Equities D EUR","LU0203975437.LU","LU0203975437",1.46,"Fondo activo","Acumulación",5),
