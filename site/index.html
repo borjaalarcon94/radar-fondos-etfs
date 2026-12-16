@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897446643">
+<meta name="build" content="1897447052">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -761,13 +761,28 @@ function downloadModelPdf(){
  d.innerHTML=`<div class="dlg" style="max-width:820px;width:96vw;padding:0;overflow:hidden">
   <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)">
    <b>Cartera modelo — ficha para guardar o compartir</b>
-   <span><button class="btn small primary" onclick="document.getElementById('pdfFrame').contentWindow.print()">🖨 Imprimir / Guardar PDF</button>
+   <span><button class="btn small primary" onclick="shareModel()">📤 Compartir</button>
+   <button class="btn small" onclick="downloadModelFile()">⬇ Descargar ficha</button>
    <button class="btn small" onclick="detail.close()">✕ Cerrar</button></span></div>
   <iframe id="pdfFrame" title="Ficha cartera modelo" style="width:100%;height:76vh;border:0;background:#fff"></iframe></div>`;
- const fr=document.getElementById('pdfFrame'); fr.srcdoc=html;
+ modelHtml=html; const fr=document.getElementById('pdfFrame'); fr.srcdoc=html;
  if(!d.open)d.showModal();
 }
 
+let modelHtml='';
+function shareModel(){
+ const mp=DATA.model_portfolio;
+ const lines=mp.holdings.map((h,i)=>`${i+1}. ${h.name} — ${Math.round(h.weight*100)} % · ${h.isin}`).join('\n');
+ const text=`Cartera modelo diversificada (régimen ${mp.regime})\n${lines}\n\nObjetivo: superar al índice mundial controlando volatilidad y caída máxima. Simulación, no recomendación.\nVerla en la app: https://borjaalarcon94.github.io/radar-fondos-etfs/`;
+ if(navigator.share){navigator.share({title:'Cartera modelo',text}).catch(()=>{});}
+ else if(navigator.clipboard){navigator.clipboard.writeText(text);alert('Copiado: pégalo en WhatsApp o donde quieras.');}
+ else{prompt('Copia el texto:',text);}
+}
+function downloadModelFile(){
+ const blob=new Blob([modelHtml],{type:'text/html'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cartera-modelo.html';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
 function favChanges(){
  const snap=store.get('favSnap',{}),out=[];
  favorites.forEach(key=>{try{const{c,p}=findProduct(key);const old=snap[key];
