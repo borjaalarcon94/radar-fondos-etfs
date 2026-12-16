@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897445869">
+<meta name="build" content="1897446130">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -162,7 +162,7 @@ dialog{background:#161e28}
 .kpi{background:rgba(255,255,255,.04)}
 .kpi span{color:var(--faint)}
 .btn{min-height:44px;padding:11px 16px}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+button:focus{outline:none}button:focus-visible{outline:2px solid var(--green2);outline-offset:2px;border-radius:6px}button{-webkit-tap-highlight-color:transparent}
 ::selection{background:rgba(216,184,110,.35)}
 @media(max-width:760px){
  body{font-size:16px}
@@ -566,7 +566,7 @@ function pillClick(id){
  if(vis.length)catId=vis[0][0];
  render();scrollToTable();}
 function pickCat(id,cid){type=id;catId=cid;query='';openMenu='';showModel=false;showCash=false;fBest=false;render();scrollToTable();}
-function scrollToTable(){requestAnimationFrame(()=>{document.querySelector('.crumb')?.scrollIntoView({behavior:'smooth',block:'start'});});}
+function scrollToTable(){if(document.activeElement)document.activeElement.blur();requestAnimationFrame(()=>{document.querySelector('.crumb')?.scrollIntoView({behavior:'smooth',block:'start'});});}
 document.addEventListener('click',e=>{if(openMenu&&!e.target.closest('.pillwrap')){openMenu='';render();}});
 function moveItem(arr,i,dir){const j=i+dir;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];}
 function openCustomize(){
