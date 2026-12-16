@@ -367,6 +367,10 @@ def _pick_at(items, series_by_ticker, day, incumbent=None):
         score = ann3 - 1.0 * vol
         # Histeresis fiscal: el fondo actual se queda salvo que otro lo supere
         # con claridad; rotar ETFs tributa en Espana (sin traspaso gratuito).
+        # Preferencia fiscal (Borja, 2026-12-16): si en el hueco hay fondo
+        # indexado comparable, se prefiere al ETF por el traspaso sin tributar.
+        if x.get("type") in ("Fondo", "Fondo indexado"):
+            score += 0.02
         # Preferencia expresa de Borja (2026-12-16): nucleo en Fidelity MSCI
         # World Index P-Acc-EUR, fondo indexado barato y traspasable.
         if x["name"].startswith("Fidelity MSCI World Index"):
