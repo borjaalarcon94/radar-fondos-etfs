@@ -216,7 +216,6 @@ PRODUCTS = [
 ("gestion_activa_global","Valentum FI","0P000125T9.F","ES0182769002",1.35,"Fondo activo","Acumulación",3),
 ("gestion_activa_global","Cobas Internacional FI B","0P0001LFVN.F","ES0119199026",1.31,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Cobas Internacional FI C","0P00019W2R.F","ES0119199000",1.56,"Fondo activo","Acumulación",5),
-("gestion_activa_global","Carmignac Investissement A EUR Acc","0P0000TY64.F","FR0010148981",1.80,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Robeco BP Global Premium Equities D EUR","LU0203975437.LU","LU0203975437",1.46,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","MFS Meridian Global Equity A1 EUR","0P00001B5T.F","LU0094560744",1.92,"Fondo activo","Acumulación",5),
 ("gestion_activa_tematica","Robeco Global Consumer Trends M2 EUR (temático)","0P0001BDCB.F","LU1831278729",1.46,"Fondo activo","Acumulación",4),
