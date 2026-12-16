@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897446415">
+<meta name="build" content="1897446643">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -470,12 +470,12 @@ function render(){
    <input id="search" type="search" placeholder="Nombre o ISIN…" autocomplete="off" value="${esc(query)}"></div>
  </div>
  <div class="filters"><span class="flabel">Filtros</span>
-  <button class="fchip ${fAcc?'on':''}" onclick="fAcc=!fAcc;render()">Solo acumulación</button>
-  <button class="fchip ${fTer?'on':''}" onclick="fTer=!fTer;render()">TER ≤ 0,30 %</button>
-  <button class="fchip ${fVol?'on':''}" onclick="fVol=!fVol;render()">Volatilidad baja</button>
-  <button class="fchip ${fBest?'on':''}" onclick="fBest=!fBest;render()">🏆 Nº1 de cada categoría</button>
-  <button class="fchip ${showModel?'on':''}" onclick="showModel=!showModel;render()">🧺 Cartera modelo</button>
-  <button class="fchip ${showCash?'on':''}" onclick="showCash=!showCash;render()">💶 Cartera cash flow</button>
+  <button class="fchip ${fAcc?'on':''}" onclick="setFilter('fAcc')">Solo acumulación</button>
+  <button class="fchip ${fTer?'on':''}" onclick="setFilter('fTer')">TER ≤ 0,30 %</button>
+  <button class="fchip ${fVol?'on':''}" onclick="setFilter('fVol')">Volatilidad baja</button>
+  <button class="fchip ${fBest?'on':''}" onclick="setFilter('fBest')">🏆 Nº1 de cada categoría</button>
+  <button class="fchip ${showModel?'on':''}" onclick="setFilter('showModel')">🧺 Cartera modelo</button>
+  <button class="fchip ${showCash?'on':''}" onclick="setFilter('showCash')">💶 Cartera cash flow</button>
   <button class="fchip" onclick="exportCSV()">⬇ Exportar CSV</button>
   ${(fAcc||fTer||fVol||fBest)?`<span style="color:var(--muted);font-size:13px">${rows.length} productos</span>`:''}
  </div>
@@ -559,6 +559,7 @@ function render(){
  s.oninput=()=>{query=s.value.trim();const pos=s.selectionStart;render();
   const n=$('search');n.focus();n.setSelectionRange(pos,pos);};
 }
+function setFilter(name){const cur=eval(name);fAcc=fTer=fVol=fBest=showModel=showCash=false;if(!cur)eval(name+'=true');render();}
 function pillClick(id){
  const t=TYPES.find(x=>x.id===id);
  type=id;query='';openMenu='';showModel=false;showCash=false;fBest=false;
