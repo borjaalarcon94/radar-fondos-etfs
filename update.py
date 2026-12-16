@@ -153,7 +153,10 @@ def metrics(series):
         b = price_on_or_before(series, dt.date(y, 12, 31))
         if a and b and a[0].year < y and b[0].year == y:
             cal.append(b[1]/a[1]-1)
-    cal_pos = sum(1 for x in cal if x > 0)/len(cal) if cal else None
+        else:
+            cal.append(None)
+    cal_vals=[x for x in cal if x is not None]
+    cal_pos = sum(1 for x in cal_vals if x > 0)/len(cal_vals) if cal_vals else None
     consistency = None
     vals = [x for x in [rolling_pos, cal_pos] if x is not None]
     if vals:
