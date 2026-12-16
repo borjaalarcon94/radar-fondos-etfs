@@ -416,7 +416,7 @@ def model_portfolio(categories, series_by_ticker, macro=None):
     today = max(d for s in series_by_ticker.values() for d, _ in s[-1:])
     current = _model_year(categories, series_by_ticker, today.year, today, macro)
     history = []
-    for y in range(today.year - 2, today.year):
+    for y in range(today.year - 4, today.year):
         try:
             past = _model_year(categories, series_by_ticker, y, dt.date(y, 12, 31), macro)
             history.append({"year": y, "return": past["return_ytd"],
