@@ -338,9 +338,9 @@ MODEL_SLOTS = [
     ("value_global", 0.15, "Value: aguanta mejor las caídas"),
     ("oro_fisico", 0.10, "Oro físico: refugio"),
     ("gestion_activa_global", 0.10, "Gestión activa global: selección de empresas"),
-    ("calidad_empresarial", 0.10, "Calidad empresarial: empresas sólidas"),
+    ("calidad_empresarial", 0.12, "Calidad empresarial: empresas sólidas"),
     ("tecnologia_global", 0.10, "Tecnología global: acelerador"),
-    ("cripto_bitcoin", 0.05, "Bitcoin: activo distinto, peso pequeño"),
+    ("cripto_bitcoin", 0.03, "Bitcoin: activo distinto, peso pequeño"),
 ]
 
 def _price_at(series, day):
@@ -485,10 +485,10 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
         regime = "defensivo" if signals else "alcista"
         weights = {cid: w for cid, w, role in MODEL_SLOTS}
         if regime == "defensivo":
-            weights = {"nucleo_global_desarrollado": 0.35, "rv_emergentes": 0.10, "value_global": 0.15,
-                       "tecnologia_global": 0.05, "oro_fisico": 0.10,
-                       "calidad_empresarial": 0.10, "gestion_activa_global": 0.10,
-                       "cripto_bitcoin": 0.05}
+            weights = {"nucleo_global_desarrollado": 0.30, "rv_emergentes": 0.05, "value_global": 0.15,
+                       "tecnologia_global": 0.05, "oro_fisico": 0.20,
+                       "calidad_empresarial": 0.12, "gestion_activa_global": 0.10,
+                       "cripto_bitcoin": 0.03}
         picks = []
         for cid, w0, role in MODEL_SLOTS:
             w = weights[cid]
