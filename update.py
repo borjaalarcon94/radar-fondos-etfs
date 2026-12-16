@@ -333,13 +333,12 @@ DURATION_BY_TICKER = {"TR7A.DE": 4.4, "TRDX.DE": 7.6, "IS04.DE": 15.5}
 # +11,5 % / 16,1 % / -33,1 % del índice mundial y +12,3 % / 15,2 % / -32,1 %
 # de la versión anterior (con emergentes y satélite contrario).
 MODEL_SLOTS = [
-    ("nucleo_global_desarrollado", 0.35, "Núcleo: renta variable mundial"),
-    ("rv_emergentes", 0.05, "Emergentes: China, India y demás"),
+    ("nucleo_global_desarrollado", 0.40, "Núcleo: renta variable mundial"),
+    ("rv_emergentes", 0.10, "Emergentes: China, India y demás"),
     ("value_global", 0.15, "Value: aguanta mejor las caídas"),
     ("oro_fisico", 0.10, "Oro físico: refugio"),
     ("gestion_activa_global", 0.10, "Gestión activa global: selección de empresas"),
     ("calidad_empresarial", 0.10, "Calidad empresarial: empresas sólidas"),
-    ("tecnologia_global", 0.10, "Tecnología global: acelerador"),
     ("cripto_bitcoin", 0.05, "Bitcoin: activo distinto, peso pequeño"),
 ]
 
@@ -471,8 +470,8 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
         regime = "defensivo" if signals else "alcista"
         weights = {cid: w for cid, w, role in MODEL_SLOTS}
         if regime == "defensivo":
-            weights = {"nucleo_global_desarrollado": 0.30, "rv_emergentes": 0.05, "value_global": 0.15,
-                       "tecnologia_global": 0.05, "oro_fisico": 0.20,
+            weights = {"nucleo_global_desarrollado": 0.35, "rv_emergentes": 0.05, "value_global": 0.15,
+                       "oro_fisico": 0.20,
                        "calidad_empresarial": 0.10, "gestion_activa_global": 0.10,
                        "cripto_bitcoin": 0.05}
         picks = []
