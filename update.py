@@ -528,7 +528,7 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
         if qi == len(quarters) - 1:
             holdings_now = [{"name": p["name"], "isin": p["isin"], "weight": w,
                              "role": role, "score": p["score"], "rank": p["rank"],
-                             "cat": p.get("_cat", cid), "ticker": p["ticker"],
+                             "cat": p.get("_cat", cid), "ticker": p["ticker"], "type": p.get("type"),
                              "ytd": p["metrics"].get("ytd"), "since": pick_since.get(cid)}
                             for cid, w, role, p in picks if w > 0]
         # dias del trimestre
