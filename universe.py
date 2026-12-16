@@ -214,7 +214,7 @@ PRODUCTS = [
 ("gestion_activa_global","Numantia Patrimonio Global FI","0P000168OI.F","ES0173311103",1.40,"Fondo activo","Acumulación",3),
 ("gestion_activa_global","True Value FI","0P00011MD7.F","ES0180792006",1.35,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Valentum FI","0P000125T9.F","ES0182769002",1.35,"Fondo activo","Acumulación",3),
-("gestion_activa_global","Cobas Selección FI B","0P0001LFVN.F","ES0119199026",1.56,"Fondo activo","Acumulación",4),
+("gestion_activa_global","Cobas Internacional FI B","0P0001LFVN.F","ES0119199026",1.31,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Cobas Internacional FI C","0P00019W2R.F","ES0119199000",1.56,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","Carmignac Investissement A EUR Acc","0P0000TY64.F","FR0010148981",1.80,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Robeco BP Global Premium Equities D EUR","LU0203975437.LU","LU0203975437",1.46,"Fondo activo","Acumulación",5),
@@ -312,7 +312,7 @@ PRODUCTS = [
 ("ia_robotica","ARK Innovation UCITS ETF Acc","ARKK.L","IE000KTTA9E0",0.75,"ETF temático","Acumulación",3),
 ("rf_credito_usd_cubierta","iShares $ Corp Bond EUR Hedged Acc","LQDE.L","IE00BYT56Y37",0.25,"ETF renta fija","Acumulación",4),
 ("mixtos_defensivos","Dunas Valor Prudente FI","0P00000J0R.F","ES0175437039",0.90,"Fondo mixto activo","Acumulación",4),
-("gestion_activa_espanola","Cobas Selección FI B","0P0001LFVN.F","ES0119199026",1.56,"Fondo activo","Acumulación",4),
+("gestion_activa_espanola","Cobas Internacional FI B","0P0001LFVN.F","ES0119199026",1.31,"Fondo activo","Acumulación",4),
 ("gestion_activa_espanola","Magallanes Microcaps Europe FI","0P0001572Y.F","ES0159259029",1.84,"Fondo activo","Acumulación",3),
 # Refuerzo de categorías finas y renta fija empresarial/activa
 ("finanzas_global","SPDR MSCI World Financials Acc","WFIN.AS","IE00BYTRR970",0.30,"ETF sectorial","Acumulación",3),
