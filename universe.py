@@ -54,7 +54,6 @@ PRODUCTS = [
 ("rv_emergentes","HSBC MSCI Emerging Markets Acc","HMEF.L","IE00B5SSQT16",0.15,"ETF indexado","Acumulación",4),
 ("rv_emergentes","SPDR MSCI Emerging Markets Acc","SPYM.DE","IE00B469F816",0.42,"ETF indexado","Acumulación",3),
 ("rv_emergentes","UBS Core MSCI EM Dist","EMMUSA.SW","LU0480132876",0.23,"ETF indexado","Reparto",3),
-("rv_emergentes","Franklin FTSE Emerging Markets Acc","FLXE.DE","IE00BF4KF175",0.11,"ETF indexado","Acumulación",3),
 ("rv_emergentes","iShares MSCI EM Dist","IEMM.AS","IE00B0M63177",0.18,"ETF indexado","Reparto",5),
 ("rv_emergentes","Amundi Index MSCI Emerging Markets","0P00012TNM.F","LU0996177134",0.20,"Fondo indexado","Acumulación",4),
 # Small caps
