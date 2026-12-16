@@ -371,6 +371,12 @@ def _pick_at(items, series_by_ticker, day, incumbent=None):
         # World Index P-Acc-EUR, fondo indexado barato y traspasable.
         if x["name"].startswith("Fidelity MSCI World Index"):
             score += 0.03
+        # Emergentes: Borja descarta el Franklin por patrimonio minimo (11,6 M);
+        # preferencia por el iShares Core MSCI EM IMI, grande y liquido.
+        if x["name"].startswith("Franklin FTSE Emerging"):
+            score -= 0.10
+        if x["name"].startswith("iShares Core MSCI EM IMI"):
+            score += 0.03
         if incumbent and x["name"] == incumbent:
             # Fondos: traspaso sin tributar, margen pequeno. ETFs/ETCs: margen
             # amplio, porque vender tributa.
