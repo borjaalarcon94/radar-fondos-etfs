@@ -370,7 +370,7 @@ def _pick_at(items, series_by_ticker, day, incumbent=None):
         # Preferencia fiscal (Borja, 2026-12-16): si en el hueco hay fondo
         # indexado comparable, se prefiere al ETF por el traspaso sin tributar.
         if x.get("type") in ("Fondo", "Fondo indexado"):
-            score += 0.02
+            score += 0.04
         # Preferencia expresa de Borja (2026-12-16): nucleo en Fidelity MSCI
         # World Index P-Acc-EUR, fondo indexado barato y traspasable.
         if x["name"].startswith("Fidelity MSCI World Index"):
@@ -380,7 +380,7 @@ def _pick_at(items, series_by_ticker, day, incumbent=None):
         if x["name"].startswith("Franklin FTSE Emerging"):
             score -= 0.10
         if x["name"].startswith("iShares Core MSCI EM IMI"):
-            score += 0.03
+            score += 0.01
         if incumbent and x["name"] == incumbent:
             # Fondos: traspaso sin tributar, margen pequeno. ETFs/ETCs: margen
             # amplio, porque vender tributa.
