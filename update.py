@@ -521,8 +521,12 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
                 acc = [x for x in items if x.get("distribution") != "Reparto"]
                 # Sin fondos con penalizacion por salir antes de tiempo ni
                 # minimos altos: la cartera modelo debe poder rebalancear y
-                # sacar capital sin castigo (Cobas: 4% el primer ano).
-                acc = [x for x in acc if "Cobas" not in x.get("name","")] or acc
+                # sacar capital sin castigo. Verificado en folleto:
+                # Cobas (4% el primer ano, clases por antiguedad) y Azvalor
+                # Internacional ES0112611001 (3% si sale antes de un ano y
+                # minimo inicial de 5.000 euros).
+                acc = [x for x in acc if "Cobas" not in x.get("name","")
+                       and x.get("isin") != "ES0112611001"] or acc
                 pick = _pick_at(acc or items, series_by_ticker, qstart, prev_pick.get(cid))
             if pick:
                 picks.append((cid, w, role, pick))
