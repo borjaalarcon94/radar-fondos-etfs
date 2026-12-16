@@ -367,7 +367,9 @@ def _pick_at(items, series_by_ticker, day, incumbent=None):
         # Histeresis fiscal: el fondo actual se queda salvo que otro lo supere
         # con claridad; rotar ETFs tributa en Espana (sin traspaso gratuito).
         if incumbent and x["name"] == incumbent:
-            score += 0.04
+            # Fondos: traspaso sin tributar, margen pequeno. ETFs/ETCs: margen
+            # amplio, porque vender tributa.
+            score += 0.01 if x.get("type") == "Fondo" else 0.04
         if best_score is None or score > best_score:
             best, best_score = x, score
     return best or (items[0] if items else None)
