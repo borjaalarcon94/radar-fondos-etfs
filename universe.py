@@ -206,8 +206,6 @@ PRODUCTS = [
 ("oro_fisico","WisdomTree Physical Gold ETC","PHAU.L","JE00B1VS3770",0.39,"ETC físico","Acumulación",4),
 ("plata_fisica","iShares Physical Silver ETC","ISLN.L","IE00B4NCWG09",0.20,"ETC físico","Acumulación",5),
 ("plata_fisica","WisdomTree Physical Silver ETC","PHAG.L","JE00B1VS3333",0.49,"ETC físico","Acumulación",4),
-("materias_amplias_petroleo","Invesco Bloomberg Commodity Acc","CMOD.L","IE00BD6FTQ80",0.19,"ETF materias primas","Acumulación",5),
-("materias_amplias_petroleo","iShares Diversified Commodity Swap Acc","SXRS.DE","IE00BDFL4P12",0.19,"ETF materias primas","Acumulación",4),
 ("petroleo_brent_wti","WisdomTree Brent Crude Oil ETC","BRNT.L","JE00B78CGV99",0.49,"ETC petróleo","Acumulación",3),
 ("petroleo_brent_wti","WisdomTree WTI Crude Oil ETC","CRUD.L","JE00B78CGW07",0.49,"ETC petróleo","Acumulación",3),
 # Gestión activa global
