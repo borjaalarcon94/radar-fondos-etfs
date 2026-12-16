@@ -493,7 +493,10 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
                 pick = _pick_momentum(items, series_by_ticker, qstart)
             else:
                 items = by_id.get(cid, {}).get("products", [])
-                pick = _pick_at(items, series_by_ticker, qstart)
+                # Sin productos de reparto en la cartera modelo (van en la
+                # cash flow): si hay alternativa de acumulacion, se excluyen.
+                acc = [x for x in items if x.get("distribution") != "Reparto"]
+                pick = _pick_at(acc or items, series_by_ticker, qstart)
             if pick:
                 picks.append((cid, w, role, pick))
                 if prev_pick.get(cid) != pick["name"]:
@@ -558,7 +561,7 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
             "benchmark_return_ytd": bench_value/100 - 1, "benchmark_vol": bvol,
             "benchmark_maxdd": bmaxdd, "curve": curve_w, "benchmark_curve": bench_w,
             "rotations": rotations, "contributions": sorted(contributions.values(), key=lambda x: -x["points"]),
-            "regime": regime, "signals": signals, "rule": "Revisión mensual (día 1): en cada hueco se queda el fondo con mejor rentabilidad a 3 años ajustada por volatilidad, y se rebalancea a los pesos objetivo. Adaptación macro: si se activa alguna señal de riesgo (índice mundial bajo su media de 200 días, VIX por encima de 25, tipos de EE. UU. subiendo fuerte o dólar fortaleciéndose), la cartera se pone defensiva (núcleo 45 %, oro 25 %, reparto con opciones 15 %, value 15 %, tecnología fuera); sin señales, ofensiva (núcleo 60 %, value 15 %, oro 10 %, opciones 10 %, tecnología 5 %). Objetivo: superar al índice mundial controlando volatilidad y caída máxima."}
+            "regime": regime, "signals": signals, "rule": "Revisión mensual (día 1): en cada hueco se queda el fondo de acumulación con mejor rentabilidad a 3 años ajustada por volatilidad, y se rebalancea a los pesos objetivo. Sin ETFs de reparto: eso va en la cartera cash flow. Adaptación macro: si se activa alguna señal de riesgo (índice mundial bajo su media de 200 días, VIX por encima de 25, tipos de EE. UU. subiendo fuerte o dólar fortaleciéndose), la cartera se pone defensiva (núcleo 40 %, value 15 %, oro 20 %, gestión activa 10 %, calidad 5 %, mineras de oro 5 %, bitcoin 5 %, tecnología fuera; materias primas 25 % como máximo); sin señales, ofensiva (núcleo 40 %, value 15 %, oro 10 %, gestión activa 10 %, calidad 5 %, tecnología 10 %, mineras de oro 5 %, bitcoin 5 %; materias primas 15 %). Objetivo: superar al índice mundial controlando volatilidad y caída máxima."}
 
 
 # --- Cartera cash flow: reparto mensual simulado con 10.000 EUR ---
