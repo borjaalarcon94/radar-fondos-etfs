@@ -485,8 +485,8 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
         regime = "defensivo" if signals else "alcista"
         weights = {cid: w for cid, w, role in MODEL_SLOTS}
         if regime == "defensivo":
-            weights = {"nucleo_global_desarrollado": 0.30, "rv_emergentes": 0.05, "value_global": 0.15,
-                       "tecnologia_global": 0.05, "oro_fisico": 0.20,
+            weights = {"nucleo_global_desarrollado": 0.25, "rv_emergentes": 0.05, "value_global": 0.15,
+                       "tecnologia_global": 0.0, "oro_fisico": 0.25,
                        "calidad_empresarial": 0.10, "gestion_activa_global": 0.10,
                        "cripto_bitcoin": 0.05}
         picks = []
