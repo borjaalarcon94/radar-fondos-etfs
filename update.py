@@ -666,6 +666,26 @@ def validate_payload(payload, old_total):
         problems.append(f"{len(empty)} categorías vacías: {', '.join(empty[:8])}")
     if len(payload["errors"]) > 0.15 * universe:
         problems.append(f"{len(payload['errors'])} tickers con error (>15%)")
+    # Invariantes que han fallado antes (Borja, 2026-12-16): pesos de la
+    # cartera modelo suman 100%, calendario siempre 10 anos con huecos,
+    # dividendos solo reparto con yield, sin ISIN con nombres distintos.
+    mp = payload.get("model_portfolio") or {}
+    wsum = sum(h.get("weight", 0) for h in mp.get("holdings", []))
+    if mp and abs(wsum - 1) > 0.001:
+        problems.append(f"pesos cartera modelo suman {wsum:.3f}, no 1")
+    names_by_isin = {}
+    for c in payload["categories"]:
+        for p in c["products"]:
+            cal = p["metrics"].get("calendar") or []
+            if len(cal) != 10:
+                problems.append(f"calendario {len(cal)} anos en {p['name']}")
+                break
+            names_by_isin.setdefault(p["isin"], set()).add(p["name"].replace(" (activo)", ""))
+            if "dividend" in c["id"] and (p.get("distribution") != "Reparto" or not p["metrics"].get("div_yield")):
+                problems.append(f"dividendo sin reparto/yield: {p['name']}")
+    for isin, names in names_by_isin.items():
+        if len(names) > 1:
+            problems.append(f"ISIN {isin} con nombres distintos: {sorted(names)}")
     return problems
 
 def build_payload(previous=None):
