@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797437684">
+<meta name="build" content="1797441242">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -713,7 +713,7 @@ function modelPanel(){
      <div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:rgba(62,207,154,.16);color:var(--green);font-weight:900;display:flex;align-items:center;justify-content:center">${i+1}</div>
      <div style="flex:1;min-width:0"><b style="line-height:1.3">${esc(h.name)}</b>
       <div style="color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.4">${esc(h.role)}</div>
-      <div style="color:var(--faint);font-size:12px;margin-top:1px">ISIN ${esc(h.isin)}</div></div>
+      <div style="margin-top:5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:12px;font-weight:900;letter-spacing:.03em;padding:3px 10px;border-radius:999px;${(h.type||'').startsWith('Fondo')?'background:rgba(62,207,154,.20);color:var(--green)':'background:rgba(240,180,80,.20);color:#f0b450'}">${esc((h.type||'').toUpperCase())}</span><span style="color:var(--muted);font-size:12.5px;font-family:monospace">ISIN ${esc(h.isin)}</span></div></div>
      <b style="color:var(--green);font-size:18px;white-space:nowrap">${Math.round(h.weight*100)} %</b>
     </div>
     
