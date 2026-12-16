@@ -349,7 +349,7 @@ def _price_at(series, day):
         v = p
     return v
 
-def _pick_at(items, series_by_ticker, day):
+def _pick_at(items, series_by_ticker, day, incumbent=None):
     """Mejor del hueco en esa fecha: rentabilidad 3 años menos volatilidad."""
     best, best_score = None, None
     for x in items:
@@ -364,6 +364,10 @@ def _pick_at(items, series_by_ticker, day):
         daily = [math.log(pts[i]/pts[i-1]) for i in range(1, len(pts))]
         vol = statistics.pstdev(daily) * math.sqrt(252)
         score = ann3 - 1.0 * vol
+        # Histeresis fiscal: el fondo actual se queda salvo que otro lo supere
+        # con claridad; rotar ETFs tributa en Espana (sin traspaso gratuito).
+        if incumbent and x["name"] == incumbent:
+            score += 0.04
         if best_score is None or score > best_score:
             best, best_score = x, score
     return best or (items[0] if items else None)
@@ -424,7 +428,7 @@ def model_portfolio(categories, series_by_ticker, macro=None):
 def _model_year(categories, series_by_ticker, year, today, macro=None):
     by_id = {c["id"]: c for c in categories}
     year_start = dt.date(year, 1, 1)
-    quarters = [dt.date(year, m, 1) for m in range(1, 13) if dt.date(year, m, 1) <= today]
+    quarters = [dt.date(year, m, 1) for m in (1, 4, 7, 10) if dt.date(year, m, 1) <= today]
     rotations, holdings_now = [], []
     contributions = {}
     # valor diario encadenado por trimestre
@@ -495,7 +499,7 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
                 # Sin productos de reparto en la cartera modelo (van en la
                 # cash flow): si hay alternativa de acumulacion, se excluyen.
                 acc = [x for x in items if x.get("distribution") != "Reparto"]
-                pick = _pick_at(acc or items, series_by_ticker, qstart)
+                pick = _pick_at(acc or items, series_by_ticker, qstart, prev_pick.get(cid))
             if pick:
                 picks.append((cid, w, role, pick))
                 if prev_pick.get(cid) != pick["name"]:
@@ -560,7 +564,7 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
             "benchmark_return_ytd": bench_value/100 - 1, "benchmark_vol": bvol,
             "benchmark_maxdd": bmaxdd, "curve": curve_w, "benchmark_curve": bench_w,
             "rotations": rotations, "contributions": sorted(contributions.values(), key=lambda x: -x["points"]),
-            "regime": regime, "signals": signals, "rule": "Revisión mensual (día 1): en cada hueco se queda el fondo de acumulación con mejor rentabilidad a 3 años ajustada por volatilidad, y se rebalancea a los pesos objetivo. Sin ETFs de reparto: eso va en la cartera cash flow. Adaptación macro: si se activa alguna señal de riesgo (índice mundial bajo su media de 200 días, VIX por encima de 25, tipos de EE. UU. subiendo fuerte o dólar fortaleciéndose), la cartera se pone defensiva (núcleo 35 %, value 15 %, oro 20 %, gestión activa 10 %, calidad 10 %, tecnología 5 %, bitcoin 5 %; oro 20 % como máximo); sin señales, ofensiva (núcleo 40 %, value 15 %, oro 10 %, gestión activa 10 %, calidad 10 %, tecnología 10 %, bitcoin 5 %; oro 10 %). Objetivo: superar al índice mundial controlando volatilidad y caída máxima."}
+            "regime": regime, "signals": signals, "rule": "Revisión trimestral (1 ene, 1 abr, 1 jul, 1 oct): en cada hueco se queda el fondo de acumulación con mejor rentabilidad a 3 años ajustada por volatilidad, pero el actual solo sale si otro lo supera con claridad, porque vender ETFs tributa en España (sin traspaso gratuito como los fondos). Se rebalancea a los pesos objetivo. Sin ETFs de reparto: eso va en la cartera cash flow. Adaptación macro: si se activa alguna señal de riesgo (índice mundial bajo su media de 200 días, VIX por encima de 25, tipos de EE. UU. subiendo fuerte o dólar fortaleciéndose), la cartera se pone defensiva (núcleo 35 %, value 15 %, oro 20 %, gestión activa 10 %, calidad 10 %, tecnología 5 %, bitcoin 5 %; oro 20 % como máximo); sin señales, ofensiva (núcleo 40 %, value 15 %, oro 10 %, gestión activa 10 %, calidad 10 %, tecnología 10 %, bitcoin 5 %; oro 10 %). Objetivo: superar al índice mundial controlando volatilidad y caída máxima."}
 
 
 # --- Cartera cash flow: reparto mensual simulado con 10.000 EUR ---
