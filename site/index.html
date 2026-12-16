@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897447052">
+<meta name="build" content="1897447810">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -759,7 +759,7 @@ function downloadModelPdf(){
  </body></html>`;
  const d=$('detail');
  d.innerHTML=`<div class="dlg" style="max-width:820px;width:96vw;padding:0;overflow:hidden">
-  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)">
    <b>Cartera modelo — ficha para guardar o compartir</b>
    <span><button class="btn small primary" onclick="shareModel()">📤 Compartir</button>
    <button class="btn small" onclick="downloadModelFile()">⬇ Descargar ficha</button>
@@ -774,7 +774,9 @@ function shareModel(){
  const mp=DATA.model_portfolio;
  const lines=mp.holdings.map((h,i)=>`${i+1}. ${h.name} — ${Math.round(h.weight*100)} % · ${h.isin}`).join('\n');
  const text=`Cartera modelo diversificada (régimen ${mp.regime})\n${lines}\n\nObjetivo: superar al índice mundial controlando volatilidad y caída máxima. Simulación, no recomendación.\nVerla en la app: https://borjaalarcon94.github.io/radar-fondos-etfs/`;
- if(navigator.share){navigator.share({title:'Cartera modelo',text}).catch(()=>{});}
+ const file=new File([modelHtml],'cartera-modelo.html',{type:'text/html'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({title:'Cartera modelo',text,files:[file]}).catch(()=>{});}
+ else if(navigator.share){navigator.share({title:'Cartera modelo',text}).catch(()=>{});}
  else if(navigator.clipboard){navigator.clipboard.writeText(text);alert('Copiado: pégalo en WhatsApp o donde quieras.');}
  else{prompt('Copia el texto:',text);}
 }
