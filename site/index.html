@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797524304">
+<meta name="build" content="1797525242">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -430,7 +430,7 @@ async function load(){
  }
  if(!DATA)throw lastErr||new Error('sin datos');
  const d=new Date(DATA.updated_at);
- $('updated').textContent='Actualizado el '+d.toLocaleDateString('es-ES',{day:'numeric',month:'long'})+
+ $('updated').innerHTML='<b>Datos a '+d.toLocaleDateString('es-ES')+'</b> · actualizado el '+d.toLocaleDateString('es-ES',{day:'numeric',month:'long'})+
   ' a las '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+' · se renueva cada día laborable';
  $('source').textContent=(DATA.methodology?.source||'')+' '+(DATA.methodology?.warning||'');
  if(Date.now()-d.getTime()>4*864e5){$('updated').textContent+=' · datos de hace más de 4 días';
@@ -517,7 +517,9 @@ function render(){
   <button class="fchip ${showModel?'on':''}" onclick="setFilter('showModel')">Cartera modelo</button>
   <button class="fchip ${showSimple?'on':''}" onclick="setFilter('showSimple')">Cartera simple</button>
   <button class="fchip ${showCash?'on':''}" onclick="setFilter('showCash')">Cartera cash flow</button>
+  <button class="fchip ${showCompare?'on':''}" onclick="setFilter('showCompare')">Comparar carteras</button>
  </div>
+ ${showCompare?comparePanel():''}
  ${favChanges().length?`<div class="panel" style="border-color:rgba(245,197,66,.5);margin-bottom:14px">
   <b style="color:var(--gold)">Cambios en tus favoritos</b>
   ${favChanges().map(x=>`<div style="margin-top:6px">${esc(x)}</div>`).join('')}
@@ -598,6 +600,7 @@ function render(){
  s.oninput=()=>{query=s.value.trim();const pos=s.selectionStart;render();
   const n=$('search');n.focus();n.setSelectionRange(pos,pos);};
 }
+function comparePanel(){const m=DATA.model_portfolio,si=DATA.simple_portfolio,cf=DATA.cashflow_portfolio;const acum=mp=>mp.history.reduce((a,y)=>a*(1+y.return),1)*(1+mp.return_ytd)-1;const row=(n,mp)=>`<tr><td><b>${n}</b></td><td>${fmt(mp.return_ytd)}</td><td>${fmt(acum(mp))}</td><td>${fmt(mp.metrics.portfolio.cagr)}</td><td>${fmt(mp.vol)}</td><td>${fmt(mp.metrics.portfolio.maxdd)}</td><td>${mp.holdings.length}</td></tr>`;return `<section class="panel"><h2>Comparar carteras</h2><div class="tablewrap"><table><thead><tr><th>Cartera</th><th>Este año</th><th>Acumulado 2022-hoy</th><th>Media anual</th><th>Volatilidad</th><th>Peor caída</th><th>Activos</th></tr></thead><tbody>${row('Modelo',m)}${row('Simple',si)}<tr><td><b>Cash flow</b></td><td colspan="4">Reparto neto desde ene-2025: ${Math.round(cf.total_dividends*0.81).toLocaleString('es-ES')} € por 10.000 €</td><td>—</td><td>4</td></tr></tbody></table></div><p class="hint">Modelo y simple simuladas desde 2022 con la regla actual. Cash flow reparte en efectivo; no es comparable en acumulado.</p></section>`;}
 function setFilter(name){const state={fAcc,fTer,fVol,fBest,showModel,showCash,showSimple};const cur=state[name];fAcc=fTer=fVol=fBest=showModel=showCash=showSimple=false;if(!cur){if(name==='fAcc')fAcc=true;else if(name==='fTer')fTer=true;else if(name==='fVol')fVol=true;else if(name==='fBest')fBest=true;else if(name==='showModel')showModel=true;else if(name==='showCash')showCash=true;else if(name==='showSimple')showSimple=true;}render();if(showModel||showCash||showSimple)requestAnimationFrame(()=>document.getElementById(showModel?'modelPanel':showCash?'cashPanel':'simplePanel')?.scrollIntoView({block:'start'}));}
 function pillClick(id){
  const t=TYPES.find(x=>x.id===id);
