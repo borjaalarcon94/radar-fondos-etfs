@@ -23,6 +23,8 @@ PRODUCTS = [
 ("nucleo_global_total","UBS MSCI ACWI Acc","ACWIA.SW","IE00BYM11H29",0.21,"ETF indexado","Acumulación",3),
 ("nucleo_global_total","Xtrackers MSCI ACWI 1C","XMAW.DE","IE00BGHQ0G80",0.25,"ETF indexado","Acumulación",4),
 ("nucleo_global_total","SPDR MSCI ACWI IMI Acc","SPYI.DE","IE00B3YLTY66",0.17,"ETF indexado","Acumulación",4),
+("nucleo_global_total","MyInvestor Mundo Desarrollado y Emergente FI","0P0001MRGX.F","ES0184894006",0.56,"Fondo indexado","Acumulación",4),
+("nucleo_global_total","L&G MSCI ACWI IMI Equity Index C EUR Acc","0P0001TKR2.F","IE000CA5OU41",0.11,"Fondo indexado","Acumulación",4),
 ("nucleo_global_total","Vanguard FTSE All-World Dist","VWRL.AS","IE00B3RBWM25",0.22,"ETF indexado","Reparto",5),
 # EEUU
 ("rv_eeuu","Invesco S&P 500 Acc","SPXS.L","IE00B3YCGJ38",0.05,"ETF indexado","Acumulación",5),
