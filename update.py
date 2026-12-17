@@ -354,6 +354,11 @@ def _price_at(series, day):
 
 def _pick_at(items, series_by_ticker, day, incumbent=None):
     """Mejor del hueco en esa fecha: rentabilidad 3 años menos volatilidad."""
+    # Preferencia expresa Borja bitcoin: iShares (BlackRock) por confianza
+    # y liquidez, desde que existe (2025). Antes, el mejor disponible.
+    for x in items:
+        if x["name"].startswith("iShares Bitcoin ETP") and day >= dt.date(2025,4,1):
+            return x
     best, best_score = None, None
     for x in items:
         s = series_by_ticker.get(x["ticker"])
