@@ -438,10 +438,51 @@ def model_portfolio(categories, series_by_ticker, macro=None):
             past = _model_year(categories, series_by_ticker, y, dt.date(y, 12, 31), macro)
             history.append({"year": y, "return": past["return_ytd"],
                             "benchmark_return": past["benchmark_return_ytd"],
-                            "vol": past["vol"], "benchmark_vol": past["benchmark_vol"], "maxdd": past["maxdd"], "benchmark_maxdd": past["benchmark_maxdd"], "contributions": past["contributions"]})
+                            "vol": past["vol"], "benchmark_vol": past["benchmark_vol"], "maxdd": past["maxdd"], "benchmark_maxdd": past["benchmark_maxdd"], "contributions": past["contributions"], "_curve": past["curve"], "_bench_curve": past["benchmark_curve"]})
         except Exception:
             pass
-    current["history"] = history
+# Metricas exigentes vs indice (peticion Borja 2026-12-17): CAGR,
+    # drawdown maximo del periodo, Sharpe, Sortino y rolling 3 anos.
+    # Historial disponible: desde 2022 (no hay 10 anos de esta regla).
+    def chain(curves):
+        out=[]; base=100.0
+        for cur in curves:
+            for d,v in cur:
+                out.append((d, base*v/100))
+            if cur: base=base*cur[-1][1]/100
+        return out
+    all_curves=[h.pop("_curve") for h in history]+[current["curve"]]
+    all_bench=[h.pop("_bench_curve") for h in history]+[current["benchmark_curve"]]
+    def metrics_of(series):
+        vals=[v for _,v in series]
+        if len(vals)<50: return {}
+        years=(dt.date.fromisoformat(series[-1][0])-dt.date.fromisoformat(series[0][0])).days/365.25
+        cagr=(vals[-1]/100)**(1/years)-1 if years>0 else None
+        peak=-1; maxdd=0
+        for v in vals:
+            peak=max(peak,v); maxdd=min(maxdd,v/peak-1)
+        rets=[vals[i]/vals[i-1]-1 for i in range(1,len(vals))]
+        # curva semanal: 52 periodos/ano aprox
+        mean=sum(rets)/len(rets)
+        sd=statistics.pstdev(rets) if len(rets)>1 else 0
+        downside=math.sqrt(sum(min(r,0)**2 for r in rets)/len(rets)) if rets else 0
+        sharpe=mean/sd*math.sqrt(52) if sd else None
+        sortino=mean/downside*math.sqrt(52) if downside else None
+        return {"cagr":cagr,"maxdd":maxdd,"sharpe":sharpe,"sortino":sortino,"years":years}
+    port=chain(all_curves); bench=chain(all_bench)
+    # rolling 3 anos: % de ventanas semanales donde cartera > indice
+    def rolling(p,b,years=3):
+        step=int(52*years); wins=tot=0
+        bd=dict(b)
+        for i in range(step,len(p)):
+            d0,v0=p[i-step]; d1,v1=p[i]
+            if d0 in bd and d1 in bd and bd[d0]:
+                tot+=1
+                if v1/v0>bd[d1]/bd[d0]: wins+=1
+        return wins/tot if tot else None
+    current["metrics"]={"portfolio":metrics_of(port),"benchmark":metrics_of(bench),
+                        "rolling3_win":rolling(port,bench,3),"since_year":history[0]["year"] if history else today.year}
+    current["history"]=history
     return current
 
 def _model_year(categories, series_by_ticker, year, today, macro=None):

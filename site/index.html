@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797499569">
+<meta name="build" content="1797500474">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -746,6 +746,17 @@ function modelPanel(){
    <div style="display:grid;grid-template-columns:1.2fr 1fr .8fr 1fr .8fr;gap:6px;padding:11px 12px;border-top:1px solid var(--line);font-size:15px;text-align:right;align-items:center"><b style="text-align:left">Media anual</b><b class="${cls(Math.pow(1+acc('return'),1/yrs.length)-1)}">${fmt(Math.pow(1+acc('return'),1/yrs.length)-1)}</b><span style="color:var(--muted)">${fmtPlain(av('vol'))}</span><b class="${cls(Math.pow(1+acc('benchmark_return'),1/yrs.length)-1)}">${fmt(Math.pow(1+acc('benchmark_return'),1/yrs.length)-1)}</b><span style="color:var(--muted)">${fmtPlain(av('benchmark_vol'))}</span></div>`})()}
   </div>
   <p style="color:var(--muted);font-size:12px;margin:6px 2px 0">Volatilidad del acumulado: media de los años mostrados.</p>`:''}
+  ${mp.metrics?`<h4 style="margin:16px 0 8px">Prueba exigente frente al índice mundial (desde ${mp.metrics.since_year})</h4>
+  <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden">
+   <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;padding:8px 12px;background:rgba(255,255,255,.04);font-size:12px;color:var(--muted);text-align:right"><span style="text-align:left">Indicador</span><span>Cartera</span><span>Mundial</span></div>
+   ${[['Rentabilidad anualizada (CAGR)',fmt(mp.metrics.portfolio.cagr),fmt(mp.metrics.benchmark.cagr)],
+      ['Peor caída desde máximos',fmt(mp.metrics.portfolio.maxdd),fmt(mp.metrics.benchmark.maxdd)],
+      ['Ratio Sharpe (rentabilidad por riesgo)',mp.metrics.portfolio.sharpe?.toFixed(2).replace('.',','),mp.metrics.benchmark.sharpe?.toFixed(2).replace('.',',')],
+      ['Ratio Sortino (solo riesgo de caída)',mp.metrics.portfolio.sortino?.toFixed(2).replace('.',','),mp.metrics.benchmark.sortino?.toFixed(2).replace('.',',')],
+      ['Ventanas de 3 años ganando al índice',mp.metrics.rolling3_win==null?'—':Math.round(mp.metrics.rolling3_win*100)+' %','—']]
+     .map(r=>`<div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;padding:9px 12px;border-top:1px solid var(--line);font-size:13.5px;text-align:right;align-items:center"><span style="text-align:left">${r[0]}</span><b>${r[1]}</b><span style="color:var(--muted)">${r[2]}</span></div>`).join('')}
+  </div>
+  <p style="color:var(--muted);font-size:12px;margin:6px 2px 0">Sharpe y Sortino: cuanto más altos, mejor rentabilidad por el riesgo asumido. No hay CAGR a 10 años porque esta regla solo se puede simular desde ${mp.metrics.since_year} con datos fiables de todos los activos.</p>`:''}
   <p style="font-size:13.5px;margin:12px 0 0"><b>Próxima revisión: ${(()=>{const n=new Date();const qs=[0,3,6,9].map(m=>new Date(n.getFullYear(),m,1));let q=qs.find(d=>d>n)||new Date(n.getFullYear()+1,0,1);return q.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})})()}</b> <span style="color:var(--muted)">(revisión trimestral: régimen y fondos de cada hueco)</span></p>
   <div id="modelChange"></div>
   <p style="font-size:13.5px;margin:12px 0 0"><b>Régimen actual: ${mp.regime==='defensivo'?'🛡 defensivo':'🚀 ofensivo'}</b> <span style="color:var(--muted)">${mp.signals&&mp.signals.length?'— señales activas: '+esc(mp.signals.join('; ')):'— sin señales macro de riesgo en la última revisión mensual'}</span></p>
