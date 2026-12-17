@@ -259,6 +259,9 @@ PRODUCTS = [
 ("ciberseguridad","iShares Digital Security Acc","L0CK.DE","IE00BG0J4C88",0.40,"ETF temático","Acumulación",5),
 ("ciberseguridad","Rize Cybersecurity & Data Privacy Acc","CYBR.L","IE00BJXRZ273",0.45,"ETF temático","Acumulación",3),
 ("cripto_bitcoin","WisdomTree Physical Bitcoin ETP","BTCW.SW","GB00BJYDH287",0.15,"ETP bitcoin","Acumulación",5),
+("cripto_bitcoin","iShares Bitcoin ETP (BlackRock)","IB1T.DE","XS2940466316",0.15,"ETP bitcoin","Acumulación",5),
+("cripto_bitcoin","Fidelity Physical Bitcoin ETP","FBTC.MI","XS2434891219",0.25,"ETP bitcoin","Acumulación",5),
+("cripto_bitcoin","21Shares Bitcoin Core ETP","21BC.DE","CH1199067674",0.10,"ETP bitcoin","Acumulación",4),
 ("cripto_bitcoin","Bitwise Physical Bitcoin ETC","BTCE.SW","DE000A27Z304",2.00,"ETP bitcoin","Acumulación",4),
 ("cripto_ethereum","Bitwise Physical Ethereum ETP","ZETH.SW","DE000A3GMKD7",1.49,"ETP ethereum","Acumulación",4),
 # Gestión activa conocida, mixtos y renta fija flexible
