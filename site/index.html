@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797514479">
+<meta name="build" content="1797514813">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -665,9 +665,9 @@ function simplePanel(){const mp=DATA.simple_portfolio;if(!mp||!showSimple)return
   <div class="kpi"><span>Peor caída este año</span><b class="neg">${fmt(mp.maxdd)}</b></div>
  </div>
  <div style="background:rgba(74,168,255,.07);border:1px solid rgba(74,168,255,.35);border-radius:12px;padding:13px;margin:14px 0 4px">
-  <b style="font-size:15px">💶 ¿Cuánto quieres aportar al mes?</b>
-  <div style="display:flex;gap:8px;align-items:center;margin-top:9px"><input id="simpleAmount" type="number" inputmode="decimal" min="0" step="50" value="500" oninput="updateSimpleAmounts()" style="flex:1;min-width:0;height:48px;font-size:17px;font-weight:700;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#111);color:var(--text,#fff)"><b style="font-size:17px">€/mes</b></div>
-  <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Debajo de cada activo verás cuánto meter de tu aportación mensual.</p>
+  <b style="font-size:15px">💶 ¿Cuánto quieres invertir?</b>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:9px"><input id="simpleAmount" type="number" inputmode="decimal" min="0" step="50" value="10000" oninput="updateSimpleAmounts()" style="flex:1;min-width:0;height:48px;font-size:17px;font-weight:700;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#111);color:var(--text,#fff)"><b style="font-size:17px">€</b></div>
+  <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Debajo de cada activo verás cuánto meter en él.</p>
  </div>
  <h4 style="margin:16px 0 8px">Los 4 activos</h4>
  ${mp.holdings.map((h,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px">
@@ -675,7 +675,7 @@ function simplePanel(){const mp=DATA.simple_portfolio;if(!mp||!showSimple)return
   <div style="flex:1;min-width:0"><b style="line-height:1.3">${esc(h.name)}</b>
   <div style="color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.4">${esc(h.role)}</div>
   <div style="margin-top:5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:12px;font-weight:900;padding:3px 10px;border-radius:999px;${(h.type||'').startsWith('Fondo')?'background:rgba(62,207,154,.20);color:var(--green)':'background:rgba(240,180,80,.20);color:#f0b450'}">${esc((h.type||'').toUpperCase())}</span><span style="color:var(--muted);font-size:12.5px;font-family:monospace">ISIN ${esc(h.isin)}</span>${marketHint(h)?`<span style="color:var(--muted);font-size:12.5px">${marketHint(h)}</span>`:''}</div></div>
-  <div style="text-align:right;white-space:nowrap"><b style="color:#4aa8ff;font-size:18px">${Math.round(h.weight*100)} %</b><div class="simple-amt" data-w="${h.weight}" style="font-size:15px;font-weight:800;margin-top:2px">${Math.round(500*h.weight).toLocaleString('es-ES')} €/mes</div></div></div>`).join('')}
+  <div style="text-align:right;white-space:nowrap"><b style="color:#4aa8ff;font-size:18px">${Math.round(h.weight*100)} %</b><div class="simple-amt" data-w="${h.weight}" style="font-size:15px;font-weight:800;margin-top:2px">${Math.round(10000*h.weight).toLocaleString('es-ES')} €</div></div></div>`).join('')}
  ${donutChart(mp.holdings,'Composición de la cartera')}
  <h4 style="margin:16px 0 8px">Historial año a año (misma regla)</h4>
  <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden">
@@ -683,7 +683,7 @@ function simplePanel(){const mp=DATA.simple_portfolio;if(!mp||!showSimple)return
  </div>
  <p style="color:var(--muted);font-size:12.5px;margin:8px 2px 0">Columnas: año, cartera, volatilidad, mundial, volatilidad.</p>
  </div>`;}
-function updateSimpleAmounts(){const v=parseFloat((document.getElementById('simpleAmount')||{}).value)||0;document.querySelectorAll('.simple-amt').forEach(el=>{el.textContent=Math.round(v*parseFloat(el.dataset.w)).toLocaleString('es-ES')+' €/mes';});}
+function updateSimpleAmounts(){const v=parseFloat((document.getElementById('simpleAmount')||{}).value)||0;document.querySelectorAll('.simple-amt').forEach(el=>{el.textContent=Math.round(v*parseFloat(el.dataset.w)).toLocaleString('es-ES')+' €';});}
 function downloadSimplePdf(){const mp=DATA.simple_portfolio;if(!mp)return;const rows=mp.holdings.map((h,i)=>`<tr><td>${i+1}</td><td><b>${esc(h.name)}</b><br><span style="color:#555;font-size:12px">${esc(h.type||'')} · ${esc(h.role)}${marketHint(h)?' · '+marketHint(h):''}</span></td><td style="font-family:monospace">${esc(h.isin)}</td><td style="text-align:right"><b>${Math.round(h.weight*100)} %</b></td><td style="text-align:right">${(10000*h.weight).toLocaleString('es-ES')} €</td></tr>`).join('');const html=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cartera simple</title><style>body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#16202a;max-width:760px;margin:32px auto;padding:0 20px;line-height:1.55}h1{font-size:24px}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:#666;font-size:12px;text-transform:uppercase;padding:8px;border-bottom:2px solid #4aa8ff}td{padding:9px 8px;border-bottom:1px solid #e3e8ee;vertical-align:top}.small{color:#666;font-size:12.5px}@media(max-width:640px){body{padding:0 12px}table{font-size:12.5px;table-layout:fixed}th,td{padding:7px 4px;word-break:break-word}}</style><style id="probtn">
 .fchip{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);color:var(--text);padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.25);transition:transform .12s ease,border-color .12s ease,background .12s ease}
 .fchip:hover{border-color:rgba(62,207,154,.55);transform:translateY(-1px)}
