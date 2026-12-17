@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797500474">
+<meta name="build" content="1797501217">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -699,6 +699,7 @@ function modelPanel(){
  </svg>`;
  return `<div class="panel" style="margin-bottom:14px;border-color:rgba(62,207,154,.45)">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Cartera modelo diversificada</h3><button class="fchip" onclick="downloadModelPdf()">⬇ Descargar PDF</button></div>
+  <div id="modelChange"></div>
   <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px;line-height:1.55">${mp.holdings.length} fondos de la propia app que se compensan entre sí. Objetivo: superar al índice mundial controlando la volatilidad y la caída máxima, adaptándose al entorno macro. Es una simulación aplicando la regla actual desde el 1 de enero de ${mp.since.slice(0,4)}, no una rentabilidad real ya obtenida ni una recomendación. Con 10.000 € serían <b>${Math.round(10000*(1+mp.return_ytd)).toLocaleString('es-ES')} €</b> hoy (${mp.return_ytd>=0?'+':''}${Math.round(10000*mp.return_ytd).toLocaleString('es-ES')} €), frente a ${Math.round(10000*(1+mp.benchmark_return_ytd)).toLocaleString('es-ES')} € del índice mundial.</p>
   <div class="kpis">
    <div class="kpi"><span>Rentabilidad este año</span><b class="${cls(mp.return_ytd)}">${fmt(mp.return_ytd)}</b></div>
@@ -758,14 +759,13 @@ function modelPanel(){
   </div>
   <p style="color:var(--muted);font-size:12px;margin:6px 2px 0">Sharpe y Sortino: cuanto más altos, mejor rentabilidad por el riesgo asumido. No hay CAGR a 10 años porque esta regla solo se puede simular desde ${mp.metrics.since_year} con datos fiables de todos los activos.</p>`:''}
   <p style="font-size:13.5px;margin:12px 0 0"><b>Próxima revisión: ${(()=>{const n=new Date();const qs=[0,3,6,9].map(m=>new Date(n.getFullYear(),m,1));let q=qs.find(d=>d>n)||new Date(n.getFullYear()+1,0,1);return q.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})})()}</b> <span style="color:var(--muted)">(revisión trimestral: régimen y fondos de cada hueco)</span></p>
-  <div id="modelChange"></div>
   <p style="font-size:13.5px;margin:12px 0 0"><b>Régimen actual: ${mp.regime==='defensivo'?'🛡 defensivo':'🚀 ofensivo'}</b> <span style="color:var(--muted)">${mp.signals&&mp.signals.length?'— señales activas: '+esc(mp.signals.join('; ')):'— sin señales macro de riesgo en la última revisión mensual'}</span></p>
   <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 0">${esc(mp.rule)}</p>
   ${mp.rotations.length?`<p style="font-size:13px;margin:10px 0 0"><b>Rotaciones este año:</b></p>${mp.rotations.map(r=>`<div style="font-size:13px;color:var(--muted);margin-top:4px">${r.date} · ${esc(r.slot)}: sale ${esc(r.out)}, entra ${esc(r.in)}</div>`).join('')}`:'<p style="font-size:13px;color:var(--muted);margin:10px 0 0">Sin rotaciones todavía este año.</p>'}
  </div>`;
 }
 
-function checkModelChange(){try{const mp=DATA.model_portfolio;if(!mp)return;const cur=mp.regime+'|'+mp.holdings.map(h=>h.isin+':'+h.weight).join(',');const prev=localStorage.getItem('modelState');localStorage.setItem('modelState',cur);const el=document.getElementById('modelChange');if(el&&prev&&prev!==cur){el.innerHTML='<div style="background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.5);border-radius:12px;padding:11px 13px;margin-top:10px;font-size:13.5px"><b>⚠ La cartera modelo ha cambiado</b> desde tu última visita: revisa régimen, fondos y pesos antes de comprar.</div>';}}catch(e){}}
+function checkModelChange(){try{const mp=DATA.model_portfolio;if(!mp)return;const el=document.getElementById('modelChange');if(!el)return;const cur=mp.regime+'|'+mp.holdings.map(h=>h.isin+':'+h.weight).join(',');const prev=localStorage.getItem('modelState');const warned=sessionStorage.getItem('modelChangeWarned');if(prev&&prev!==cur){sessionStorage.setItem('modelChangeWarned',cur);}localStorage.setItem('modelState',cur);if((prev&&prev!==cur)||warned===cur){el.innerHTML='<div style="background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.5);border-radius:12px;padding:11px 13px;margin:10px 0;font-size:13.5px"><b>⚠ La cartera modelo ha cambiado</b> desde tu última visita: revisa régimen, fondos y pesos antes de comprar.</div>';}}catch(e){}}
 function updateCfAmounts(monthly10k){const v=parseFloat((document.getElementById('cfAmount')||{}).value)||0;document.querySelectorAll('.cf-amt').forEach(el=>{el.textContent=Math.round(v*parseFloat(el.dataset.w)).toLocaleString('es-ES')+' €';});const m=document.getElementById('cfMonthly');if(m)m.textContent=Math.round(monthly10k*v/10000).toLocaleString('es-ES')+' €/mes netos';}
 function updateModelAmounts(){const v=parseFloat((document.getElementById('modelAmount')||{}).value)||0;document.querySelectorAll('.model-amt').forEach(el=>{el.textContent=Math.round(v*parseFloat(el.dataset.w)).toLocaleString('es-ES')+' €';});}
 function downloadModelPdf(){
@@ -869,7 +869,7 @@ function showDetail(key){
   <div class="kpi"><span>Comisiones (TER)</span><b>${p.ter.toLocaleString('es-ES')} %</b></div>
  </div>
  <p style="color:var(--muted);line-height:1.65;margin:0">${esc(p.why)}</p>
- ${(()=>{const mp=DATA.model_portfolio;if(!mp)return '';const aum={'IE00BYX5NX33':'≈2.700 M€','LU0996177134':'grande','IE00BP3QZB59':'≈6.000 M€','DE000A0S9GB0':'≈19.600 M€','IE00BD1F4L37':'≈2.500 M$','IE00BM67HT60':'≈5.800 M$','GB00BJYDH287':'≈986 M$','IE000CA5OU41':'≈2.013 M€'}[p.isin];return `<div class="vsmed" id="vsModel"><span>Este año: <b>${fmt(m.ytd)}</b> · cartera modelo <b>${fmt(mp.return_ytd)}</b></span><span>Volatilidad 1 año: <b>${fmtPlain(m.vol1)}</b> · cartera modelo <b>${fmtPlain(mp.vol)}</b></span>${aum?`<span>Patrimonio: <b>${aum}</b> (dato dic-2026)</span>`:''}</div>`})()}
+ ${(()=>{const mp=DATA.model_portfolio;if(!mp)return '';const aum={'IE00BYX5NX33':'≈2.700 M€','IE00BP3QZB59':'≈6.000 M€','DE000A0S9GB0':'≈19.600 M€','IE00BD1F4L37':'≈2.500 M$','IE00BM67HT60':'≈5.800 M$','GB00BJYDH287':'≈986 M$','IE000CA5OU41':'≈2.013 M€ (may-2026)'}[p.isin];return `<div class="vsmed" id="vsModel"><span>Este año: <b>${fmt(m.ytd)}</b> · cartera modelo <b>${fmt(mp.return_ytd)}</b></span><span>Volatilidad fondo (1 año): <b>${fmtPlain(m.vol1)}</b> · cartera modelo (este año): <b>${fmtPlain(mp.vol)}</b></span>${aum?`<span>Patrimonio: <b>${aum}</b> (dato orientativo dic-2026 salvo fecha indicada)</span>`:''}</div>`})()}
  <div class="kpis">
   <div class="kpi"><span>Este año (YTD)</span><b class="${cls(m.ytd)}">${fmt(m.ytd)}</b></div>
   <div class="kpi"><span>Últimos 12 meses</span><b class="${cls(m.r1)}">${fmt(m.r1)}</b></div>
