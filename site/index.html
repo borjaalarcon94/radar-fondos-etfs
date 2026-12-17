@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797517551">
+<meta name="build" content="1797517956">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -494,11 +494,13 @@ function render(){
   <button class="fchip ${fTer?'on':''}" onclick="setFilter('fTer')">TER ≤ 0,30 %</button>
   <button class="fchip ${fVol?'on':''}" onclick="setFilter('fVol')">Volatilidad baja</button>
   <button class="fchip ${fBest?'on':''}" onclick="setFilter('fBest')">Nº1 de cada categoría</button>
+  <button class="fchip" onclick="exportCSV()">Exportar CSV</button>
+  ${(fAcc||fTer||fVol||fBest)?`<span style="color:var(--muted);font-size:13px">${rows.length} productos</span>`:''}
+ </div>
+ <div class="filters" style="margin-top:8px"><span class="flabel">Carteras</span>
   <button class="fchip ${showModel?'on':''}" onclick="setFilter('showModel')">Cartera modelo</button>
   <button class="fchip ${showCash?'on':''}" onclick="setFilter('showCash')">Cartera cash flow</button>
   <button class="fchip ${showSimple?'on':''}" onclick="setFilter('showSimple')">Cartera simple</button>
-  <button class="fchip" onclick="exportCSV()">Exportar CSV</button>
-  ${(fAcc||fTer||fVol||fBest)?`<span style="color:var(--muted);font-size:13px">${rows.length} productos</span>`:''}
  </div>
  ${favChanges().length?`<div class="panel" style="border-color:rgba(245,197,66,.5);margin-bottom:14px">
   <b style="color:var(--gold)">Cambios en tus favoritos</b>
