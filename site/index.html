@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797506020">
+<meta name="build" content="1797509617">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -665,7 +665,8 @@ function cashPanel(){
     <div style="flex:1;min-width:0"><b style="line-height:1.3">${esc(h.name)}</b> <span style="display:inline-block;vertical-align:1px;font-size:11px;font-weight:800;letter-spacing:.03em;padding:2px 8px;border-radius:999px;${(h.type||'').startsWith('Fondo')?'background:rgba(62,207,154,.18);color:var(--green)':'background:rgba(240,180,80,.18);color:#f0b450'}">${esc(h.type||((DATA.categories.find(c=>c.id===h.cat)||{}).products||[]).find(p=>p.ticker===h.ticker)?.type||'')}</span>
     <div style="color:var(--muted);font-size:12.5px;margin-top:3px">Ha repartido en ${cy} (neto) <b class="pos cf-scale" data-base="${(h.dividends_year??h.dividends)*0.81}">${eur((h.dividends_year??h.dividends)*0.81)}</b> · vale hoy <span class="cf-scale" data-base="${h.value}">${eur(h.value)}</span> (<span class="${cls(h.price_return)}">${fmt(h.price_return)}</span>)</div></div>
     <div style="text-align:right;white-space:nowrap"><b style="color:var(--gold);font-size:18px">${Math.round(h.weight*100)} %</b><div class="cf-amt" data-w="${h.weight}" style="font-size:15px;font-weight:800;margin-top:2px">${Math.round(10000*h.weight).toLocaleString('es-ES')} €</div></div></div>`).join('')}
-  <h4 style="margin:16px 0 8px">Reparto mes a mes (por cada 10.000 €)</h4>
+  ${donutChart(cf.holdings,'Composición de la cartera')}
+  <h4 style="margin:16px 0 8px">Reparto mes a mes</h4>
   ${Object.keys(years).sort().reverse().map(y=>`<details ${y===String(new Date().getFullYear())?'open':''} style="margin:6px 0"><summary style="cursor:pointer;font-weight:800;font-size:15px;padding:8px 0">${y}: <span class="cf-scale" data-base="${years[y]*0.81}">${eur(years[y]*0.81)}</span> repartidos (neto) ▾</summary>
    ${cf.months.filter(m=>m.month.startsWith(y)).map(m=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:14px"><span style="color:var(--muted)">${m.month.slice(5,7)}/${y}</span><b class="pos cf-scale" data-base="${m.dividends*0.81}">${eur(m.dividends*0.81)}</b></div>`).join('')}</details>`).join('')}
  </div>`;
@@ -738,6 +739,7 @@ function modelPanel(){
     </div>
     
    </div>`}).join('')}
+  ${donutChart(mp.holdings,'Composición de la cartera')}
   ${(mp.history||[]).length?`<h4 style="margin:16px 0 8px">Historial año a año (misma regla)</h4>
   <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden">
    <div style="display:grid;grid-template-columns:1.2fr 1fr .8fr 1fr .8fr;gap:6px;padding:8px 12px;background:rgba(255,255,255,.04);font-size:12px;color:var(--muted);text-align:right"><span style="text-align:left">Año</span><span>Cartera</span><span>Volat.</span><span>Mundial</span><span>Volat.</span></div>
@@ -768,6 +770,7 @@ function modelPanel(){
 function checkModelChange(){try{const mp=DATA.model_portfolio;if(!mp)return;const el=document.getElementById('modelChange');if(!el)return;const cur=mp.regime+'|'+mp.holdings.map(h=>h.isin+':'+h.weight).join(',');const prev=localStorage.getItem('modelState');const warned=sessionStorage.getItem('modelChangeWarned');if(prev&&prev!==cur){sessionStorage.setItem('modelChangeWarned',cur);}localStorage.setItem('modelState',cur);if((prev&&prev!==cur)||warned===cur){el.innerHTML='<div style="background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.5);border-radius:12px;padding:11px 13px;margin:10px 0;font-size:13.5px"><b>⚠ La cartera modelo ha cambiado</b> desde tu última visita: revisa régimen, fondos y pesos antes de comprar.</div>';}}catch(e){}}
 function updateCfAmounts(monthly10k){const v=parseFloat((document.getElementById('cfAmount')||{}).value)||0;document.querySelectorAll('.cf-amt').forEach(el=>{el.textContent=Math.round(v*parseFloat(el.dataset.w)).toLocaleString('es-ES')+' €';});const m=document.getElementById('cfMonthly');if(m)m.textContent=Math.round(monthly10k*v/10000).toLocaleString('es-ES')+' €/mes netos';document.querySelectorAll('.cf-scale').forEach(el=>{el.textContent=Math.round(parseFloat(el.dataset.base)*v/10000).toLocaleString('es-ES')+' €'+(el.dataset.suffix||'');});}
 function updateModelAmounts(){const v=parseFloat((document.getElementById('modelAmount')||{}).value)||0;document.querySelectorAll('.model-amt').forEach(el=>{el.textContent=Math.round(v*parseFloat(el.dataset.w)).toLocaleString('es-ES')+' €';});}
+function donutChart(holdings,title){const cols=['#2fbf71','#f0b450','#4aa8ff','#e06c9f','#9b7bff','#ff8a5c','#37c8c3','#c9d44a'];let a=-Math.PI/2;const R=70,r=42,cx=90,cy=90;const arcs=holdings.map((h,i)=>{const sw=h.weight*Math.PI*2;const a2=a+sw;const large=sw>Math.PI?1:0;const x1=cx+R*Math.cos(a),y1=cy+R*Math.sin(a),x2=cx+R*Math.cos(a2),y2=cy+R*Math.sin(a2),x3=cx+r*Math.cos(a2),y3=cy+r*Math.sin(a2),x4=cx+r*Math.cos(a),y4=cy+r*Math.sin(a);a=a2;return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${R} ${R} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L${x3.toFixed(1)} ${y3.toFixed(1)} A${r} ${r} 0 ${large} 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z" fill="${cols[i%cols.length]}"><title>${esc(h.name)} ${Math.round(h.weight*100)} %</title></path>`}).join('');const legend=holdings.map((h,i)=>`<div style="display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0"><span style="flex:0 0 auto;width:12px;height:12px;border-radius:3px;background:${cols[i%cols.length]}"></span><span style="flex:1;min-width:0">${esc(h.name)}</span><b>${Math.round(h.weight*100)} %</b></div>`).join('');return `<h4 style="margin:16px 0 8px">${title}</h4><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 180 180" style="width:170px;height:170px;flex:0 0 auto" role="img" aria-label="${title}">${arcs}<text x="90" y="96" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">${holdings.length} activos</text></svg><div style="flex:1;min-width:220px">${legend}</div></div>`;}
 function marketHint(h){if((h.type||'').startsWith('Fondo'))return '';return '(Alemania · EUR)';}
 function downloadModelPdf(){
  const mp=DATA.model_portfolio; if(!mp) return;
@@ -780,7 +783,7 @@ function downloadModelPdf(){
  <p>Objetivo: superar al índice mundial controlando la volatilidad y la caída máxima, adaptándose al entorno macro. Estos son los activos que componen la cartera hoy, qué hace cada uno, su ISIN para contratarlo y el porcentaje que debe pesar. La última columna muestra el ejemplo con 10.000 €.</p>
  <h2>Qué comprar</h2>
  <table><tr><th>#</th><th>Activo y función</th><th>ISIN</th><th style="text-align:right">Peso</th><th style="text-align:right">Con 10.000 €</th></tr>${rows}</table>
- <h2>Cómo se gestiona</h2>
+ ${donutChart(mp.holdings,'Composición de la cartera')}<h2>Cómo se gestiona</h2>
  <p>${esc(mp.rule)}</p>
  <h2>Historial año a año (misma regla)</h2>
  <table><tr><th>Año</th><th>Cartera</th><th>Volatilidad</th><th>Mundial</th><th>Volatilidad</th></tr>${hist}
