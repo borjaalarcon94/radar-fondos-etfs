@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897532175">
+<meta name="build" content="1897532769">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -770,6 +770,12 @@ function cashPanel(){
     <input id="cfAmount" type="number" inputmode="decimal" min="0" step="100" value="10000" oninput="updateCfAmounts(${cyAvg*0.81})" style="flex:1;min-width:0;height:48px;font-size:17px;font-weight:700;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#111);color:var(--text,#fff)">
     <b style="font-size:17px">€</b>
    </div>
+   <b style="font-size:15px;display:block;margin-top:14px">🎯 ¿O qué sueldo neto quieres al mes?</b>
+   <div style="display:flex;gap:8px;align-items:center;margin-top:9px">
+    <input id="cfSalary" type="number" inputmode="decimal" min="0" step="50" value="500" oninput="updateCfSalary(${cyAvg*0.81})" style="flex:1;min-width:0;height:48px;font-size:17px;font-weight:700;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#111);color:var(--text,#fff)">
+    <b style="font-size:17px">€/mes</b>
+   </div>
+   <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0;line-height:1.45">Para ese sueldo necesitarías unos <b class="pos" id="cfCapital">${eur(500/(cyAvg*0.81)*10000)}</b> de capital al ritmo de reparto de ${cy}.</p>
    <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0;line-height:1.45">Con esa cantidad cobrarías unos <b class="pos" id="cfMonthly">${eur(cyAvg*0.81)}/mes netos</b> al ritmo de reparto de ${cy}. Debajo de cada ETF verás cuánto meter en él.</p>
   </div>
   <h4 style="margin:16px 0 8px">Los ${cf.holdings.length} ETFs de la cartera</h4>
@@ -882,6 +888,7 @@ function modelPanel(){
 
 function checkModelChange(){try{const mp=DATA.model_portfolio;if(!mp)return;const el=document.getElementById('modelChange');if(!el)return;const cur=mp.regime+'|'+mp.holdings.map(h=>h.isin+':'+h.weight).join(',');const prev=localStorage.getItem('modelState');const warned=sessionStorage.getItem('modelChangeWarned');if(prev&&prev!==cur){sessionStorage.setItem('modelChangeWarned',cur);}localStorage.setItem('modelState',cur);if((prev&&prev!==cur)||warned===cur){el.innerHTML='<div style="background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.5);border-radius:12px;padding:11px 13px;margin:10px 0;font-size:13.5px"><b>⚠ La cartera modelo ha cambiado</b> desde tu última visita: revisa régimen, fondos y pesos antes de comprar.</div>';}}catch(e){}}
 function updateCfAmounts(monthly10k){const v=parseFloat((document.getElementById('cfAmount')||{}).value)||0;document.querySelectorAll('.cf-amt').forEach(el=>{el.textContent=Math.round(v*parseFloat(el.dataset.w)).toLocaleString('es-ES')+' €';});const m=document.getElementById('cfMonthly');if(m)m.textContent=Math.round(monthly10k*v/10000).toLocaleString('es-ES')+' €/mes netos';document.querySelectorAll('.cf-scale').forEach(el=>{el.textContent=Math.round(parseFloat(el.dataset.base)*v/10000).toLocaleString('es-ES')+' €'+(el.dataset.suffix||'');});}
+function updateCfSalary(monthly10k){const v=parseFloat((document.getElementById('cfSalary')||{}).value)||0;const el=document.getElementById('cfCapital');if(el&&monthly10k>0)el.textContent=Math.round(v/monthly10k*10000).toLocaleString('es-ES')+' €';}
 function updateModelAmounts(){const v=parseFloat((document.getElementById('modelAmount')||{}).value)||0;document.querySelectorAll('.model-amt').forEach(el=>{el.textContent=Math.round(v*parseFloat(el.dataset.w)).toLocaleString('es-ES')+' €';});}
 function marketHint(h){if((h.type||'').startsWith('Fondo'))return '';return '(Alemania · EUR)';}
 function shortName(h){const n=h.name;if(/Fidelity MSCI World/.test(n))return 'Mundial';if(/Emerging/.test(n))return 'Emergentes';if(/Value/.test(n))return 'Value';if(/Xetra-Gold|Gold/.test(n))return 'Oro';if(/Quality/.test(n))return 'Calidad';if(/Information Technology/.test(n))return 'Tecnología';if(/Bitcoin/.test(n))return 'Bitcoin';if(/JEPQ/.test(n))return 'JEPQ';if(/JGPI|JEPG/.test(n))return 'JGPI';if(/GLDI/.test(n))return 'GLDI';if(/EUSD/.test(n))return 'EUSD';return n.split(' ').slice(0,2).join(' ');}
