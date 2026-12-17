@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797527594">
+<meta name="build" content="1897532175">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -657,6 +657,8 @@ function toggleCompare(key){
 function openCompare(){
  if(compare.length<2)return;
  const items=compare.map(k=>findProduct(k));const a=items[0],b=items[1];
+ let benchItem=null;for(const c of DATA.categories){const bp=c.products.find(x=>x.isin==='IE00BK5BQV03');if(bp){benchItem={p:bp};break;}}
+ const cols=benchItem?[...items,benchItem]:items;
  const rows=[['Nota',x=>x.p.score],['Reparto anual',x=>x.p.metrics.div_yield!=null?fmt(x.p.metrics.div_yield):'acumula'],
   ['YTD',x=>fmt(x.p.metrics.ytd)],['Rent. 1A',x=>fmt(x.p.metrics.r1)],
   ['Rent. 3A anual',x=>fmt(x.p.metrics.ann3)],['Rent. 5A anual',x=>fmt(x.p.metrics.ann5)],
@@ -667,9 +669,9 @@ function openCompare(){
  d.innerHTML=`<div class="dlg"><button class="close" onclick="detail.close()">✕</button>
  <h2>Comparador</h2>
  <table style="min-width:0"><thead><tr><th style="text-align:left"></th>
- ${items.map(x=>`<th style="text-align:left">${esc(x.p.name)}</th>`).join('')}</tr></thead>
+ ${cols.map((x,i)=>`<th style="text-align:left">${i===cols.length-1&&benchItem?'🌍 Índice mundial (referencia)':esc(x.p.name)}</th>`).join('')}</tr></thead>
  <tbody>${rows.map(r=>`<tr><td style="text-align:left;color:var(--muted)">${r[0]}</td>
- ${items.map(x=>`<td style="text-align:left;font-weight:800">${r[1](x)}</td>`).join('')}</tr>`).join('')}
+ ${cols.map(x=>`<td style="text-align:left;font-weight:800">${r[1](x)}</td>`).join('')}</tr>`).join('')}
  </tbody></table>
  <p style="color:var(--muted);line-height:1.6">${esc(items.reduce((x,y)=>y.p.score>x.p.score?y:x).p.name)} sale mejor en la nota global de su categoría. Mira también el reparto y la caída máxima: la nota resume, pero tu objetivo manda.</p>
  </div>`;
