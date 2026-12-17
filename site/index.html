@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797498742">
+<meta name="build" content="1797499569">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -488,7 +488,7 @@ function render(){
   ${compare.length<2?'<span style="color:var(--muted)">elige otro fondo con ⚖</span>':
    '<button class="btn small primary" onclick="openCompare()">Comparar</button>'}
   <button class="btn small" onclick="compare=[];render()">Limpiar</button></div>`:''}
- ${modelPanel()}${cashPanel()}
+ ${modelPanel()}${cashPanel()}${setTimeout(checkModelChange,0),''}
  ${!query?`<div class="movers"><div class="mtitle">⚡ Lo que más se ha movido esta semana</div>
   <div class="mrow">${weeklyMovers().map(({c,p})=>`<button class="mover" onclick="showDetail('${c.id}|${p.ticker}')">
    <span class="mname">${esc(p.name)}</span>
@@ -651,12 +651,20 @@ function cashPanel(){
    <div class="kpi"><span>Total (ETFs + repartos netos)</span><b class="${cls((cf.end_value+cf.total_dividends*0.81)/cf.capital-1)}">${eur(cf.end_value+cf.total_dividends*0.81)} (${fmt((cf.end_value+cf.total_dividends*0.81)/cf.capital-1)})</b></div>
    <div class="kpi"><span>Rentabilidad total anualizada (neta)</span><b class="${cls(cf.total_return)}">${fmt(Math.pow((cf.end_value+cf.total_dividends*0.81)/cf.capital,12/cf.months.length)-1)}/año</b></div>
   </div>
+  <div style="background:rgba(245,197,66,.07);border:1px solid rgba(245,197,66,.35);border-radius:12px;padding:13px;margin:14px 0 4px">
+   <b style="font-size:15px">💶 ¿Cuánto quieres invertir?</b>
+   <div style="display:flex;gap:8px;align-items:center;margin-top:9px">
+    <input id="cfAmount" type="number" inputmode="decimal" min="0" step="100" value="10000" oninput="updateCfAmounts(${cyAvg*0.81})" style="flex:1;min-width:0;height:48px;font-size:17px;font-weight:700;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#111);color:var(--text,#fff)">
+    <b style="font-size:17px">€</b>
+   </div>
+   <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0;line-height:1.45">Con esa cantidad cobrarías unos <b class="pos" id="cfMonthly">${eur(cyAvg*0.81)}/mes netos</b> al ritmo de reparto de ${cy}. Debajo de cada ETF verás cuánto meter en él.</p>
+  </div>
   <h4 style="margin:16px 0 8px">Los ${cf.holdings.length} ETFs de la cartera</h4>
   ${cf.holdings.map((h,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px">
     <div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:rgba(245,197,66,.16);color:var(--gold);font-weight:900;display:flex;align-items:center;justify-content:center">${i+1}</div>
     <div style="flex:1;min-width:0"><b style="line-height:1.3">${esc(h.name)}</b> <span style="display:inline-block;vertical-align:1px;font-size:11px;font-weight:800;letter-spacing:.03em;padding:2px 8px;border-radius:999px;${(h.type||'').startsWith('Fondo')?'background:rgba(62,207,154,.18);color:var(--green)':'background:rgba(240,180,80,.18);color:#f0b450'}">${esc(h.type||((DATA.categories.find(c=>c.id===h.cat)||{}).products||[]).find(p=>p.ticker===h.ticker)?.type||'')}</span>
     <div style="color:var(--muted);font-size:12.5px;margin-top:3px">Ha repartido en ${cy} (neto) <b class="pos">${eur((h.dividends_year??h.dividends)*0.81)}</b> · vale hoy ${eur(h.value)} (<span class="${cls(h.price_return)}">${fmt(h.price_return)}</span>)</div></div>
-    <b style="color:var(--gold);font-size:18px;white-space:nowrap">${Math.round(h.weight*100)} %</b></div>`).join('')}
+    <div style="text-align:right;white-space:nowrap"><b style="color:var(--gold);font-size:18px">${Math.round(h.weight*100)} %</b><div class="cf-amt" data-w="${h.weight}" style="font-size:15px;font-weight:800;margin-top:2px">${Math.round(10000*h.weight).toLocaleString('es-ES')} €</div></div></div>`).join('')}
   <h4 style="margin:16px 0 8px">Reparto mes a mes (por cada 10.000 €)</h4>
   ${Object.keys(years).sort().reverse().map(y=>`<details ${y===String(new Date().getFullYear())?'open':''} style="margin:6px 0"><summary style="cursor:pointer;font-weight:800;font-size:15px;padding:8px 0">${y}: ${eur(years[y]*0.81)} repartidos (neto) ▾</summary>
    ${cf.months.filter(m=>m.month.startsWith(y)).map(m=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:14px"><span style="color:var(--muted)">${m.month.slice(5,7)}/${y}</span><b class="pos">${eur(m.dividends*0.81)}</b></div>`).join('')}</details>`).join('')}
@@ -738,12 +746,16 @@ function modelPanel(){
    <div style="display:grid;grid-template-columns:1.2fr 1fr .8fr 1fr .8fr;gap:6px;padding:11px 12px;border-top:1px solid var(--line);font-size:15px;text-align:right;align-items:center"><b style="text-align:left">Media anual</b><b class="${cls(Math.pow(1+acc('return'),1/yrs.length)-1)}">${fmt(Math.pow(1+acc('return'),1/yrs.length)-1)}</b><span style="color:var(--muted)">${fmtPlain(av('vol'))}</span><b class="${cls(Math.pow(1+acc('benchmark_return'),1/yrs.length)-1)}">${fmt(Math.pow(1+acc('benchmark_return'),1/yrs.length)-1)}</b><span style="color:var(--muted)">${fmtPlain(av('benchmark_vol'))}</span></div>`})()}
   </div>
   <p style="color:var(--muted);font-size:12px;margin:6px 2px 0">Volatilidad del acumulado: media de los años mostrados.</p>`:''}
+  <p style="font-size:13.5px;margin:12px 0 0"><b>Próxima revisión: ${(()=>{const n=new Date();const qs=[0,3,6,9].map(m=>new Date(n.getFullYear(),m,1));let q=qs.find(d=>d>n)||new Date(n.getFullYear()+1,0,1);return q.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})})()}</b> <span style="color:var(--muted)">(revisión trimestral: régimen y fondos de cada hueco)</span></p>
+  <div id="modelChange"></div>
   <p style="font-size:13.5px;margin:12px 0 0"><b>Régimen actual: ${mp.regime==='defensivo'?'🛡 defensivo':'🚀 ofensivo'}</b> <span style="color:var(--muted)">${mp.signals&&mp.signals.length?'— señales activas: '+esc(mp.signals.join('; ')):'— sin señales macro de riesgo en la última revisión mensual'}</span></p>
   <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 0">${esc(mp.rule)}</p>
   ${mp.rotations.length?`<p style="font-size:13px;margin:10px 0 0"><b>Rotaciones este año:</b></p>${mp.rotations.map(r=>`<div style="font-size:13px;color:var(--muted);margin-top:4px">${r.date} · ${esc(r.slot)}: sale ${esc(r.out)}, entra ${esc(r.in)}</div>`).join('')}`:'<p style="font-size:13px;color:var(--muted);margin:10px 0 0">Sin rotaciones todavía este año.</p>'}
  </div>`;
 }
 
+function checkModelChange(){try{const mp=DATA.model_portfolio;if(!mp)return;const cur=mp.regime+'|'+mp.holdings.map(h=>h.isin+':'+h.weight).join(',');const prev=localStorage.getItem('modelState');localStorage.setItem('modelState',cur);const el=document.getElementById('modelChange');if(el&&prev&&prev!==cur){el.innerHTML='<div style="background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.5);border-radius:12px;padding:11px 13px;margin-top:10px;font-size:13.5px"><b>⚠ La cartera modelo ha cambiado</b> desde tu última visita: revisa régimen, fondos y pesos antes de comprar.</div>';}}catch(e){}}
+function updateCfAmounts(monthly10k){const v=parseFloat((document.getElementById('cfAmount')||{}).value)||0;document.querySelectorAll('.cf-amt').forEach(el=>{el.textContent=Math.round(v*parseFloat(el.dataset.w)).toLocaleString('es-ES')+' €';});const m=document.getElementById('cfMonthly');if(m)m.textContent=Math.round(monthly10k*v/10000).toLocaleString('es-ES')+' €/mes netos';}
 function updateModelAmounts(){const v=parseFloat((document.getElementById('modelAmount')||{}).value)||0;document.querySelectorAll('.model-amt').forEach(el=>{el.textContent=Math.round(v*parseFloat(el.dataset.w)).toLocaleString('es-ES')+' €';});}
 function downloadModelPdf(){
  const mp=DATA.model_portfolio; if(!mp) return;
@@ -846,6 +858,7 @@ function showDetail(key){
   <div class="kpi"><span>Comisiones (TER)</span><b>${p.ter.toLocaleString('es-ES')} %</b></div>
  </div>
  <p style="color:var(--muted);line-height:1.65;margin:0">${esc(p.why)}</p>
+ ${(()=>{const mp=DATA.model_portfolio;if(!mp)return '';const aum={'IE00BYX5NX33':'≈2.700 M€','LU0996177134':'grande','IE00BP3QZB59':'≈6.000 M€','DE000A0S9GB0':'≈19.600 M€','IE00BD1F4L37':'≈2.500 M$','IE00BM67HT60':'≈5.800 M$','GB00BJYDH287':'≈986 M$','IE000CA5OU41':'≈2.013 M€'}[p.isin];return `<div class="vsmed" id="vsModel"><span>Este año: <b>${fmt(m.ytd)}</b> · cartera modelo <b>${fmt(mp.return_ytd)}</b></span><span>Volatilidad 1 año: <b>${fmtPlain(m.vol1)}</b> · cartera modelo <b>${fmtPlain(mp.vol)}</b></span>${aum?`<span>Patrimonio: <b>${aum}</b> (dato dic-2026)</span>`:''}</div>`})()}
  <div class="kpis">
   <div class="kpi"><span>Este año (YTD)</span><b class="${cls(m.ytd)}">${fmt(m.ytd)}</b></div>
   <div class="kpi"><span>Últimos 12 meses</span><b class="${cls(m.r1)}">${fmt(m.r1)}</b></div>
