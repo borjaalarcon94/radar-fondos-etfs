@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797510188">
+<meta name="build" content="1797510395">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -569,7 +569,7 @@ function render(){
  s.oninput=()=>{query=s.value.trim();const pos=s.selectionStart;render();
   const n=$('search');n.focus();n.setSelectionRange(pos,pos);};
 }
-function setFilter(name){const cur=eval(name);fAcc=fTer=fVol=fBest=showModel=showCash=false;if(!cur)eval(name+'=true');render();}
+function setFilter(name){const cur=eval(name);fAcc=fTer=fVol=fBest=showModel=showCash=false;if(!cur)eval(name+'=true');render();if(showModel||showCash)requestAnimationFrame(()=>document.querySelector('.panel')?.scrollIntoView({behavior:'auto',block:'start'}));}
 function pillClick(id){
  const t=TYPES.find(x=>x.id===id);
  type=id;query='';openMenu='';showModel=false;showCash=false;fBest=false;
