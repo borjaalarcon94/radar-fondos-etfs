@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797526548">
+<meta name="build" content="1797526711">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -673,7 +673,7 @@ function openCompare(){
  d.showModal();
 }
 
-let showSimple=false;
+let showSimple=false;let showCompare=false;
 function simplePanel(){const mp=DATA.simple_portfolio;if(!mp||!showSimple)return '';
  const yrs=[...(mp.history||[]),{year:mp.since.slice(0,4)+' en curso',return:mp.return_ytd,vol:mp.vol,benchmark_return:mp.benchmark_return_ytd,benchmark_vol:mp.benchmark_vol}];
  return `<div class="panel" id="simplePanel" style="margin-bottom:14px;border-color:rgba(74,168,255,.45)">
