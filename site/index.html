@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797515192">
+<meta name="build" content="1797515801">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -695,7 +695,7 @@ function downloadSimplePdf(){const mp=DATA.simple_portfolio;if(!mp)return;const 
 .pill.active{background:linear-gradient(180deg,#45dca6,#25a878);color:#05251a;border-color:transparent}
 .btn{border-radius:999px;font-weight:800}
 .btn.primary{background:linear-gradient(180deg,#45dca6,#25a878);color:#05251a;border-color:transparent}
-</style></head><body><h1>Cartera simple (aportar y olvidar)</h1><p class="small">Radar de fondos y ETFs · Datos de ${new Date(DATA.updated_at).toLocaleDateString('es-ES')}</p><p>Solo 4 activos diversificados. Aportar cada mes en estos porcentajes y rebalancear una vez al año. Ejemplo con 10.000 € en la última columna.</p><h2>Qué comprar</h2><table><tr><th>#</th><th>Activo y función</th><th>ISIN</th><th style="text-align:right">Peso</th><th style="text-align:right">Con 10.000 €</th></tr>${rows}</table>${donutChart(mp.holdings,'Composición de la cartera')}<p class="small">Simulación, no recomendación. Rentabilidades pasadas no garantizan rentabilidades futuras.</p></body></html>`;const d=$('detail');d.innerHTML=`<div class="dlg" style="max-width:820px;width:96vw;padding:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)"><b>Cartera simple — ficha</b><span><button class="btn small" onclick="downloadModelFile()">⬇ Descargar ficha</button><button class="btn small" onclick="detail.close()">✕ Cerrar</button></span></div><iframe id="pdfFrame" title="Ficha simple" style="width:100%;height:76vh;border:0;background:#fff"></iframe></div>`;modelHtml=html;document.getElementById('pdfFrame').srcdoc=html;if(!d.open)d.showModal();}
+</style></head><body><h1>Cartera simple (aportar y olvidar)</h1><p class="small">Radar de fondos y ETFs · Datos de ${new Date(DATA.updated_at).toLocaleDateString('es-ES')}</p><p>Solo 4 activos diversificados. Aportar cada mes en estos porcentajes y rebalancear una vez al año. Ejemplo con 10.000 € en la última columna.</p><h2>Qué comprar</h2><table><tr><th>#</th><th>Activo y función</th><th>ISIN</th><th style="text-align:right">Peso</th><th style="text-align:right">Con 10.000 €</th></tr>${rows}</table>${donutChart(mp.holdings,'Composición de la cartera')}<p class="small">Simulación, no recomendación. Rentabilidades pasadas no garantizan rentabilidades futuras.</p></body></html>`;const d=$('detail');d.innerHTML=`<div class="dlg" style="max-width:1100px;width:98vw;padding:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)"><b>Cartera simple — ficha</b><span><button class="btn small" onclick="downloadModelFile()">⬇ Descargar ficha</button><button class="btn small" onclick="detail.close()">✕ Cerrar</button></span></div><iframe id="pdfFrame" title="Ficha simple" style="width:100%;height:88vh;border:0;background:#fff"></iframe></div>`;modelHtml=html;document.getElementById('pdfFrame').srcdoc=html;if(!d.open)d.showModal();}
 
 let showModel=false;let showCash=false;
 
@@ -851,7 +851,7 @@ function downloadCashPdf(){const cf=DATA.cashflow_portfolio;if(!cf)return;const 
 .pill.active{background:linear-gradient(180deg,#45dca6,#25a878);color:#05251a;border-color:transparent}
 .btn{border-radius:999px;font-weight:800}
 .btn.primary{background:linear-gradient(180deg,#45dca6,#25a878);color:#05251a;border-color:transparent}
-</style></head><body><h1>Cartera cash flow (reparto mensual)</h1><p class="small">Radar de fondos y ETFs · Datos de ${new Date(DATA.updated_at).toLocaleDateString('es-ES')} · Cifras netas tras 19 %</p><p>4 ETFs de reparto al 25 % cada uno. Reparto total desde ene-2025: <b>${eur(cf.total_dividends*0.81)}</b> netos por cada 10.000 €. Valor hoy de los ETFs: <b>${eur(cf.end_value)}</b>.</p><h2>Qué comprar</h2><table><tr><th>#</th><th>Activo</th><th>ISIN</th><th style="text-align:right">Peso</th><th style="text-align:right">Con 10.000 €</th></tr>${rows}</table>${donutChart(cf.holdings,'Composición de la cartera')}<p class="small">Simulación, no recomendación. El reparto no está garantizado y el valor de los ETFs sube o baja aparte.</p></body></html>`;const d=$('detail');d.innerHTML=`<div class="dlg" style="max-width:820px;width:96vw;padding:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)"><b>Cartera cash flow — ficha</b><span><button class="btn small" onclick="downloadModelFile()">⬇ Descargar ficha</button><button class="btn small" onclick="detail.close()">✕ Cerrar</button></span></div><iframe id="pdfFrame" title="Ficha cash flow" style="width:100%;height:76vh;border:0;background:#fff"></iframe></div>`;modelHtml=html;document.getElementById('pdfFrame').srcdoc=html;if(!d.open)d.showModal();}
+</style></head><body><h1>Cartera cash flow (reparto mensual)</h1><p class="small">Radar de fondos y ETFs · Datos de ${new Date(DATA.updated_at).toLocaleDateString('es-ES')} · Cifras netas tras 19 %</p><p>4 ETFs de reparto al 25 % cada uno. Reparto total desde ene-2025: <b>${eur(cf.total_dividends*0.81)}</b> netos por cada 10.000 €. Valor hoy de los ETFs: <b>${eur(cf.end_value)}</b>.</p><h2>Qué comprar</h2><table><tr><th>#</th><th>Activo</th><th>ISIN</th><th style="text-align:right">Peso</th><th style="text-align:right">Con 10.000 €</th></tr>${rows}</table>${donutChart(cf.holdings,'Composición de la cartera')}<p class="small">Simulación, no recomendación. El reparto no está garantizado y el valor de los ETFs sube o baja aparte.</p></body></html>`;const d=$('detail');d.innerHTML=`<div class="dlg" style="max-width:1100px;width:98vw;padding:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)"><b>Cartera cash flow — ficha</b><span><button class="btn small" onclick="downloadModelFile()">⬇ Descargar ficha</button><button class="btn small" onclick="detail.close()">✕ Cerrar</button></span></div><iframe id="pdfFrame" title="Ficha cash flow" style="width:100%;height:88vh;border:0;background:#fff"></iframe></div>`;modelHtml=html;document.getElementById('pdfFrame').srcdoc=html;if(!d.open)d.showModal();}
 
 function downloadModelPdf(){
  const mp=DATA.model_portfolio; if(!mp) return;
@@ -885,13 +885,13 @@ function downloadModelPdf(){
  <p class="note"><b>Importante:</b> es una simulación aplicando la regla actual, no una rentabilidad real ya obtenida ni una recomendación de inversión. Rentabilidades pasadas no garantizan rentabilidades futuras. En España, vender ETFs tributa por la ganancia; los fondos admiten traspaso sin tributar. Revisa la composición en la app antes de contratar, porque puede rotar en las revisiones trimestrales.</p>
  </body></html>`;
  const d=$('detail');
- d.innerHTML=`<div class="dlg" style="max-width:820px;width:96vw;padding:0;overflow:hidden">
+ d.innerHTML=`<div class="dlg" style="max-width:1100px;width:98vw;padding:0;overflow:hidden">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)">
    <b>Cartera modelo — ficha para guardar o compartir</b>
    <span><button class="btn small primary" onclick="shareModel()">📤 Compartir</button>
    <button class="btn small" onclick="downloadModelFile()">⬇ Descargar ficha</button>
    <button class="btn small" onclick="detail.close()">✕ Cerrar</button></span></div>
-  <iframe id="pdfFrame" title="Ficha cartera modelo" style="width:100%;height:76vh;border:0;background:#fff"></iframe></div>`;
+  <iframe id="pdfFrame" title="Ficha cartera modelo" style="width:100%;height:88vh;border:0;background:#fff"></iframe></div>`;
  modelHtml=html; const fr=document.getElementById('pdfFrame'); fr.srcdoc=html; if(!d.open)d.showModal();
 }
 
