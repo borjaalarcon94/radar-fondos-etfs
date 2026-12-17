@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897532769">
+<meta name="build" content="1897532770">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -326,6 +326,15 @@ img,svg{max-width:100%}
 </style><style id="comparefix">
 #comparePanel td:nth-child(2),#comparePanel td:nth-child(3),#comparePanel th{display:table-cell!important}
 @media(max-width:640px){#comparePanel table{font-size:12px}#comparePanel td,#comparePanel th{padding:6px 4px}}
+</style><style id="fundcmpmobile">
+@media(max-width:760px){
+ table.fundcmp{display:table;width:100%;table-layout:fixed;font-size:12px}
+ table.fundcmp thead{display:table-header-group}
+ table.fundcmp tbody{display:table-row-group}
+ table.fundcmp tbody tr{display:table-row;border:0;background:none}
+ table.fundcmp thead th,table.fundcmp tbody td{display:table-cell!important;padding:7px 5px;white-space:normal;overflow-wrap:break-word;vertical-align:top}
+ table.fundcmp tbody td:first-child{width:26%;padding-right:5px}
+}
 </style><style id="portfoliosvertical">
 @media(max-width:640px){.filters{flex-direction:column;align-items:stretch}.filters .fchip{width:100%;text-align:center;padding:14px;font-size:16px}.flabel{text-align:center}}
 </style></head>
@@ -668,7 +677,7 @@ function openCompare(){
  const d=$('detail');
  d.innerHTML=`<div class="dlg"><button class="close" onclick="detail.close()">✕</button>
  <h2>Comparador</h2>
- <table style="min-width:0"><thead><tr><th style="text-align:left"></th>
+ <table class="fundcmp" style="min-width:0"><thead><tr><th style="text-align:left"></th>
  ${cols.map((x,i)=>`<th style="text-align:left">${i===cols.length-1&&benchItem?'🌍 Índice mundial (referencia)':esc(x.p.name)}</th>`).join('')}</tr></thead>
  <tbody>${rows.map(r=>`<tr><td style="text-align:left;color:var(--muted)">${r[0]}</td>
  ${cols.map(x=>`<td style="text-align:left;font-weight:800">${r[1](x)}</td>`).join('')}</tr>`).join('')}
