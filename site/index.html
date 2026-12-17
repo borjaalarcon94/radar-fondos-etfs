@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897538639">
+<meta name="build" content="1897539032">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -764,7 +764,7 @@ function cashPanel(){
  const cyDiv=years[cy]||0, cyAvg=cyMonths.length?cyDiv/cyMonths.length:0;
  return `<div class="panel" id="cashPanel" style="margin-bottom:14px;border-color:rgba(245,197,66,.45)">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0 0 4px">Cartera cash flow (reparto mensual)</h3><button class="fchip" onclick="downloadCashPdf()">Descargar PDF</button></div>
-  <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px;line-height:1.55">Simulación: <b>10.000 €</b> invertidos el 1 de enero de 2025 en ETFs de opciones cubiertas y reparto, sin reinvertir los dividendos. El reparto se cobra en efectivo; el valor de los ETFs sube o baja aparte. No es una recomendación. Todas las cifras de reparto son netas, tras el 19 % del primer tramo del ahorro en España.</p>
+  <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px;line-height:1.55">Simulación: <b>10.000 €</b> desde el 1 de enero de 2025 (EUSD entra en septiembre de 2025, cuando empezó a cotizar) en ETFs de opciones cubiertas y reparto, sin reinvertir los dividendos. El reparto se cobra en efectivo; el valor de los ETFs sube o baja aparte. No es una recomendación. Todas las cifras de reparto son netas, tras el 19 % del primer tramo del ahorro en España.</p>
   <div class="kpis">
    <div class="kpi"><span>Sueldo medio mensual ${cy} (neto)</span><b class="pos cf-scale" data-base="${cyAvg*0.81}" data-suffix="/mes">${eur(cyAvg*0.81)}/mes</b></div>
    <div class="kpi"><span>Reparto en ${cy} (neto)</span><b class="pos"><span class="cf-scale" data-base="${cyDiv*0.81}">${eur(cyDiv*0.81)}</span> (${fmtPlain(cyDiv*0.81/cf.capital)})</b></div>
