@@ -379,6 +379,8 @@ def _pick_at(items, series_by_ticker, day, incumbent=None):
             score += 0.03
         # Emergentes: Borja descarta el Franklin por patrimonio minimo (11,6 M);
         # preferencia por el iShares Core MSCI EM IMI, grande y liquido.
+        if x["name"].startswith("iShares Bitcoin ETP"):
+            score += 0.05
         if x["name"].startswith("Franklin FTSE Emerging"):
             score -= 0.10
         if x["name"].startswith("iShares Core MSCI EM IMI"):
