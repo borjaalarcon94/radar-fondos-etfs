@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797512995">
+<meta name="build" content="1797513749">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -486,6 +486,7 @@ function render(){
   <button class="fchip ${fBest?'on':''}" onclick="setFilter('fBest')">🏆 Nº1 de cada categoría</button>
   <button class="fchip ${showModel?'on':''}" onclick="setFilter('showModel')">🧺 Cartera modelo</button>
   <button class="fchip ${showCash?'on':''}" onclick="setFilter('showCash')">💶 Cartera cash flow</button>
+  <button class="fchip ${showSimple?'on':''}" onclick="setFilter('showSimple')">🌱 Cartera simple</button>
   <button class="fchip" onclick="exportCSV()">⬇ Exportar CSV</button>
   ${(fAcc||fTer||fVol||fBest)?`<span style="color:var(--muted);font-size:13px">${rows.length} productos</span>`:''}
  </div>
@@ -498,7 +499,7 @@ function render(){
   ${compare.length<2?'<span style="color:var(--muted)">elige otro fondo con ⚖</span>':
    '<button class="btn small primary" onclick="openCompare()">Comparar</button>'}
   <button class="btn small" onclick="compare=[];render()">Limpiar</button></div>`:''}
- ${modelPanel()}${cashPanel()}${setTimeout(checkModelChange,0),''}
+ ${modelPanel()}${cashPanel()}${simplePanel()}${setTimeout(checkModelChange,0),''}
  ${!query?`<div class="movers"><div class="mtitle">⚡ Lo que más se ha movido esta semana</div>
   <div class="mrow">${weeklyMovers().map(({c,p})=>`<button class="mover" onclick="showDetail('${c.id}|${p.ticker}')">
    <span class="mname">${esc(p.name)}</span>
@@ -569,14 +570,14 @@ function render(){
  s.oninput=()=>{query=s.value.trim();const pos=s.selectionStart;render();
   const n=$('search');n.focus();n.setSelectionRange(pos,pos);};
 }
-function setFilter(name){const state={fAcc,fTer,fVol,fBest,showModel,showCash};const cur=state[name];fAcc=fTer=fVol=fBest=showModel=showCash=false;if(!cur){if(name==='fAcc')fAcc=true;else if(name==='fTer')fTer=true;else if(name==='fVol')fVol=true;else if(name==='fBest')fBest=true;else if(name==='showModel')showModel=true;else if(name==='showCash')showCash=true;}render();if(showModel||showCash)requestAnimationFrame(()=>document.getElementById(showModel?'modelPanel':'cashPanel')?.scrollIntoView({block:'start'}));}
+function setFilter(name){const state={fAcc,fTer,fVol,fBest,showModel,showCash,showSimple};const cur=state[name];fAcc=fTer=fVol=fBest=showModel=showCash=showSimple=false;if(!cur){if(name==='fAcc')fAcc=true;else if(name==='fTer')fTer=true;else if(name==='fVol')fVol=true;else if(name==='fBest')fBest=true;else if(name==='showModel')showModel=true;else if(name==='showCash')showCash=true;else if(name==='showSimple')showSimple=true;}render();if(showModel||showCash||showSimple)requestAnimationFrame(()=>document.getElementById(showModel?'modelPanel':showCash?'cashPanel':'simplePanel')?.scrollIntoView({block:'start'}));}
 function pillClick(id){
  const t=TYPES.find(x=>x.id===id);
- type=id;query='';openMenu='';showModel=false;showCash=false;fBest=false;
+ type=id;query='';openMenu='';showModel=false;showCash=false;showSimple=false;fBest=false;
  const vis=t.cats.filter(c=>!prefs.hiddenCats.includes(c[0]));
  if(vis.length)catId=vis[0][0];
  render();scrollToTable();}
-function pickCat(id,cid){type=id;catId=cid;query='';openMenu='';showModel=false;showCash=false;fBest=false;render();scrollToTable();}
+function pickCat(id,cid){type=id;catId=cid;query='';openMenu='';showModel=false;showCash=false;showSimple=false;fBest=false;render();scrollToTable();}
 function scrollToTable(){if(document.activeElement)document.activeElement.blur();requestAnimationFrame(()=>{document.querySelector('.crumb')?.scrollIntoView({behavior:'auto',block:'start'});});}
 document.addEventListener('click',e=>{if(openMenu&&!e.target.closest('.pillwrap')){openMenu='';render();}});
 function moveItem(arr,i,dir){const j=i+dir;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];}
@@ -640,6 +641,40 @@ function openCompare(){
  </div>`;
  d.showModal();
 }
+
+let showSimple=false;
+function simplePanel(){const mp=DATA.simple_portfolio;if(!mp||!showSimple)return '';
+ const yrs=[...(mp.history||[]),{year:mp.since.slice(0,4)+' en curso',return:mp.return_ytd,vol:mp.vol,benchmark_return:mp.benchmark_return_ytd,benchmark_vol:mp.benchmark_vol}];
+ return `<div class="panel" id="simplePanel" style="margin-bottom:14px;border-color:rgba(74,168,255,.45)">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Cartera simple (aportar y olvidar)</h3><button class="fchip" onclick="downloadSimplePdf()">⬇ Descargar PDF</button></div>
+ <p style="color:var(--muted);font-size:13.5px;margin:8px 0 12px;line-height:1.55">Solo 4 activos diversificados para quien no tiene mucha idea: bolsa de todo el mundo, emergentes, oro y un poco de bitcoin. Pesos fijos, sin régimen ni rotaciones complicadas: aportar cada mes en estos porcentajes y rebalancear una vez al año. Simulación, no recomendación.</p>
+ <div class="kpis">
+  <div class="kpi"><span>Rentabilidad este año</span><b class="${cls(mp.return_ytd)}">${fmt(mp.return_ytd)}</b></div>
+  <div class="kpi"><span>Renta variable mundial</span><b class="${cls(mp.benchmark_return_ytd)}">${fmt(mp.benchmark_return_ytd)}</b></div>
+  <div class="kpi"><span>Volatilidad</span><b>${fmtPlain(mp.vol)}</b></div>
+  <div class="kpi"><span>Peor caída este año</span><b class="neg">${fmt(mp.maxdd)}</b></div>
+ </div>
+ <div style="background:rgba(74,168,255,.07);border:1px solid rgba(74,168,255,.35);border-radius:12px;padding:13px;margin:14px 0 4px">
+  <b style="font-size:15px">💶 ¿Cuánto quieres aportar al mes?</b>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:9px"><input id="simpleAmount" type="number" inputmode="decimal" min="0" step="50" value="500" oninput="updateSimpleAmounts()" style="flex:1;min-width:0;height:48px;font-size:17px;font-weight:700;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#111);color:var(--text,#fff)"><b style="font-size:17px">€/mes</b></div>
+  <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Debajo de cada activo verás cuánto meter de tu aportación mensual.</p>
+ </div>
+ <h4 style="margin:16px 0 8px">Los 4 activos</h4>
+ ${mp.holdings.map((h,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px">
+  <div style="flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:rgba(74,168,255,.16);color:#4aa8ff;font-weight:900;display:flex;align-items:center;justify-content:center">${i+1}</div>
+  <div style="flex:1;min-width:0"><b style="line-height:1.3">${esc(h.name)}</b>
+  <div style="color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.4">${esc(h.role)}</div>
+  <div style="margin-top:5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:12px;font-weight:900;padding:3px 10px;border-radius:999px;${(h.type||'').startsWith('Fondo')?'background:rgba(62,207,154,.20);color:var(--green)':'background:rgba(240,180,80,.20);color:#f0b450'}">${esc((h.type||'').toUpperCase())}</span><span style="color:var(--muted);font-size:12.5px;font-family:monospace">ISIN ${esc(h.isin)}</span>${marketHint(h)?`<span style="color:var(--muted);font-size:12.5px">${marketHint(h)}</span>`:''}</div></div>
+  <div style="text-align:right;white-space:nowrap"><b style="color:#4aa8ff;font-size:18px">${Math.round(h.weight*100)} %</b><div class="simple-amt" data-w="${h.weight}" style="font-size:15px;font-weight:800;margin-top:2px">${Math.round(500*h.weight).toLocaleString('es-ES')} €/mes</div></div></div>`).join('')}
+ ${donutChart(mp.holdings,'Composición de la cartera')}
+ <h4 style="margin:16px 0 8px">Historial año a año (misma regla)</h4>
+ <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden">
+ ${yrs.map(y=>`<div style="display:grid;grid-template-columns:1.2fr 1fr .8fr 1fr .8fr;gap:6px;padding:9px 12px;border-top:1px solid var(--line);font-size:14px;text-align:right"><b style="text-align:left">${y.year}</b><b class="${cls(y.return)}">${fmt(y.return)}</b><span style="color:var(--muted)">${fmtPlain(y.vol)}</span><b class="${cls(y.benchmark_return)}">${fmt(y.benchmark_return)}</b><span style="color:var(--muted)">${fmtPlain(y.benchmark_vol)}</span></div>`).join('')}
+ </div>
+ <p style="color:var(--muted);font-size:12.5px;margin:8px 2px 0">Columnas: año, cartera, volatilidad, mundial, volatilidad.</p>
+ </div>`;}
+function updateSimpleAmounts(){const v=parseFloat((document.getElementById('simpleAmount')||{}).value)||0;document.querySelectorAll('.simple-amt').forEach(el=>{el.textContent=Math.round(v*parseFloat(el.dataset.w)).toLocaleString('es-ES')+' €/mes';});}
+function downloadSimplePdf(){const mp=DATA.simple_portfolio;if(!mp)return;const rows=mp.holdings.map((h,i)=>`<tr><td>${i+1}</td><td><b>${esc(h.name)}</b><br><span style="color:#555;font-size:12px">${esc(h.type||'')} · ${esc(h.role)}${marketHint(h)?' · '+marketHint(h):''}</span></td><td style="font-family:monospace">${esc(h.isin)}</td><td style="text-align:right"><b>${Math.round(h.weight*100)} %</b></td><td style="text-align:right">${(10000*h.weight).toLocaleString('es-ES')} €</td></tr>`).join('');const html=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cartera simple</title><style>body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#16202a;max-width:760px;margin:32px auto;padding:0 20px;line-height:1.55}h1{font-size:24px}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:#666;font-size:12px;text-transform:uppercase;padding:8px;border-bottom:2px solid #4aa8ff}td{padding:9px 8px;border-bottom:1px solid #e3e8ee;vertical-align:top}.small{color:#666;font-size:12.5px}@media(max-width:640px){body{padding:0 12px}table{font-size:12.5px;table-layout:fixed}th,td{padding:7px 4px;word-break:break-word}}</style></head><body><h1>Cartera simple (aportar y olvidar)</h1><p class="small">Radar de fondos y ETFs · Datos de ${new Date(DATA.updated_at).toLocaleDateString('es-ES')}</p><p>Solo 4 activos diversificados. Aportar cada mes en estos porcentajes y rebalancear una vez al año. Ejemplo con 10.000 € en la última columna.</p><h2>Qué comprar</h2><table><tr><th>#</th><th>Activo y función</th><th>ISIN</th><th style="text-align:right">Peso</th><th style="text-align:right">Con 10.000 €</th></tr>${rows}</table>${donutChart(mp.holdings,'Composición de la cartera')}<p class="small">Simulación, no recomendación. Rentabilidades pasadas no garantizan rentabilidades futuras.</p></body></html>`;const d=$('detail');d.innerHTML=`<div class="dlg" style="max-width:820px;width:96vw;padding:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)"><b>Cartera simple — ficha</b><span><button class="btn small" onclick="downloadModelFile()">⬇ Descargar ficha</button><button class="btn small" onclick="detail.close()">✕ Cerrar</button></span></div><iframe id="pdfFrame" title="Ficha simple" style="width:100%;height:76vh;border:0;background:#fff"></iframe></div>`;modelHtml=html;document.getElementById('pdfFrame').srcdoc=html;if(!d.open)d.showModal();}
 
 let showModel=false;let showCash=false;
 

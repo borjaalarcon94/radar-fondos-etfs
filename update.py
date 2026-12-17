@@ -429,13 +429,19 @@ def _pick_contrarian(items, series_by_ticker, day):
             best, best_score = x, score
     return best or (items[0] if items else None)
 
-def model_portfolio(categories, series_by_ticker, macro=None):
+SIMPLE_SLOTS = [
+    ("nucleo_global_desarrollado", 0.60, "Bolsa mundial desarrollada: el motor"),
+    ("rv_emergentes", 0.10, "Emergentes: China, India, Taiwán y demás"),
+    ("oro_fisico", 0.20, "Oro físico: refugio cuando la bolsa cae"),
+    ("cripto_bitcoin", 0.10, "Bitcoin: la parte pequeña y arriesgada"),
+]
+def model_portfolio(categories, series_by_ticker, macro=None, slots=None, fixed=False):
     today = max(d for s in series_by_ticker.values() for d, _ in s[-1:])
-    current = _model_year(categories, series_by_ticker, today.year, today, macro)
+    current = _model_year(categories, series_by_ticker, today.year, today, macro, slots, fixed)
     history = []
     for y in range(today.year - 4, today.year):
         try:
-            past = _model_year(categories, series_by_ticker, y, dt.date(y, 12, 31), macro)
+            past = _model_year(categories, series_by_ticker, y, dt.date(y, 12, 31), macro, slots, fixed)
             history.append({"year": y, "return": past["return_ytd"],
                             "benchmark_return": past["benchmark_return_ytd"],
                             "vol": past["vol"], "benchmark_vol": past["benchmark_vol"], "maxdd": past["maxdd"], "benchmark_maxdd": past["benchmark_maxdd"], "contributions": past["contributions"], "_curve": past["curve"], "_bench_curve": past["benchmark_curve"]})
@@ -485,7 +491,8 @@ def model_portfolio(categories, series_by_ticker, macro=None):
     current["history"]=history
     return current
 
-def _model_year(categories, series_by_ticker, year, today, macro=None):
+def _model_year(categories, series_by_ticker, year, today, macro=None, slots=None, fixed=False):
+    slots = slots or MODEL_SLOTS
     by_id = {c["id"]: c for c in categories}
     year_start = dt.date(year, 1, 1)
     quarters = [dt.date(year, m, 1) for m in (1, 4, 7, 10) if dt.date(year, m, 1) <= today]
@@ -526,14 +533,14 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
             if dxy and dxy6 and dxy / dxy6 - 1 > 0.05:
                 signals.append("dólar fortaleciéndose (liquidez más escasa)")
         regime = "defensivo" if signals else "alcista"
-        weights = {cid: w for cid, w, role in MODEL_SLOTS}
-        if regime == "defensivo":
+        weights = {cid: w for cid, w, role in slots}
+        if regime == "defensivo" and not fixed:
             weights = {"nucleo_global_desarrollado": 0.35, "rv_emergentes": 0.05, "value_global": 0.10,
                        "tecnologia_global": 0.10, "oro_fisico": 0.25,
                        "calidad_empresarial": 0.10,
                        "cripto_bitcoin": 0.05}
         picks = []
-        for cid, w0, role in MODEL_SLOTS:
+        for cid, w0, role in slots:
             w = weights[cid]
             if cid == "satelite_contrario":
                 items = []
@@ -812,6 +819,7 @@ def build_payload(previous=None):
         "errors": errors,
         "model_portfolio": model_portfolio(categories, series_by_ticker, macro_series),
         "cashflow_portfolio": cashflow_portfolio(raw_by_symbol, fx),
+        "simple_portfolio": model_portfolio(categories, series_by_ticker, macro_series, SIMPLE_SLOTS, fixed=True),
         "categories": categories,
     }
     return payload
