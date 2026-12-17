@@ -565,6 +565,10 @@ def _model_year(categories, series_by_ticker, year, today, macro=None):
                 # Cobas (4% el primer ano, clases por antiguedad) y Azvalor
                 # Internacional ES0112611001 (3% si sale antes de un ano y
                 # minimo inicial de 5.000 euros).
+                if cid == "calidad_empresarial":
+                    # Calidad mundial, no solo EEUU (Borja, 2026-12-17):
+                    # simulado mejor acumulado y menos concentracion USA.
+                    acc = [x for x in acc if "USA" not in x.get("name","")]
                 acc = [x for x in acc if "Cobas" not in x.get("name","")
                        and x.get("isin") != "ES0112611001"] or acc
                 pick = _pick_at(acc or items, series_by_ticker, qstart, prev_pick.get(cid))
