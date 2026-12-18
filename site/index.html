@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897616354">
+<meta name="build" content="1897617354">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -348,9 +348,9 @@ img,svg{max-width:100%}
 <main class="wrap">
 <section class="panel" id="app"><div class="empty">Cargando el ranking…</div></section>
 <section class="method">
-<h2>Cómo se calcula el ranking</h2>
+<details><summary style="cursor:pointer"><h2 style="display:inline">Cómo se calcula el ranking</h2> <span style="color:var(--muted);font-size:13px">(toca para ver)</span></summary>
 <p>Cada fondo se compara solo con los de su categoría, con una fórmula adaptada a cada tipo de activo. La nota, de 0 a 100, combina <b>rentabilidad a largo plazo</b> (10 años cuando hay al menos 8 de historial; si no, 5 o 3), <b>constancia</b>, <b>riesgo</b> (volatilidad, caída máxima y peor año de los últimos 5 años), <b>comisiones</b> y <b>calidad práctica</b>. El peso de cada factor cambia según la familia: en indexados, materias primas y cripto mandan más las comisiones, porque el activo subyacente es el mismo; en gestión activa y mixtos, la constancia y la caída; en monetarios, no perder; en dividendos, el reparto anual pesa 36 puntos junto a rentabilidad total y riesgo. Sin premio al momento reciente. En categorías con pocos candidatos la nota se modera, y con menos de 5 años de historial es provisional (con menos de 1 año, el producto queda fuera). Las rentabilidades a 3, 5 y 10 años de la tabla son anualizadas: lo que habría ganado de media cada año.</p>
-<p id="source"></p>
+<p id="source"></p></details>
 <p><b>Antes de contratar:</b> verifica en MyInvestor que el producto sigue disponible, su clase exacta, comisión total, mínimo y documento de datos fundamentales. Las rentabilidades pasadas no garantizan rentabilidades futuras.</p>
 </section>
 <footer>Radar informativo con un universo curado de fondos y ETFs UCITS · Rentabilidades en euros.<br>No es una recomendación de inversión.</footer>
@@ -692,7 +692,7 @@ function simplePanel(){const mp=DATA.simple_portfolio;if(!mp||!showSimple)return
  const yrs=[...(mp.history||[]),{year:mp.since.slice(0,4)+' en curso',return:mp.return_ytd,vol:mp.vol,benchmark_return:mp.benchmark_return_ytd,benchmark_vol:mp.benchmark_vol}];
  return `<div class="panel" id="simplePanel" style="margin-bottom:14px;border-color:rgba(74,168,255,.45)">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Cartera simple (aportar y olvidar)</h3><button class="fchip" onclick="downloadSimplePdf()">Descargar PDF</button></div>
- <p style="color:var(--muted);font-size:13.5px;margin:8px 0 12px;line-height:1.55">Solo 4 activos diversificados para quien no tiene mucha idea: bolsa de todo el mundo, emergentes, oro y un poco de bitcoin. Pesos fijos, sin régimen ni rotaciones complicadas: aportar cada mes en estos porcentajes y rebalancear una vez al año. Simulación, no recomendación.</p>
+ <details style="margin:8px 0 12px"><summary style="cursor:pointer;font-weight:700;font-size:13.5px">Qué es esta cartera (toca para ver)</summary><p style="color:var(--muted);font-size:13.5px;margin:8px 0 0;line-height:1.55">Solo 4 activos diversificados para quien no tiene mucha idea: bolsa de todo el mundo, emergentes, oro y un poco de bitcoin. Pesos fijos, sin régimen ni rotaciones complicadas: aportar cada mes en estos porcentajes y rebalancear una vez al año. Simulación, no recomendación.</p></details>
  <p style="font-weight:800;margin:0 0 6px">Cartera</p>
  <div class="kpis">
   <div class="kpi"><span>Rentabilidad este año</span><b class="${cls(mp.return_ytd)}">${fmt(mp.return_ytd)}</b></div>
@@ -770,7 +770,7 @@ function cashPanel(){
  const cyDiv=years[cy]||0, cyAvg=cyMonths.length?cyDiv/cyMonths.length:0;
  return `<div class="panel" id="cashPanel" style="margin-bottom:14px;border-color:rgba(245,197,66,.45)">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0 0 4px">Cartera cash flow (reparto mensual)</h3><button class="fchip" onclick="downloadCashPdf()">Descargar PDF</button></div>
-  <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px;line-height:1.55">Simulación: <b>10.000 €</b> desde el 1 de enero de 2025 (EUSD entra en septiembre de 2025, cuando empezó a cotizar) en ETFs de opciones cubiertas y reparto, sin reinvertir los dividendos. El reparto se cobra en efectivo; el valor de los ETFs sube o baja aparte. No es una recomendación. Todas las cifras de reparto son netas, tras el 19 % del primer tramo del ahorro en España.</p>
+  <details style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:700;font-size:13.5px">Cómo funciona esta cartera (toca para ver)</summary><p style="color:var(--muted);font-size:13.5px;margin:8px 0 0;line-height:1.55">Simulación: <b>10.000 €</b> desde el 1 de enero de 2025 (EUSD entra en septiembre de 2025, cuando empezó a cotizar) en ETFs de opciones cubiertas y reparto, sin reinvertir los dividendos. El reparto se cobra en efectivo; el valor de los ETFs sube o baja aparte. No es una recomendación. Todas las cifras de reparto son netas, tras el 19 % del primer tramo del ahorro en España.</p></details>
   <div class="kpis">
    <div class="kpi"><span>Sueldo medio mensual ${cy} (neto)</span><b class="pos cf-scale" data-base="${cyAvg*0.81}" data-suffix="/mes">${eur(cyAvg*0.81)}/mes</b></div>
    <div class="kpi"><span>Reparto en ${cy} (neto)</span><b class="pos"><span class="cf-scale" data-base="${cyDiv*0.81}">${eur(cyDiv*0.81)}</span> (${fmtPlain(cyDiv*0.81/cf.capital)})</b></div>
@@ -802,8 +802,9 @@ function cashPanel(){
     <div style="text-align:right;white-space:nowrap"><b style="color:var(--gold);font-size:18px">${Math.round(h.weight*100)} %</b><div class="cf-amt" data-w="${h.weight}" style="font-size:15px;font-weight:800;margin-top:2px">${Math.round(10000*h.weight).toLocaleString('es-ES')} €</div></div></div>`).join('')}
   ${donutChart(cf.holdings,'Composición de la cartera')}
   <h4 style="margin:16px 0 8px">Reparto mes a mes</h4>
-  <div id="cfChart" style="display:flex;align-items:flex-end;gap:3px;height:90px;margin:6px 0 2px">${(()=>{const ms=cf.months.slice(-12);const mx=Math.max(...ms.map(m=>m.dividends),1);return ms.map(m=>`<div title="${m.month}: ${Math.round(m.dividends*0.81)} € netos" style="flex:1;background:linear-gradient(180deg,#f5c542,#d99a16);border-radius:4px 4px 0 0;height:${Math.max(4,Math.round(m.dividends/mx*90))}px"></div>`).join('');})()}</div>
-  <div style="display:flex;gap:3px;color:var(--muted);font-size:10px">${cf.months.slice(-12).map(m=>`<span style="flex:1;text-align:center">${m.month.slice(5,7)}</span>`).join('')}</div>
+  <div id="cfChart" style="display:flex;align-items:flex-end;gap:3px;height:118px;margin:6px 0 2px">${(()=>{const ms=cf.months.slice(-12);const mx=Math.max(...ms.map(m=>m.dividends),1);return ms.map(m=>`<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><span class="cf-scale" data-base="${m.dividends*0.81}" style="font-size:9.5px;font-weight:700;color:var(--muted);white-space:nowrap;margin-bottom:3px">${Math.round(m.dividends*0.81)} €</span><div title="${m.month}: ${Math.round(m.dividends*0.81)} € netos" style="width:100%;background:linear-gradient(180deg,#f5c542,#d99a16);border-radius:4px 4px 0 0;height:${Math.max(4,Math.round(m.dividends/mx*86))}px"></div></div>`).join('');})()}</div>
+  <div style="display:flex;gap:3px;color:var(--muted);font-size:10px">${cf.months.slice(-12).map(m=>`<span style="flex:1;text-align:center">${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][+m.month.slice(5,7)-1]}</span>`).join('')}</div>
+  ${cf.months.length&&cf.months[cf.months.length-1].month===new Date().toISOString().slice(0,7)?'<p style="color:var(--muted);font-size:12px;margin:5px 0 0">El último mes está en curso: aún pueden faltar repartos, por eso su barra puede salir más baja.</p>':''}
   ${Object.keys(years).sort().reverse().map(y=>`<details style="margin:6px 0"><summary style="cursor:pointer;font-weight:800;font-size:15px;padding:8px 0">${y}: <span class="cf-scale" data-base="${years[y]*0.81}">${eur(years[y]*0.81)}</span> repartidos (neto) ▾</summary>
    ${cf.months.filter(m=>m.month.startsWith(y)).map(m=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:14px"><span style="color:var(--muted)">${m.month.slice(5,7)}/${y}</span><b class="pos cf-scale" data-base="${m.dividends*0.81}">${eur(m.dividends*0.81)}</b></div>`).join('')}</details>`).join('')}
  </div>`;
@@ -838,7 +839,7 @@ function modelPanel(){
  return `<div class="panel" style="margin-bottom:14px;border-color:rgba(62,207,154,.45)">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Cartera modelo diversificada</h3><button class="fchip" onclick="downloadModelPdf()">Descargar PDF</button></div>
   <div id="modelChange"></div>
-  <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px;line-height:1.55">${mp.holdings.length} fondos de la propia app que se compensan entre sí. Objetivo: superar al índice mundial controlando la volatilidad y la caída máxima, adaptándose al entorno macro. Es una simulación aplicando la regla actual desde el 1 de enero de ${mp.since.slice(0,4)}, no una rentabilidad real ya obtenida ni una recomendación. Con 10.000 € serían <b>${Math.round(10000*(1+mp.return_ytd)).toLocaleString('es-ES')} €</b> hoy (${mp.return_ytd>=0?'+':''}${Math.round(10000*mp.return_ytd).toLocaleString('es-ES')} €), frente a ${Math.round(10000*(1+mp.benchmark_return_ytd)).toLocaleString('es-ES')} € del índice mundial.</p>
+  <details style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:700;font-size:13.5px">Qué es esta cartera (toca para ver)</summary><p style="color:var(--muted);font-size:13.5px;margin:8px 0 0;line-height:1.55">${mp.holdings.length} fondos de la propia app que se compensan entre sí. Objetivo: superar al índice mundial controlando la volatilidad y la caída máxima, adaptándose al entorno macro. Es una simulación aplicando la regla actual desde el 1 de enero de ${mp.since.slice(0,4)}, no una rentabilidad real ya obtenida ni una recomendación. Con 10.000 € serían <b>${Math.round(10000*(1+mp.return_ytd)).toLocaleString('es-ES')} €</b> hoy (${mp.return_ytd>=0?'+':''}${Math.round(10000*mp.return_ytd).toLocaleString('es-ES')} €), frente a ${Math.round(10000*(1+mp.benchmark_return_ytd)).toLocaleString('es-ES')} € del índice mundial.</p></details>
   <p style="font-weight:800;margin:0 0 6px">Cartera</p>
   <div class="kpis">
    <div class="kpi"><span>Rentabilidad este año</span><b class="${cls(mp.return_ytd)}">${fmt(mp.return_ytd)}</b></div>
@@ -901,7 +902,7 @@ function modelPanel(){
       ['Ventanas de 3 años ganando al índice',mp.metrics.rolling3_win==null?'—':Math.round(mp.metrics.rolling3_win*100)+' %','—']]
      .map(r=>`<div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;padding:9px 12px;border-top:1px solid var(--line);font-size:13.5px;text-align:right;align-items:center"><span style="text-align:left">${r[0]}</span><b>${r[1]}</b><span style="color:var(--muted)">${r[2]}</span></div>`).join('')}
   </div>
-  <p style="color:var(--muted);font-size:12px;margin:6px 2px 0">Sharpe y Sortino: cuanto más altos, mejor rentabilidad por el riesgo asumido. No hay CAGR a 10 años porque esta regla solo se puede simular desde ${mp.metrics.since_year} con datos fiables de todos los activos.</p>`:''}
+  <details style="margin:6px 2px 0"><summary style="cursor:pointer;font-size:12.5px;font-weight:700">Qué significan Sharpe y Sortino (toca para ver)</summary><p style="color:var(--muted);font-size:12px;margin:6px 0 0">Sharpe y Sortino: cuanto más altos, mejor rentabilidad por el riesgo asumido. No hay CAGR a 10 años porque esta regla solo se puede simular desde ${mp.metrics.since_year} con datos fiables de todos los activos.</p></details>`:''}
   <p style="font-size:13.5px;margin:12px 0 0"><b>Próxima revisión: ${(()=>{const n=new Date();const qs=[0,3,6,9].map(m=>new Date(n.getFullYear(),m,1));let q=qs.find(d=>d>n)||new Date(n.getFullYear()+1,0,1);return q.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})})()}</b> <span style="color:var(--muted)">(revisión trimestral: régimen y fondos de cada hueco)</span></p>
   <p style="font-size:13.5px;margin:12px 0 0"><b>Régimen actual: ${mp.regime==='defensivo'?'🛡 defensivo':'🚀 ofensivo'}</b> <span style="color:var(--muted)">${mp.signals&&mp.signals.length?'— señales activas: '+esc(mp.signals.join('; ')):'— sin señales macro de riesgo en la última revisión mensual'}</span></p>
   <details style="margin:8px 0 0"><summary style="cursor:pointer;font-weight:700;font-size:13.5px">Cómo se gestiona (toca para ver)</summary><p style="color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 0">${esc(mp.rule)}</p></details>
