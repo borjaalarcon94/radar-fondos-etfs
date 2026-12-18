@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897613046">
+<meta name="build" content="1897613337">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -996,7 +996,7 @@ img,svg{max-width:100%}
  <h2>Cómo se gestiona</h2>
  <p>${esc(mp.rule)}</p>
  <h2>Historial año a año (misma regla)</h2>
- <table style="table-layout:fixed;width:100%"><tr><th rowspan="2" style="width:22%">Año</th><th colspan="2" style="text-align:center;background:#e8f6ee;color:#146c43">🧺 TU CARTERA</th><th colspan="2" style="text-align:center;background:#eef1f6;color:#445">🌍 ÍNDICE MUNDIAL</th></tr><tr><th style="background:#e8f6ee">Rentabilidad</th><th style="background:#e8f6ee">Volatilidad</th><th style="background:#eef1f6">Rentabilidad</th><th style="background:#eef1f6">Volatilidad</th></tr>${hist}
+ <table style="table-layout:fixed;width:100%"><tr><th rowspan="2" style="width:22%">Año</th><th colspan="2" style="text-align:center;background:#e8f6ee;color:#146c43">🧺 TU CARTERA</th><th colspan="2" style="text-align:center;background:#eef1f6;color:#445">🌍 ÍNDICE MUNDIAL</th></tr><tr><th style="background:#e8f6ee;font-size:11px">Rent.</th><th style="background:#e8f6ee;font-size:11px">Volat.</th><th style="background:#eef1f6;font-size:11px">Rent.</th><th style="background:#eef1f6;font-size:11px">Volat.</th></tr>${hist}
  <tr><td>${mp.since.slice(0,4)} (en curso)</td><td>${fmt(mp.return_ytd)}</td><td>${fmtPlain(mp.vol)}</td><td>${fmt(mp.benchmark_return_ytd)}</td><td>${fmtPlain(mp.benchmark_vol)}</td></tr>
  ${(()=>{const yrs=[...(mp.history||[]),{return:mp.return_ytd,benchmark_return:mp.benchmark_return_ytd,vol:mp.vol,benchmark_vol:mp.benchmark_vol}];const acc=k=>yrs.reduce((a,y)=>a*(1+y[k]),1)-1;const av=k=>yrs.reduce((a,y)=>a+(y[k]||0),0)/yrs.length;const ann=k=>Math.pow(1+acc(k),1/yrs.length)-1;return `<tr style="background:#eef7f1;font-weight:700"><td>Acumulado ${(mp.history&&mp.history[0])?mp.history[0].year:''}–hoy</td><td>${fmt(acc('return'))}</td><td>${fmtPlain(av('vol'))} media</td><td>${fmt(acc('benchmark_return'))}</td><td>${fmtPlain(av('benchmark_vol'))} media</td></tr><tr style="font-weight:700"><td>Media anual</td><td>${fmt(ann('return'))}</td><td>${fmtPlain(av('vol'))}</td><td>${fmt(ann('benchmark_return'))}</td><td>${fmtPlain(av('benchmark_vol'))}</td></tr>`})()}
  </table>
