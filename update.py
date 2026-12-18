@@ -338,8 +338,8 @@ DURATION_BY_TICKER = {"TR7A.DE": 4.4, "TRDX.DE": 7.6, "IS04.DE": 15.5}
 MODEL_SLOTS = [
     ("nucleo_global_desarrollado", 0.45, "Núcleo: renta variable mundial"),
     ("rv_emergentes", 0.05, "Emergentes: China, India y demás"),
-    ("value_global", 0.10, "Value: aguanta mejor las caídas"),
-    ("oro_fisico", 0.15, "Oro físico: refugio"),
+    ("value_global", 0.15, "Value: aguanta mejor las caídas"),
+    ("oro_fisico", 0.10, "Oro físico: refugio"),
     ("tecnologia_global", 0.15, "Tecnología global: acelerador"),
     ("cripto_bitcoin", 0.10, "Bitcoin: activo distinto"),
 ]
@@ -541,8 +541,8 @@ def _model_year(categories, series_by_ticker, year, today, macro=None, slots=Non
         regime = "defensivo" if signals else "alcista"
         weights = {cid: w for cid, w, role in slots}
         if regime == "defensivo" and not fixed:
-            weights = {"nucleo_global_desarrollado": 0.35, "rv_emergentes": 0.05, "value_global": 0.10,
-                       "tecnologia_global": 0.10, "oro_fisico": 0.30,
+            weights = {"nucleo_global_desarrollado": 0.35, "rv_emergentes": 0.05, "value_global": 0.15,
+                       "tecnologia_global": 0.10, "oro_fisico": 0.25,
                        "cripto_bitcoin": 0.10}
         picks = []
         for cid, w0, role in slots:
