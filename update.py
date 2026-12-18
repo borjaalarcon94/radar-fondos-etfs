@@ -339,10 +339,9 @@ MODEL_SLOTS = [
     ("nucleo_global_desarrollado", 0.45, "Núcleo: renta variable mundial"),
     ("rv_emergentes", 0.05, "Emergentes: China, India y demás"),
     ("value_global", 0.10, "Value: aguanta mejor las caídas"),
-    ("oro_fisico", 0.10, "Oro físico: refugio"),
-    ("calidad_empresarial", 0.10, "Calidad empresarial: empresas sólidas"),
+    ("oro_fisico", 0.15, "Oro físico: refugio"),
     ("tecnologia_global", 0.15, "Tecnología global: acelerador"),
-    ("cripto_bitcoin", 0.05, "Bitcoin: activo distinto, peso pequeño"),
+    ("cripto_bitcoin", 0.10, "Bitcoin: activo distinto"),
 ]
 
 def _price_at(series, day):
@@ -543,9 +542,8 @@ def _model_year(categories, series_by_ticker, year, today, macro=None, slots=Non
         weights = {cid: w for cid, w, role in slots}
         if regime == "defensivo" and not fixed:
             weights = {"nucleo_global_desarrollado": 0.35, "rv_emergentes": 0.05, "value_global": 0.10,
-                       "tecnologia_global": 0.10, "oro_fisico": 0.25,
-                       "calidad_empresarial": 0.10,
-                       "cripto_bitcoin": 0.05}
+                       "tecnologia_global": 0.10, "oro_fisico": 0.30,
+                       "cripto_bitcoin": 0.10}
         picks = []
         for cid, w0, role in slots:
             w = weights[cid]
