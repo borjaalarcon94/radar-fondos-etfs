@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897617597">
+<meta name="build" content="1897617896">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -280,6 +280,7 @@ dialog{box-shadow:0 36px 90px rgba(0,0,0,.65)}
 .vsmed{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .vsmed span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--muted)}
 .vsmed b{color:var(--text)}
+.fchip{line-height:1.25;padding:10px 14px} .panel{margin-top:14px} details summary{padding:6px 0}
 </style>
 <style id="polish">
 *{scroll-behavior:auto!important}
@@ -513,8 +514,8 @@ function render(){
  document.head.appendChild(st);
  $('app').innerHTML=`
  <div style="display:flex;gap:8px;margin:0 0 14px">
-  <button class="fchip ${mainTab==='carteras'?'on':''}" style="flex:1;height:48px;font-size:16px" onclick="mainTab='carteras';render()">🧺 Carteras</button>
-  <button class="fchip ${mainTab==='buscador'?'on':''}" style="flex:1;height:48px;font-size:16px" onclick="mainTab='buscador';render()">🔎 Buscador de fondos</button>
+  <button class="fchip ${mainTab==='carteras'?'on':''}" style="flex:1;height:48px;font-size:15px;white-space:nowrap" onclick="mainTab='carteras';render()">🧺 Carteras</button>
+  <button class="fchip ${mainTab==='buscador'?'on':''}" style="flex:1;height:48px;font-size:15px;white-space:nowrap" onclick="mainTab='buscador';render()">🔎 Buscador</button>
  </div>
  ${mainTab==='buscador'?`<div class="controls">
   <div><label>Ordenar por</label><div class="sortrow">
