@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897619000">
+<meta name="build" content="1897621405">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -540,7 +540,7 @@ function render(){
  document.head.appendChild(st);
  $('app').innerHTML=`
  <div style="display:flex;gap:8px;margin:0 0 14px">
-  <button class="fchip ${mainTab==='carteras'?'on':''}" style="flex:1;height:48px;font-size:15px;white-space:nowrap" onclick="mainTab='carteras';render()">🧺 Carteras</button>
+  <button class="fchip ${mainTab==='carteras'?'on':''}" style="flex:1;height:48px;font-size:15px;white-space:nowrap" onclick="mainTab='carteras';render()">Carteras</button>
   <button class="fchip ${mainTab==='buscador'?'on':''}" style="flex:1;height:48px;font-size:15px;white-space:nowrap" onclick="mainTab='buscador';render()">🔎 Buscador</button>
  </div>
  ${mainTab==='buscador'?`<div class="controls">
@@ -1031,7 +1031,7 @@ img,svg{max-width:100%}
  <h2>Cómo se gestiona</h2>
  <p>${esc(mp.rule)}</p>
  <h2>Historial año a año (misma regla)</h2>
- <table style="table-layout:fixed;width:100%"><colgroup><col style="width:22%"><col style="width:20%"><col style="width:19%"><col style="width:20%"><col style="width:19%"></colgroup><tr><th rowspan="2">Año</th><th colspan="2" style="text-align:center;background:#e8f6ee;color:#146c43;font-size:13px;white-space:normal;line-height:1.25">🧺 TU CARTERA</th><th colspan="2" style="text-align:center;background:#eef1f6;color:#445;font-size:13px;white-space:normal;line-height:1.25">🌍 ÍNDICE MUNDIAL</th></tr><tr><th style="background:#e8f6ee;font-size:11px">Rent.</th><th style="background:#e8f6ee;font-size:11px">Volat.</th><th style="background:#eef1f6;font-size:11px">Rent.</th><th style="background:#eef1f6;font-size:11px">Volat.</th></tr>${hist}
+ <table style="table-layout:fixed;width:100%"><colgroup><col style="width:22%"><col style="width:20%"><col style="width:19%"><col style="width:20%"><col style="width:19%"></colgroup><tr><th rowspan="2">Año</th><th colspan="2" style="text-align:center;background:#e8f6ee;color:#146c43;font-size:13px;white-space:normal;line-height:1.25">TU CARTERA</th><th colspan="2" style="text-align:center;background:#eef1f6;color:#445;font-size:13px;white-space:normal;line-height:1.25">🌍 ÍNDICE MUNDIAL</th></tr><tr><th style="background:#e8f6ee;font-size:11px">Rent.</th><th style="background:#e8f6ee;font-size:11px">Volat.</th><th style="background:#eef1f6;font-size:11px">Rent.</th><th style="background:#eef1f6;font-size:11px">Volat.</th></tr>${hist}
  <tr><td>${mp.since.slice(0,4)} (en curso)</td><td>${fmt(mp.return_ytd)}</td><td>${fmtPlain(mp.vol)}</td><td>${fmt(mp.benchmark_return_ytd)}</td><td>${fmtPlain(mp.benchmark_vol)}</td></tr>
  ${(()=>{const yrs=[...(mp.history||[]),{return:mp.return_ytd,benchmark_return:mp.benchmark_return_ytd,vol:mp.vol,benchmark_vol:mp.benchmark_vol}];const acc=k=>yrs.reduce((a,y)=>a*(1+y[k]),1)-1;const av=k=>yrs.reduce((a,y)=>a+(y[k]||0),0)/yrs.length;const ann=k=>Math.pow(1+acc(k),1/yrs.length)-1;return `<tr style="background:#eef7f1;font-weight:700"><td>Acumulado ${(mp.history&&mp.history[0])?mp.history[0].year:''}–hoy</td><td>${fmt(acc('return'))}</td><td>${fmtPlain(av('vol'))} media</td><td>${fmt(acc('benchmark_return'))}</td><td>${fmtPlain(av('benchmark_vol'))} media</td></tr><tr style="font-weight:700"><td>Media anual</td><td>${fmt(ann('return'))}</td><td>${fmtPlain(av('vol'))}</td><td>${fmt(ann('benchmark_return'))}</td><td>${fmtPlain(av('benchmark_vol'))}</td></tr>`})()}
  </table>
