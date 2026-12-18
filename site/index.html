@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897617354">
+<meta name="build" content="1897617597">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -415,7 +415,7 @@ const TYPES=[
 ];
 let fAcc=false,fTer=false,fVol=false,fBest=false;
 let DATA=null,type='rv',catId='nucleo_global_desarrollado',sort='ranking',dir='desc',query='';
-let favorites=new Set(store.get('favs',[])),openMenu='',compare=[];
+let mainTab='carteras';let favorites=new Set(store.get('favs',[])),openMenu='',compare=[];
 const DEFAULT_HIDDEN_CATS=['nucleo_global_total','rv_espana','rv_japon','rv_china','rv_india',
  'semiconductores','ia_robotica','salud_eeuu','salud_europa','defensa','energia_eeuu','energia_europa','inmobiliario_europa','rv_small_europa','rv_small_emergentes','tecnologia_eeuu',
  'dividendos_europa','dividendos_emergentes','factores_valor_momentum',
@@ -512,7 +512,11 @@ function render(){
  st.textContent=prefs.hiddenCols.map(c=>`[data-col="${c}"]{display:none!important}`).join('');
  document.head.appendChild(st);
  $('app').innerHTML=`
- <div class="controls">
+ <div style="display:flex;gap:8px;margin:0 0 14px">
+  <button class="fchip ${mainTab==='carteras'?'on':''}" style="flex:1;height:48px;font-size:16px" onclick="mainTab='carteras';render()">🧺 Carteras</button>
+  <button class="fchip ${mainTab==='buscador'?'on':''}" style="flex:1;height:48px;font-size:16px" onclick="mainTab='buscador';render()">🔎 Buscador de fondos</button>
+ </div>
+ ${mainTab==='buscador'?`<div class="controls">
   <div><label>Ordenar por</label><div class="sortrow">
    <select id="sort">
     <option value="ranking">Ranking</option><option value="r5">Rentabilidad 5A</option>
@@ -524,8 +528,8 @@ function render(){
   </div></div>
   <div><label>Buscador de fondos</label>
    <input id="search" type="search" placeholder="Nombre o ISIN…" autocomplete="off" value="${esc(query)}"></div>
- </div>
- <div class="filters" style="margin-top:8px"><span class="flabel">Carteras</span>
+ </div>`:''}
+ ${mainTab==='carteras'?`<div class="filters" style="margin-top:8px"><span class="flabel">Carteras</span>
   <button class="fchip ${showModel?'on':''}" onclick="setFilter('showModel')">Cartera modelo</button>
   <button class="fchip ${showSimple?'on':''}" onclick="setFilter('showSimple')">Cartera simple</button>
   <button class="fchip ${showCash?'on':''}" onclick="setFilter('showCash')">Cartera cash flow</button>
@@ -541,8 +545,8 @@ function render(){
   ${compare.length<2?'<span style="color:var(--muted)">elige otro fondo con ⚖</span>':
    '<button class="btn small primary" onclick="openCompare()">Comparar</button>'}
   <button class="btn small" onclick="compare=[];render()">Limpiar</button></div>`:''}
- ${modelPanel()}${cashPanel()}${simplePanel()}${setTimeout(checkModelChange,0),''}
- ${!query?`<div class="movers"><div class="mtitle">Lo que más se ha movido esta semana</div>
+ ${modelPanel()}${cashPanel()}${simplePanel()}${setTimeout(checkModelChange,0),''}`:''}
+ ${mainTab==='buscador'?`${!query?`<div class="movers"><div class="mtitle">Lo que más se ha movido esta semana</div>
   <div class="mrow">${weeklyMovers().map(({c,p})=>`<button class="mover" onclick="showDetail('${c.id}|${p.ticker}')">
    <span class="mname">${esc(p.name)}</span>
    <span class="mmeta">${esc(c.title)} · <span class="mval ${cls(p.metrics.r7)}">${fmt(p.metrics.r7)}</span> en 7 días</span>
@@ -604,7 +608,8 @@ function render(){
    ?'Aún no tienes favoritos.<br>Toca la ☆ de cualquier fondo para guardarlo aquí.'
    :'Sin resultados para esa búsqueda.'}</div>`}</div>
  <p class="note">Rentabilidades a 3, 5 y 10 años anualizadas, en euros. La volatilidad es la general de los últimos 3 años.
- Toca un fondo para ver su ficha completa y la ☆ para guardarlo en favoritos: queda guardado en este navegador.</p>`;
+ Toca un fondo para ver su ficha completa y la ☆ para guardarlo en favoritos: queda guardado en este navegador.</p>`:''}`;
+ if(mainTab!=='buscador')return;
  $('sort').value=sort;$('dir').value=dir;
  $('sort').onchange=e=>{sort=e.target.value;render();};
  $('dir').onchange=e=>{dir=e.target.value;render();};
