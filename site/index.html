@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897617896">
+<meta name="build" content="1897619000">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -338,14 +338,40 @@ img,svg{max-width:100%}
 }
 </style><style id="portfoliosvertical">
 @media(max-width:640px){.filters{flex-direction:column;align-items:stretch}.filters .fchip{width:100%;text-align:center;padding:14px;font-size:16px}.flabel{text-align:center}}
+</style><style id="mobile-spacing">
+.updated{border-radius:14px;line-height:1.45;max-width:100%}
+@media(max-width:760px){
+ header{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+ .hero{align-items:flex-start;min-width:0}
+ .hero>div{min-width:0}
+ h1{overflow-wrap:break-word}
+ .updated{display:flex;margin-top:12px;padding:8px 12px;font-size:12px}
+ .updated .dot{flex:0 0 auto;margin-top:5px}
+ main{padding-top:10px}
+ #app.panel{padding:10px;margin-top:10px}
+ .panel .panel{padding:12px;border-radius:14px;margin-top:12px}
+ .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:0!important}
+ .filters .flabel{display:none}
+ .filters .fchip{width:auto;min-width:0;min-height:48px;padding:10px 8px;font-size:14.5px;line-height:1.2;white-space:normal;text-align:center}
+ .fchip{min-width:0}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .kpi{min-height:0;padding:11px 8px;min-width:0}
+ .kpi span{font-size:10.5px;overflow-wrap:break-word}
+ .kpi b{font-size:17px;overflow-wrap:anywhere}
+ .panel h3{font-size:19px;line-height:1.25;overflow-wrap:break-word}
+ details summary{line-height:1.4;padding:8px 0}
+ .types,.movers{padding:10px}
+ .dlg{padding:16px}
+ tbody td{min-width:0;overflow-wrap:break-word}
+}
 </style></head>
 <body>
 <header><div class="wrap"><div class="hero">
 <img src="icon.svg" alt="Icono del Radar de fondos y ETFs">
 <div><p class="eyebrow">Radar de inversión</p>
 <h1>Ranking de fondos y ETFs,<br><span class="grad">de mejor a peor.</span></h1>
-<span class="updated"><span class="dot"></span><span id="updated">Cargando datos…</span></span></div>
-</div></div></header>
+</div>
+</div><span class="updated"><span class="dot"></span><span id="updated">Cargando datos…</span></span></div></header>
 <main class="wrap">
 <section class="panel" id="app"><div class="empty">Cargando el ranking…</div></section>
 <section class="method">
