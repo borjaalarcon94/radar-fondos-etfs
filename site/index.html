@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797578892">
+<meta name="build" content="1797596970">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -831,16 +831,20 @@ function modelPanel(){
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Cartera modelo diversificada</h3><button class="fchip" onclick="downloadModelPdf()">Descargar PDF</button></div>
   <div id="modelChange"></div>
   <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px;line-height:1.55">${mp.holdings.length} fondos de la propia app que se compensan entre sí. Objetivo: superar al índice mundial controlando la volatilidad y la caída máxima, adaptándose al entorno macro. Es una simulación aplicando la regla actual desde el 1 de enero de ${mp.since.slice(0,4)}, no una rentabilidad real ya obtenida ni una recomendación. Con 10.000 € serían <b>${Math.round(10000*(1+mp.return_ytd)).toLocaleString('es-ES')} €</b> hoy (${mp.return_ytd>=0?'+':''}${Math.round(10000*mp.return_ytd).toLocaleString('es-ES')} €), frente a ${Math.round(10000*(1+mp.benchmark_return_ytd)).toLocaleString('es-ES')} € del índice mundial.</p>
+  <p style="font-weight:800;margin:0 0 6px">Cartera</p>
   <div class="kpis">
    <div class="kpi"><span>Rentabilidad este año</span><b class="${cls(mp.return_ytd)}">${fmt(mp.return_ytd)}</b></div>
-   <div class="kpi"><span>Renta variable mundial</span><b class="${cls(mp.benchmark_return_ytd)}">${fmt(mp.benchmark_return_ytd)}</b></div>
-   <div class="kpi"><span>Volatilidad cartera</span><b>${fmtPlain(mp.vol)}</b></div>
-   <div class="kpi"><span>Volatilidad mundial</span><b>${fmtPlain(mp.benchmark_vol)}</b></div>
-   <div class="kpi"><span>Peor caída cartera</span><b class="neg">${fmt(mp.maxdd)}</b></div>
-   <div class="kpi"><span>Peor caída mundial</span><b class="neg">${fmt(mp.benchmark_maxdd)}</b></div>
-   <div class="kpi"><span>Ganancia cartera este año (10.000 €)</span><b class="${cls(mp.return_ytd)}">${mp.return_ytd>=0?'+':''}${Math.round(10000*mp.return_ytd).toLocaleString('es-ES')} €</b></div>
+   <div class="kpi"><span>Volatilidad</span><b>${fmtPlain(mp.vol)}</b></div>
+   <div class="kpi"><span>Peor caída</span><b class="neg">${fmt(mp.maxdd)}</b></div>
+   <div class="kpi"><span>Ganancia este año (10.000 €)</span><b class="${cls(mp.return_ytd)}">${mp.return_ytd>=0?'+':''}${Math.round(10000*mp.return_ytd).toLocaleString('es-ES')} €</b></div>
    <div class="kpi"><span>Ganancia media al año (10.000 €)</span><b class="${cls(mp.metrics?mp.metrics.portfolio.cagr:0)}">+${Math.round(10000*(mp.metrics?mp.metrics.portfolio.cagr:0)).toLocaleString('es-ES')} €/año</b></div>
-   <div class="kpi"><span>Ganancia mundial este año (10.000 €)</span><b class="${cls(mp.benchmark_return_ytd)}">${mp.benchmark_return_ytd>=0?'+':''}${Math.round(10000*mp.benchmark_return_ytd).toLocaleString('es-ES')} €</b></div>
+  </div>
+  <p style="font-weight:800;margin:12px 0 6px">Índice mundial</p>
+  <div class="kpis">
+   <div class="kpi"><span>Rentabilidad este año</span><b class="${cls(mp.benchmark_return_ytd)}">${fmt(mp.benchmark_return_ytd)}</b></div>
+   <div class="kpi"><span>Volatilidad</span><b>${fmtPlain(mp.benchmark_vol)}</b></div>
+   <div class="kpi"><span>Peor caída</span><b class="neg">${fmt(mp.benchmark_maxdd)}</b></div>
+   <div class="kpi"><span>Ganancia este año (10.000 €)</span><b class="${cls(mp.benchmark_return_ytd)}">${mp.benchmark_return_ytd>=0?'+':''}${Math.round(10000*mp.benchmark_return_ytd).toLocaleString('es-ES')} €</b></div>
   </div>
   ${chart}
   <p style="font-size:12.5px;color:var(--muted);margin:6px 0 14px"><span style="color:#3ecf9a">━</span> Cartera modelo &nbsp; <span style="color:#8fa3b8">━</span> ${esc(mp.benchmark_name||'Renta variable mundial')} · rentabilidad acumulada desde el 1 de enero</p>
