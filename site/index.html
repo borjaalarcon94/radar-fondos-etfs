@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897615000">
+<meta name="build" content="1897616236">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -802,6 +802,8 @@ function cashPanel(){
     <div style="text-align:right;white-space:nowrap"><b style="color:var(--gold);font-size:18px">${Math.round(h.weight*100)} %</b><div class="cf-amt" data-w="${h.weight}" style="font-size:15px;font-weight:800;margin-top:2px">${Math.round(10000*h.weight).toLocaleString('es-ES')} €</div></div></div>`).join('')}
   ${donutChart(cf.holdings,'Composición de la cartera')}
   <h4 style="margin:16px 0 8px">Reparto mes a mes</h4>
+  <div id="cfChart" style="display:flex;align-items:flex-end;gap:3px;height:90px;margin:6px 0 2px">${(()=>{const ms=cf.months.slice(-12);const mx=Math.max(...ms.map(m=>m.dividends),1);return ms.map(m=>`<div title="${m.month}: ${Math.round(m.dividends*0.81)} € netos" style="flex:1;background:linear-gradient(180deg,#f5c542,#d99a16);border-radius:4px 4px 0 0;height:${Math.max(4,Math.round(m.dividends/mx*90))}px"></div>`).join('');})()}</div>
+  <div style="display:flex;gap:3px;color:var(--muted);font-size:10px">${cf.months.slice(-12).map(m=>`<span style="flex:1;text-align:center">${m.month.slice(5,7)}</span>`).join('')}</div>
   ${Object.keys(years).sort().reverse().map(y=>`<details style="margin:6px 0"><summary style="cursor:pointer;font-weight:800;font-size:15px;padding:8px 0">${y}: <span class="cf-scale" data-base="${years[y]*0.81}">${eur(years[y]*0.81)}</span> repartidos (neto) ▾</summary>
    ${cf.months.filter(m=>m.month.startsWith(y)).map(m=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:14px"><span style="color:var(--muted)">${m.month.slice(5,7)}/${y}</span><b class="pos cf-scale" data-base="${m.dividends*0.81}">${eur(m.dividends*0.81)}</b></div>`).join('')}</details>`).join('')}
  </div>`;
@@ -902,7 +904,7 @@ function modelPanel(){
   <p style="color:var(--muted);font-size:12px;margin:6px 2px 0">Sharpe y Sortino: cuanto más altos, mejor rentabilidad por el riesgo asumido. No hay CAGR a 10 años porque esta regla solo se puede simular desde ${mp.metrics.since_year} con datos fiables de todos los activos.</p>`:''}
   <p style="font-size:13.5px;margin:12px 0 0"><b>Próxima revisión: ${(()=>{const n=new Date();const qs=[0,3,6,9].map(m=>new Date(n.getFullYear(),m,1));let q=qs.find(d=>d>n)||new Date(n.getFullYear()+1,0,1);return q.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})})()}</b> <span style="color:var(--muted)">(revisión trimestral: régimen y fondos de cada hueco)</span></p>
   <p style="font-size:13.5px;margin:12px 0 0"><b>Régimen actual: ${mp.regime==='defensivo'?'🛡 defensivo':'🚀 ofensivo'}</b> <span style="color:var(--muted)">${mp.signals&&mp.signals.length?'— señales activas: '+esc(mp.signals.join('; ')):'— sin señales macro de riesgo en la última revisión mensual'}</span></p>
-  <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 0">${esc(mp.rule)}</p>
+  <details style="margin:8px 0 0"><summary style="cursor:pointer;font-weight:700;font-size:13.5px">Cómo se gestiona (toca para ver)</summary><p style="color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 0">${esc(mp.rule)}</p></details>
   ${mp.rotations.length?`<p style="font-size:13px;margin:10px 0 0"><b>Rotaciones este año:</b></p>${mp.rotations.map(r=>`<div style="font-size:13px;color:var(--muted);margin-top:4px">${r.date} · ${esc(r.slot)}: sale ${esc(r.out)}, entra ${esc(r.in)}</div>`).join('')}`:'<p style="font-size:13px;color:var(--muted);margin:10px 0 0">Sin rotaciones todavía este año.</p>'}
  </div>`;
 }
