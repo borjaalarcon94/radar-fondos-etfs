@@ -508,7 +508,7 @@ def _model_year(categories, series_by_ticker, year, today, macro=None, slots=Non
     value, bench_value = 100.0, 100.0
     curve, bench_curve = [], []
     bench_items = by_id.get("nucleo_global_desarrollado", {}).get("products", [])
-    bench = next((x for x in bench_items if x["ticker"] == "VGVF.DE"), bench_items[0] if bench_items else None)
+    bench = next((x for x in bench_items if x["isin"] == "IE00BYX5NX33"), bench_items[0] if bench_items else None)  # Fidelity MSCI World en euros, referencia pedida por Borja
     prev_pick = {}
     pick_since = {}
     for qi, qstart in enumerate(quarters):
