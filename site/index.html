@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1797597110">
+<meta name="build" content="1797597912">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -612,7 +612,7 @@ function render(){
  s.oninput=()=>{query=s.value.trim();const pos=s.selectionStart;render();
   const n=$('search');n.focus();n.setSelectionRange(pos,pos);};
 }
-function comparePanel(){const m=DATA.model_portfolio,si=DATA.simple_portfolio,cf=DATA.cashflow_portfolio;const acum=mp=>mp.history.reduce((a,y)=>a*(1+y.return),1)*(1+mp.return_ytd)-1;const row=(n,mp)=>`<tr><td><b>${n}</b></td><td data-label="Este año">${fmt(mp.return_ytd)}</td><td data-label="Acumulado 2022-hoy">${fmt(acum(mp))}</td><td data-label="Media anual">${fmt(mp.metrics.portfolio.cagr)}</td><td data-label="Volatilidad">${fmt(mp.vol)}</td><td data-label="Peor caída">${fmt(mp.metrics.portfolio.maxdd)}</td><td data-label="Activos">${mp.holdings.length}</td></tr>`;return `<section class="panel" id="comparePanel"><h2>Comparar carteras</h2><div class="tablewrap"><table class="cmp"><thead><tr><th>Cartera</th><th>Este año</th><th>Acumulado 2022-hoy</th><th>Media anual</th><th>Volatilidad</th><th>Peor caída</th><th>Activos</th></tr></thead><tbody>${row('Modelo',m)}${row('Simple',si)}<tr><td><b>Cash flow</b></td><td data-label="Reparto neto" colspan="4">Reparto neto desde ene-2025: ${Math.round(cf.total_dividends*0.81).toLocaleString('es-ES')} € por 10.000 €</td><td data-label="Peor caída">—</td><td data-label="Activos">4</td></tr></tbody></table></div><p class="hint">Modelo y simple simuladas desde 2022 con la regla actual. Cash flow reparte en efectivo; no es comparable en acumulado.</p></section>`;}
+function comparePanel(){const m=DATA.model_portfolio,si=DATA.simple_portfolio,cf=DATA.cashflow_portfolio;const acum=mp=>mp.history.reduce((a,y)=>a*(1+y.return),1)*(1+mp.return_ytd)-1;const row=(n,mp)=>`<tr><td><b>${n}</b></td><td data-label="Este año">${fmt(mp.return_ytd)}</td><td data-label="Acumulado 2022-hoy">${fmt(acum(mp))}</td><td data-label="Media anual">${fmt(mp.metrics.portfolio.cagr)} (${Math.round(10000*mp.metrics.portfolio.cagr).toLocaleString('es-ES')} €/año)</td><td data-label="Volatilidad">${fmt(mp.vol)}</td><td data-label="Peor caída">${fmt(mp.metrics.portfolio.maxdd)}</td><td data-label="Activos">${mp.holdings.length}</td></tr>`;return `<section class="panel" id="comparePanel"><h2>Comparar carteras</h2><div class="tablewrap"><table class="cmp"><thead><tr><th>Cartera</th><th>Este año</th><th>Acumulado 2022-hoy</th><th>Media anual</th><th>Volatilidad</th><th>Peor caída</th><th>Activos</th></tr></thead><tbody>${row('Modelo',m)}${row('Simple',si)}<tr><td><b>Cash flow</b></td><td data-label="Reparto neto" colspan="4">Reparto neto desde ene-2025: ${Math.round(cf.total_dividends*0.81).toLocaleString('es-ES')} € por 10.000 €</td><td data-label="Peor caída">—</td><td data-label="Activos">4</td></tr></tbody></table></div><p class="hint">Modelo y simple simuladas desde 2022 con la regla actual. Cash flow reparte en efectivo; no es comparable en acumulado.</p></section>`;}
 function setFilter(name){const state={fAcc,fTer,fVol,fBest,showModel,showCash,showSimple,showCompare};const cur=state[name];fAcc=fTer=fVol=fBest=showModel=showCash=showSimple=showCompare=false;if(!cur){if(name==='fAcc')fAcc=true;else if(name==='fTer')fTer=true;else if(name==='fVol')fVol=true;else if(name==='fBest')fBest=true;else if(name==='showModel')showModel=true;else if(name==='showCash')showCash=true;else if(name==='showSimple')showSimple=true;else if(name==='showCompare')showCompare=true;}render();if(showModel||showCash||showSimple)requestAnimationFrame(()=>document.getElementById(showModel?'modelPanel':showCash?'cashPanel':'simplePanel')?.scrollIntoView({block:'start'}));}
 function pillClick(id){
  const t=TYPES.find(x=>x.id===id);
@@ -693,11 +693,17 @@ function simplePanel(){const mp=DATA.simple_portfolio;if(!mp||!showSimple)return
  return `<div class="panel" id="simplePanel" style="margin-bottom:14px;border-color:rgba(74,168,255,.45)">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Cartera simple (aportar y olvidar)</h3><button class="fchip" onclick="downloadSimplePdf()">Descargar PDF</button></div>
  <p style="color:var(--muted);font-size:13.5px;margin:8px 0 12px;line-height:1.55">Solo 4 activos diversificados para quien no tiene mucha idea: bolsa de todo el mundo, emergentes, oro y un poco de bitcoin. Pesos fijos, sin régimen ni rotaciones complicadas: aportar cada mes en estos porcentajes y rebalancear una vez al año. Simulación, no recomendación.</p>
+ <p style="font-weight:800;margin:0 0 6px">Cartera</p>
  <div class="kpis">
   <div class="kpi"><span>Rentabilidad este año</span><b class="${cls(mp.return_ytd)}">${fmt(mp.return_ytd)}</b></div>
-  <div class="kpi"><span>Renta variable mundial</span><b class="${cls(mp.benchmark_return_ytd)}">${fmt(mp.benchmark_return_ytd)}</b></div>
   <div class="kpi"><span>Volatilidad</span><b>${fmtPlain(mp.vol)}</b></div>
   <div class="kpi"><span>Peor caída este año</span><b class="neg">${fmt(mp.maxdd)}</b></div>
+ </div>
+ <p style="font-weight:800;margin:12px 0 6px">Índice mundial</p>
+ <div class="kpis">
+  <div class="kpi"><span>Rentabilidad este año</span><b class="${cls(mp.benchmark_return_ytd)}">${fmt(mp.benchmark_return_ytd)}</b></div>
+  <div class="kpi"><span>Volatilidad</span><b>${fmtPlain(mp.benchmark_vol)}</b></div>
+  <div class="kpi"><span>Peor caída este año</span><b class="neg">${fmt(mp.benchmark_maxdd)}</b></div>
  </div>
  <div style="background:rgba(74,168,255,.07);border:1px solid rgba(74,168,255,.35);border-radius:12px;padding:13px;margin:14px 0 4px">
   <b style="font-size:15px">💶 ¿Cuánto quieres invertir?</b>
@@ -1068,6 +1074,7 @@ function showDetail(key){
  <p style="color:var(--faint);font-size:13px;margin:0">${esc(p.type)} · ${esc(p.distribution)} · <button class="copyisin" onclick="copyIsin('${p.isin}',this)" title="Copiar ISIN">${esc(p.isin)} ⧉</button> · ${esc(p.ticker)}${p.exchange?' · '+esc(p.exchange):''}${p.currency?' · '+esc(p.currency):''} · dato ${m.last_date}</p>
  <p style="color:var(--muted);font-size:13px;margin:6px 0 0">${p.type.startsWith('Fondo')?'Fondo de inversión: traspasable sin tributar en España. Se contrata en plataformas de fondos (p. ej. MyInvestor, Renta 4); mínimo según plataforma y clase.':'ETF/ETC cotizado: NO permite traspaso sin tributar en España. Se compra en un bróker desde 1 participación.'}</p>
  <div class="kpis">
+  <div class="kpi"><span>Posición en su categoría</span><b>nº ${p.rank} de ${c.candidates}</b></div>
   <div class="kpi"><span>Ranking</span><b>${p.score.toLocaleString('es-ES')} /100</b></div>
   <div class="kpi"><span>10 años, por año</span><b class="${cls(m.ann10)}">${fmt(m.ann10)}</b></div>
   <div class="kpi"><span>Volatilidad</span><b>${fmtPlain(m.vol3)}</b></div>
