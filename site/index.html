@@ -2,7 +2,26 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1897663958">
+<meta name="build" content="1897665000">
+<script>
+// Comprobación de versión independiente del script principal: si este
+// fallara o el acceso directo reanuda una copia antigua, la página se
+// actualiza sola sin borrar el acceso directo ni la caché a mano.
+(function(){var last=0;
+function check(){var now=Date.now();if(now-last<60000)return;last=now;
+ var mine=document.querySelector('meta[name="build"]').content;
+ fetch(location.pathname+'?check='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(html){
+  var m=html.match(/name="build" content="(\d+)"/);
+  if(!m||m[1]===mine)return;
+  try{if(sessionStorage.getItem('radar-updated-to')===m[1])return;
+      sessionStorage.setItem('radar-updated-to',m[1]);}catch(e){}
+  location.replace(location.pathname+'?v='+m[1]);
+ }).catch(function(){});}
+check();
+addEventListener('pageshow',check);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de fondos y ETFs</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -1157,20 +1176,8 @@ function showDetail(key){
  </div>`;
  d.showModal();
 }
-// Autocomprobación de versión: si el navegador sirve una copia antigua,
-// se recarga sola con la nueva. Así no hay que borrar caché a mano.
-// Se compara con la versión de esta misma página y se ejecuta tras cargar
-// los datos, para no interrumpir la carga ni entrar en bucle.
-async function checkVersion(){try{
- const mine=document.querySelector('meta[name="build"]')?.content;
- const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});
- const html=await r.text();
- const m=html.match(/name="build" content="(\d+)"/);
- const cur=new URLSearchParams(location.search).get('v');
- if(m&&mine&&m[1]!==mine&&cur!==m[1])location.replace(location.pathname+'?v='+m[1]);
-}catch(e){}}
 document.addEventListener('click',e=>{const d=$('detail');if(d&&d.open&&e.target===d)d.close();});
-load().catch(()=>$('app').innerHTML='<div class="empty">No se pudieron cargar los datos.<br><button class="btn" style="margin-top:14px" onclick="location.reload()">Reintentar</button></div>').then(checkVersion);
+load().catch(()=>$('app').innerHTML='<div class="empty">No se pudieron cargar los datos.<br><button class="btn" style="margin-top:14px" onclick="location.reload()">Reintentar</button></div>');
 </script>
 <button id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="display:none;position:fixed;right:16px;bottom:22px;z-index:50;width:48px;height:48px;border-radius:50%;border:1px solid #334;background:rgba(20,28,38,.92);color:#fff;font-size:20px">↑</button><script>addEventListener("scroll",()=>{var b=document.getElementById("topBtn");if(b)b.style.display=scrollY>700?"block":"none"});</script>
 </body>
