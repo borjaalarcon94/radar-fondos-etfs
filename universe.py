@@ -81,6 +81,12 @@ PRODUCTS = [
 ("semiconductores","VanEck Semiconductor Acc","VVSM.DE","IE00BMC38736",0.35,"ETF sectorial","Acumulación",5),
 ("ia_robotica","iShares Automation & Robotics Acc","RBOT.L","IE00BYZK4552",0.40,"ETF temático","Acumulación",4),
 ("ciberseguridad","L&G Cyber Security Acc","USPY.DE","IE00BYPLS672",0.69,"ETF temático","Acumulación",3),
+# Demografía, baterías/movilidad y cloud (añadidas 2026-12-26 a petición de Borja)
+("demografia_envejecimiento","iShares Ageing Population Acc","2B77.DE","IE00BYZK4669",0.40,"ETF temático","Acumulación",4),
+("baterias_movilidad","L&G Battery Value-Chain Acc","BATE.DE","IE00BF0M2Z96",0.49,"ETF temático","Acumulación",4),
+("baterias_movilidad","iShares Electric Vehicles and Driving Technology Acc","IEVD.DE","IE00BGL86Z12",0.40,"ETF temático","Acumulación",4),
+("cloud_computing","WisdomTree Cloud Computing Acc","WTEJ.DE","IE00BJGWQN72",0.40,"ETF temático","Acumulación",3),
+("cloud_computing","First Trust Cloud Computing Acc","SKYE.AS","IE00BFD2H405",0.60,"ETF temático","Acumulación",4),
 # Salud
 ("salud_eeuu","iShares S&P 500 Health Care Acc","QDVG.DE","IE00B43HR379",0.15,"ETF sectorial","Acumulación",5),
 ("salud_global","Xtrackers MSCI World Health Care 1C","XDWH.DE","IE00BM67HK77",0.25,"ETF sectorial","Acumulación",4),
@@ -404,6 +410,9 @@ CATEGORIES = {
 "tecnologia_eeuu":("Sectores y temas","Tecnología EE. UU.","Tecnológicas del S&P 500."),
 "ia_robotica":("Sectores y temas","Inteligencia artificial y robótica","IA, big data, automatización y robótica."),
 "ciberseguridad":("Sectores y temas","Ciberseguridad","Empresas de seguridad digital."),
+"demografia_envejecimiento":("Sectores y temas","Demografía y envejecimiento","Empresas que se benefician del envejecimiento de la población: salud, seguros, ahorro y consumo senior. Solo un ETF UCITS con patrimonio suficiente."),
+"baterias_movilidad":("Sectores y temas","Baterías y movilidad eléctrica","Cadena de valor de las baterías y vehículos eléctricos: mineras de litio, fabricantes de celdas y tecnología de conducción."),
+"cloud_computing":("Sectores y temas","Cloud computing","Software e infraestructura en la nube. Solapa con tecnología global, pero con foco propio en SaaS y servicios cloud."),
 "salud_eeuu":("Sectores y temas","Salud EE. UU.","Salud del S&P 500."),
 "salud_europa":("Sectores y temas","Salud Europa","Salud europea."),
 "energia_eeuu":("Sectores y temas","Energía EE. UU.","Energéticas e infraestructuras estadounidenses."),

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1798015106">
+<meta name="build" content="1798295912">
 <script>
 // Comprobación de versión independiente del script principal: si este
 // fallara o el acceso directo reanuda una copia antigua, la página se
@@ -425,6 +425,7 @@ const TYPES=[
   ['nasdaq_eeuu','Nasdaq 100'],['tecnologia_global','Tecnología Global'],
   ['tecnologia_eeuu','Tecnología EE. UU.'],['semiconductores','Semiconductores'],
   ['ia_robotica','IA y Robótica'],['ciberseguridad','Ciberseguridad'],
+  ['demografia_envejecimiento','Demografía y Envejecimiento'],['baterias_movilidad','Baterías y Movilidad Eléctrica'],['cloud_computing','Cloud Computing'],
   ['salud_global','Salud Global'],['biotecnologia','Biotecnología'],['salud_eeuu','Salud EE. UU.'],['salud_europa','Salud Europa'],
   ['defensa','Defensa'],['energia_global','Energía Global'],['energia_eeuu','Energía EE. UU.'],
   ['energia_europa','Energía Europa'],['inmobiliario_global','Inmobiliario Global'],
@@ -611,7 +612,7 @@ function render(){
    if(t.id!=='rv')return `<div class="subcats"><div class="sublabel">Subcategorías de <b>${t.label}</b></div><div class="catsrow">${vis.map(btn).join('')}</div></div>`;
    const G=[['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>Por región',['nucleo_global_desarrollado','nucleo_global_total','rv_eeuu','rv_europa','rv_emergentes','rv_espana','rv_japon','rv_china','rv_india','rv_small_global','rv_small_eeuu','rv_small_europa','rv_small_emergentes']],
             ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>Por estilo',['calidad_empresarial','value_global']],
-            ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>Temáticas y sectores',['nasdaq_eeuu','tecnologia_global','tecnologia_eeuu','semiconductores','ia_robotica','ciberseguridad','salud_global','biotecnologia','salud_eeuu','salud_europa','defensa','energia_global','energia_eeuu','energia_europa','inmobiliario_global','inmobiliario_europa','finanzas_global','finanzas_eeuu','industriales_global','industriales_eeuu','consumo_global','consumo_eeuu','utilities_global','utilities_eeuu']]];
+            ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>Temáticas y sectores',['nasdaq_eeuu','tecnologia_global','tecnologia_eeuu','semiconductores','ia_robotica','ciberseguridad','demografia_envejecimiento','baterias_movilidad','cloud_computing','salud_global','biotecnologia','salud_eeuu','salud_europa','defensa','energia_global','energia_eeuu','energia_europa','inmobiliario_global','inmobiliario_europa','finanzas_global','finanzas_eeuu','industriales_global','industriales_eeuu','consumo_global','consumo_eeuu','utilities_global','utilities_eeuu']]];
    const used=new Set(G.flatMap(g=>g[1]));
    const rest=vis.filter(c=>!used.has(c[0]));
    return `<div class="subcats"><div class="sublabel">Subcategorías de <b>${t.label}</b></div>`+
