@@ -447,6 +447,7 @@ AVAILABILITY = {
     # Confirmado por Borja en su app / tenencia
     "IE000KJPDY61": "Ambos",            # WINC: captura Borja (MyInvestor) + justETF Trade Republic
     "XS2434891219": "MyInvestor",       # Fidelity Physical Bitcoin: comprado por Borja en MyInvestor
+    "XS2852999775": "MyInvestor",       # GLDI: captura Borja 2026-12-27, MyInvestor LSE en USD, botón Comprar
     # justETF ES (plan de ahorro Trade Republic) y/o Rankia, dic-2026
     "IE00BYZK4669": "Trade Republic",   # iShares Ageing Population
     "IE00BF0M2Z96": "Trade Republic",   # L&G Battery Value-Chain
