@@ -683,7 +683,7 @@ def _eur_amount(raw, fx, day, amount):
     return amount * scale / rates[keys[i]] if i >= 0 else amount
 
 def cashflow_portfolio(raw_by_symbol, fx, start=dt.date(2025, 1, 1), capital=10000.0):
-    holdings, monthly = [], {}
+    holdings, monthly, positions = [], {}, []
     total_div = 0.0; end_value = 0.0
     for ticker, name, w in CASHFLOW_SLOTS:
         raw = raw_by_symbol.get(ticker)
@@ -705,6 +705,8 @@ def cashflow_portfolio(raw_by_symbol, fx, start=dt.date(2025, 1, 1), capital=100
             monthly.setdefault(d.strftime("%Y-%m"), 0.0)
             monthly[d.strftime("%Y-%m")] += amt
         h_div = sum(a for _, a in divs)
+        positions.append({"shares": shares, "eur": eur, "buy_day": buy_day,
+                          "weight": w, "divs": divs})
         last_day = closes[-1][0]; h_value = shares * eur[last_day]
         total_div += h_div; end_value += h_value
         meta = next((r for r in PRODUCTS if r[2] == ticker), None)
@@ -723,7 +725,35 @@ def cashflow_portfolio(raw_by_symbol, fx, start=dt.date(2025, 1, 1), capital=100
         m += 1
         if m > 12: m = 1; y += 1
     last12 = sum(x["dividends"] for x in months[-12:])
+    # Tabla anual: reparto neto, variacion del capital y rentabilidad total
+    # del ano (capital final + reparto neto del ano, sobre capital inicial
+    # del ano; repartos en efectivo sin reinvertir). Antes de que un ETF
+    # empiece a cotizar (EUSD, sep-2025) su peso cuenta como efectivo.
+    def capital_on(day):
+        total = 0.0
+        for pos in positions:
+            if day < pos["buy_day"]:
+                total += capital * pos["weight"]
+            else:
+                days = sorted(d for d in pos["eur"] if d <= day)
+                total += pos["shares"] * pos["eur"][days[-1]] if days else capital * pos["weight"]
+        return total
+    years = []
+    cap_start = capital
+    for y in range(start.year, today.year + 1):
+        cap_end = end_value if y == today.year else capital_on(dt.date(y, 12, 31))
+        div_y = sum(a for pos in positions for d, a in pos["divs"] if d.year == y)
+        net_y = div_y * 0.81
+        years.append({"year": y, "dividends": round(div_y, 2),
+                      "net_dividends": round(net_y, 2),
+                      "capital_start": round(cap_start, 2),
+                      "capital_end": round(cap_end, 2),
+                      "capital_change": round(cap_end - cap_start, 2),
+                      "capital_return": cap_end / cap_start - 1 if cap_start else 0,
+                      "total_return": (cap_end + net_y) / cap_start - 1 if cap_start else 0})
+        cap_start = cap_end
     return {"capital": capital, "since": start.isoformat(), "holdings": holdings,
+            "years": years,
             "months": months, "total_dividends": round(total_div, 2),
             "end_value": round(end_value, 2),
             "price_return": end_value / capital - 1,
