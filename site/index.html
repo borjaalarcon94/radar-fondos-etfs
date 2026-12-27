@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1798333450">
+<meta name="build" content="1798359284">
 <script>
 // Comprobación de versión independiente del script principal: si este
 // fallara o el acceso directo reanuda una copia antigua, la página se
@@ -789,8 +789,8 @@ function rebalanceBox(key,holdings,color){
   <label style="display:block;font-weight:700;font-size:13.5px;margin:12px 0 6px">¿Cuánto tienes ahora en cada posición? <span style="color:var(--muted);font-weight:400">(opcional)</span></label>
   ${holdings.map((h,i)=>`<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)">
     <div style="flex:1;min-width:0"><b style="font-size:13.5px;line-height:1.3">${esc(shortName(h))}</b> <span style="color:var(--muted);font-size:12px">objetivo ${Math.round(h.weight*100)} %</span></div>
-    <input class="rb-${key}-cur" data-w="${h.weight}" type="number" inputmode="decimal" min="0" step="50" placeholder="0" oninput="updateRebalance('${key}')" style="width:104px;flex:0 0 auto;height:42px;font-size:15px;font-weight:700;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#111);color:var(--text,#fff)">
-    <div style="text-align:right;white-space:nowrap;min-width:92px"><b class="rb-${key}-out" style="color:${color};font-size:15px"></b><div class="rb-${key}-pct" style="color:var(--muted);font-size:11.5px"></div></div>
+    <input class="rb-${key}-cur" data-w="${h.weight}" type="number" inputmode="decimal" min="0" step="50" placeholder="0" oninput="updateRebalance('${key}')" style="width:96px;flex:0 0 auto;height:42px;font-size:15px;font-weight:700;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#111);color:var(--text,#fff)">
+    <div style="text-align:right;flex:0 1 96px;min-width:80px"><b class="rb-${key}-out" style="color:${color};font-size:15px"></b><div class="rb-${key}-pct" style="color:var(--muted);font-size:11.5px"></div></div>
    </div>`).join('')}
   <p id="rb-${key}-note" style="color:var(--muted);font-size:12.5px;margin:9px 0 0;line-height:1.5"></p>
  </details>`;
@@ -816,7 +816,7 @@ function updateRebalance(key){
  let diff=Math.round(add)-rounded.reduce((a,b)=>a+b,0);
  if(rounded.length&&diff!==0){let mi=0;rounded.forEach((x,i)=>{if(x>rounded[mi])mi=i});rounded[mi]+=diff;}
  document.querySelectorAll('.rb-'+key+'-out').forEach((el,i)=>{el.textContent='+'+rounded[i].toLocaleString('es-ES')+' €';});
- document.querySelectorAll('.rb-'+key+'-pct').forEach((el,i)=>{const pctAdd=add>0?Math.round(rounded[i]/add*100):0;const after=curSum+add>0?Math.round((cur[i]+rounded[i])/(curSum+add)*1000)/10:null;el.textContent=pctAdd+' % de la aportación'+(curSum>0&&after!=null?' · quedaría al '+String(after).replace('.',',')+' %':'');});
+ document.querySelectorAll('.rb-'+key+'-pct').forEach((el,i)=>{const pctAdd=add>0?Math.round(rounded[i]/add*100):0;const after=curSum+add>0?Math.round((cur[i]+rounded[i])/(curSum+add)*1000)/10:null;el.innerHTML=pctAdd+' % de la aportación'+(curSum>0&&after!=null?'<br>quedaría al '+String(after).replace('.',',')+' %':'');});
  const note=document.getElementById('rb-'+key+'-note');
  if(note)note.textContent=curSum>0?('Tienes ahora '+Math.round(curSum).toLocaleString('es-ES')+' €; con la aportación serían '+Math.round(curSum+add).toLocaleString('es-ES')+' €. El dinero nuevo va primero a las posiciones que más se han quedado por debajo de su peso objetivo, sin vender nada.'):('Sin tu valor actual, el reparto sigue los pesos objetivo de la cartera. Rellena cuánto tienes en cada posición si quieres que corrija desviaciones.');
 }
