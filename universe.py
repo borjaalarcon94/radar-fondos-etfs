@@ -11,20 +11,18 @@ PRODUCTS = [
 ("nucleo_global_desarrollado","Xtrackers MSCI World 1C","XDWD.DE","IE00BJ0KDQ92",0.19,"ETF indexado","Acumulación",5),
 ("nucleo_global_desarrollado","HSBC MSCI World Acc","H4ZJ.DE","IE00B4X9L533",0.15,"ETF indexado","Acumulación",4),
 ("nucleo_global_desarrollado","Amundi MSCI World Acc","CW8.PA","LU1681043599",0.38,"ETF indexado","Acumulación",5),
-("nucleo_global_desarrollado","iShares Developed World Index Flex Acc","0P0000SWHK","IE00B62WCL09",0.12,"Fondo indexado","Acumulación",4),
 ("nucleo_global_desarrollado","UBS MSCI World Acc","WRDUSY.SW","IE00B7KQ7B66",0.10,"ETF indexado","Acumulación",4),
 ("nucleo_global_desarrollado","Invesco MSCI World Acc","SC0J.DE","IE00B60SX394",0.19,"ETF indexado","Acumulación",3),
 # Global con emergentes
 ("nucleo_global_total","SPDR MSCI ACWI Acc","SPYY.DE","IE00B44Z5B48",0.12,"ETF indexado","Acumulación",5),
-("nucleo_global_total","Vanguard FTSE All-World Acc","VWCE.DE","IE00BK5BQT80",0.22,"ETF indexado","Acumulación",5),
+("nucleo_global_total","Vanguard FTSE All-World Acc","VWCE.DE","IE00BK5BQT80",0.14,"ETF indexado","Acumulación",5),
 ("nucleo_global_total","iShares MSCI ACWI Acc","ISAC.L","IE00B6R52259",0.20,"ETF indexado","Acumulación",5),
 ("nucleo_global_total","Invesco FTSE All-World Acc","FWIA.DE","IE000716YHJ7",0.15,"ETF indexado","Acumulación",3),
 ("nucleo_global_total","Amundi MSCI ACWI Acc","ACWI.PA","LU1829220216",0.45,"ETF indexado","Acumulación",3),
 ("nucleo_global_total","UBS MSCI ACWI Acc","ACWIA.SW","IE00BYM11H29",0.21,"ETF indexado","Acumulación",3),
 ("nucleo_global_total","Xtrackers MSCI ACWI 1C","XMAW.DE","IE00BGHQ0G80",0.25,"ETF indexado","Acumulación",4),
 ("nucleo_global_total","SPDR MSCI ACWI IMI Acc","SPYI.DE","IE00B3YLTY66",0.17,"ETF indexado","Acumulación",4),
-("nucleo_global_total","L&G MSCI ACWI IMI Equity Index C EUR Acc","0P0001TKR2.F","IE000CA5OU41",0.11,"Fondo indexado","Acumulación",4),
-("nucleo_global_total","Vanguard FTSE All-World Dist","VWRL.AS","IE00B3RBWM25",0.22,"ETF indexado","Reparto",5),
+("nucleo_global_total","Vanguard FTSE All-World Dist","VWRL.AS","IE00B3RBWM25",0.14,"ETF indexado","Reparto",5),
 # EEUU
 ("rv_eeuu","Invesco S&P 500 Acc","SPXS.L","IE00B3YCGJ38",0.05,"ETF indexado","Acumulación",5),
 ("rv_eeuu","Vanguard S&P 500 Acc","VUAA.DE","IE00BFMXXD54",0.07,"ETF indexado","Acumulación",5),
@@ -63,7 +61,7 @@ PRODUCTS = [
 ("rv_small_eeuu","SPDR Russell 2000 Acc","ZPRR.DE","IE00BJ38QD84",0.30,"ETF indexado","Acumulación",4),
 ("rv_small_eeuu","iShares S&P SmallCap 600 Acc","IUS3.DE","IE00B2QWCY14",0.40,"ETF indexado","Acumulación",4),
 ("rv_small_eeuu","Xtrackers Russell 2000 1C","XRS2.DE","IE00BJZ2DC62",0.45,"ETF indexado","Acumulación",3),
-("rv_small_emergentes","iShares MSCI EM Small Cap Acc","IUS4.DE","IE00B3F81G20",0.74,"ETF indexado","Acumulación",3),
+("rv_small_emergentes","iShares MSCI EM Small Cap Dist","IUS4.DE","IE00B3F81G20",0.74,"ETF indexado","Reparto",3),
 ("rv_small_europa","SPDR MSCI Europe Small Cap Acc","ZPRX.DE","IE00BKWQ0M75",0.30,"ETF indexado","Acumulación",4),
 ("rv_small_europa","Xtrackers MSCI Europe Small Cap 1C","XXSC.DE","LU0322253906",0.30,"ETF indexado","Acumulación",3),
 ("rv_small_europa","Amundi MSCI EMU Small Cap Dist","MMS.PA","LU1598689153",0.40,"ETF indexado","Reparto",3),
@@ -123,12 +121,12 @@ PRODUCTS = [
 # Infraestructura e inmobiliario
 ("infraestructura_transicion","iShares Global Infrastructure Dist","INFR.L","IE00B1FZS467",0.65,"ETF sectorial","Reparto",4),
 ("inmobiliario_global","SPDR Dow Jones Global Real Estate Acc","ZPRG.DE","IE00BH4GR342",0.40,"ETF inmobiliario","Acumulación",4),
-("inmobiliario_global","iShares Developed Markets Property Yield Acc","IWDP.AS","IE00B1FZS350",0.59,"ETF inmobiliario","Acumulación",4),
+("inmobiliario_global","iShares Developed Markets Property Yield Dist","IWDP.AS","IE00B1FZS350",0.59,"ETF inmobiliario","Reparto",4),
 ("inmobiliario_europa","Amundi FTSE EPRA Europe Real Estate Acc","EPRA.PA","LU1681048812",0.24,"ETF inmobiliario","Acumulación",3),
-("inmobiliario_europa","iShares European Property Yield Acc","IPRP.AS","IE00B0M63284",0.40,"ETF inmobiliario","Acumulación",4),
+("inmobiliario_europa","iShares European Property Yield Dist","IPRP.AS","IE00B0M63284",0.40,"ETF inmobiliario","Reparto",4),
 ("inmobiliario_europa","Xtrackers FTSE Developed Europe Real Estate 1C","XDER.L","LU0489337690",0.33,"ETF inmobiliario","Acumulación",3),
 ("inmobiliario_europa","SPDR FTSE EPRA Europe ex UK Real Estate Acc","ZPRE.DE","IE00BSJCQV56",0.30,"ETF inmobiliario","Acumulación",3),
-("inmobiliario_global","VanEck Global Real Estate Acc","TRET.DE","NL0009690239",0.25,"ETF inmobiliario","Acumulación",3),
+("inmobiliario_global","VanEck Global Real Estate Dist","TRET.DE","NL0009690239",0.25,"ETF inmobiliario","Reparto",3),
 ("infraestructura_transicion","L&G Clean Water Acc","GLGG.L","IE00BK5BC891",0.49,"ETF temático","Acumulación",3),
 ("infraestructura_transicion","iShares Global Clean Energy Transition Dist","INRG.L","IE00B1XNHC34",0.65,"ETF temático","Reparto",4),
 # Dividendos global
@@ -189,7 +187,7 @@ PRODUCTS = [
 # Renta fija emergente e inflación
 ("rf_emergente_cubierta","Xtrackers USD Emerging Markets Bond EUR Hedged 1C","XEMB.DE","IE00BZ036H21",0.40,"ETF renta fija","Acumulación",3),
 ("rf_euro","Amundi Core Euro Government Bond Acc","EGOV.PA","LU1437018598",0.09,"ETF renta fija","Acumulación",2),
-("rf_inflacion","iShares Euro Inflation Linked Government Bond Acc","IBCI.DE","IE00B0M62X26",0.25,"ETF renta fija","Acumulación",5),
+("rf_inflacion","iShares Euro Inflation Linked Government Bond Acc","IBCI.DE","IE00B0M62X26",0.09,"ETF renta fija","Acumulación",5),
 ("rf_inflacion","Xtrackers Eurozone Inflation-Linked Bond 1C","XEIN.DE","LU0290358224",0.20,"ETF renta fija","Acumulación",4),
 ("rf_emergente","SPDR Bloomberg EM Local Bond Acc","SPF2.DE","IE00B4613386",0.55,"ETF renta fija","Acumulación",3),
 ("rf_emergente","iShares EM Local Government Bond Dist","IEML.L","IE00B5M4WH52",0.50,"ETF renta fija","Reparto",4),
@@ -205,6 +203,7 @@ PRODUCTS = [
 ("mixtos_dinamicos","Vanguard LifeStrategy 80% Equity Acc","V80A.DE","IE00BMVB5R75",0.25,"ETF mixto","Acumulación",5),
 ("mixtos_dinamicos","Xtrackers Portfolio 1C","XQUI.DE","LU0397221945",0.70,"ETF mixto","Acumulación",3),
 # Materias primas físicas
+("platino_fisico","iShares Physical Platinum ETC","SPLT.L","IE00B4LHWP62",0.20,"ETC físico","Acumulación",4),
 ("platino_fisico","WisdomTree Physical Platinum ETC","PHPT.MI","JE00B1VS2W53",0.49,"ETC físico","Acumulación",4),
 ("agricultura","iShares Agribusiness UCITS Acc","ISAG.L","IE00B6R52143",0.55,"ETF temático","Acumulación",4),
 ("oro_fisico","iShares Physical Gold ETC","EGLN.L","IE00B4ND3602",0.12,"ETC físico","Acumulación",5),
@@ -214,7 +213,7 @@ PRODUCTS = [
 ("plata_fisica","iShares Physical Silver ETC","ISLN.L","IE00B4NCWG09",0.20,"ETC físico","Acumulación",5),
 ("plata_fisica","WisdomTree Physical Silver ETC","PHAG.L","JE00B1VS3333",0.49,"ETC físico","Acumulación",4),
 ("petroleo_brent_wti","WisdomTree Brent Crude Oil ETC","BRNT.L","JE00B78CGV99",0.49,"ETC petróleo","Acumulación",3),
-("petroleo_brent_wti","WisdomTree WTI Crude Oil ETC","CRUD.L","JE00B78CGW07",0.49,"ETC petróleo","Acumulación",3),
+("petroleo_brent_wti","WisdomTree WTI Crude Oil ETC","CRUD.L","GB00B15KXV33",0.49,"ETC petróleo","Acumulación",3),
 # Gestión activa global
 ("gestion_activa_global","Azvalor Internacional FI (concentrado, ~40% energía)","0P00016YQ5.F","ES0112611001",1.88,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","Bestinver Internacional FI","0P00000P2J.F","ES0114673033",1.80,"Fondo activo","Acumulación",4),
@@ -225,8 +224,8 @@ PRODUCTS = [
 ("gestion_activa_global","Cobas Internacional FI C","0P00019W2R.F","ES0119199000",1.56,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","Robeco BP Global Premium Equities D EUR","LU0203975437.LU","LU0203975437",1.46,"Fondo activo","Acumulación",5),
 ("gestion_activa_global","MFS Meridian Global Equity A1 EUR","0P00001B5T.F","LU0094560744",1.92,"Fondo activo","Acumulación",5),
-("gestion_activa_tematica","Robeco Global Consumer Trends M2 EUR (temático)","0P0001BDCB.F","LU1831278729",1.46,"Fondo activo","Acumulación",4),
 ("gestion_activa_global","Comgest Growth World EUR Acc","0P0001965O.F","IE00BYYLQ421",0.98,"Fondo activo","Acumulación",5),
+("gestion_activa_tematica","Pictet Robotics P EUR Acc (temático)","0P00016XQW.F","LU1279334210",1.98,"Fondo activo temático","Acumulación",4),
 ("gestion_activa_tematica","Polar Capital Global Technology R EUR Acc (tecnología)","0P0001LT4H.F","IE00BM95B621",1.58,"Fondo activo temático","Acumulación",5),
 # Factores
 ("value_global","Xtrackers MSCI World Value 1C","XDEV.DE","IE00BL25JM42",0.25,"ETF factorial value","Acumulación",4),
@@ -238,8 +237,8 @@ PRODUCTS = [
 ("factores_valor_momentum","iShares MSCI World Mid-Cap Equal Weight Acc","IWFS.L","IE00BP3QZD73",0.30,"ETF factorial","Acumulación",4),
 ("factores_valor_momentum","Xtrackers MSCI World Value 1C","XDEV.DE","IE00BL25JM42",0.25,"ETF factorial","Acumulación",4),
 ("factores_valor_momentum","Xtrackers MSCI World Momentum 1C","XDEM.DE","IE00BL25JP72",0.25,"ETF factorial","Acumulación",4),
-("mineras_cobre","Global X Copper Miners Acc","COPX.L","IE00BFG3L664",0.65,"ETF sectorial","Acumulación",3),
-("defensa","Amundi Stoxx Europe Defense Acc","DEFS.PA","LU3049411035",0.35,"ETF temático","Acumulación",2),
+("mineras_cobre","Global X Copper Miners Acc","COPX.L","IE0003Z9E2Y3",0.55,"ETF sectorial","Acumulación",3),
+("defensa","Amundi Stoxx Europe Defense Acc","DEFS.PA","LU3038520774",0.35,"ETF temático","Acumulación",2),
 ("mixtos_defensivos","Vanguard LifeStrategy 20% Equity Dist","V20D.DE","IE00BMVB5L14",0.25,"ETF mixto","Reparto",5),
 ("mixtos_defensivos","Vanguard LifeStrategy 40% Equity Dist","V40D.DE","IE00BMVB5N38",0.25,"ETF mixto","Reparto",5),
 ("mixtos_dinamicos","Vanguard LifeStrategy 60% Equity Dist","V60D.DE","IE00BMVB5Q68",0.25,"ETF mixto","Reparto",5),
@@ -263,7 +262,7 @@ PRODUCTS = [
 ("rv_espana","Amundi IBEX 35 Acc","AMES.DE","FR0010655746",0.30,"ETF indexado","Acumulación",4),
 # Ciberseguridad y cripto
 ("ciberseguridad","iShares Digital Security Acc","L0CK.DE","IE00BG0J4C88",0.40,"ETF temático","Acumulación",5),
-("ciberseguridad","Rize Cybersecurity & Data Privacy Acc","CYBR.L","IE00BJXRZ273",0.45,"ETF temático","Acumulación",3),
+("ciberseguridad","Rize Cybersecurity & Data Privacy Acc","CYBR.L","IE00BJXRZJ40",0.45,"ETF temático","Acumulación",3),
 ("cripto_bitcoin","WisdomTree Physical Bitcoin ETP","BTCW.SW","GB00BJYDH287",0.15,"ETP bitcoin","Acumulación",5),
 ("cripto_bitcoin","iShares Bitcoin ETP (BlackRock)","IB1T.DE","XS2940466316",0.15,"ETP bitcoin","Acumulación",5),
 ("cripto_bitcoin","Fidelity Physical Bitcoin ETP","FBTC.SW","XS2434891219",0.25,"ETP bitcoin","Acumulación",5),
@@ -282,7 +281,6 @@ PRODUCTS = [
 ("gestion_activa_espanola","Valentum FI","0P000125T9.F","ES0182769002",1.35,"Fondo activo","Acumulación",3),
 ("gestion_activa_espanola","Numantia Patrimonio Global FI","0P000168OI.F","ES0173311103",1.40,"Fondo activo","Acumulación",3),
 ("gestion_activa_global","Fundsmith Equity Fund T EUR Acc","0P0000WEK5.F","LU0690375182",1.09,"Fondo activo","Acumulación",5),
-("gestion_activa_global","Seilern World Growth EUR U R","0P0000J36P.F","LU0368555768",1.71,"Fondo activo","Acumulación",4),
 ("mixtos_dinamicos","Flossbach von Storch Multiple Opportunities II RT","0P00012NDA.F","LU1038809395",1.62,"Fondo mixto activo","Acumulación",5),
 ("mixtos_defensivos","Cartesio X FI","0P00000TJ8.F","ES0116567035",0.90,"Fondo mixto activo","Acumulación",4),
 ("rf_flexible","DNCA Invest Alpha Bonds A EUR Acc","0P0001CH1D.F","LU1694789451",1.31,"Fondo renta fija activo","Acumulación",5),
@@ -309,7 +307,7 @@ PRODUCTS = [
 ("finanzas_global","Xtrackers MSCI World Financials 1C","XDWF.DE","IE00BM67HL84",0.25,"ETF sectorial","Acumulación",4),
 ("finanzas_eeuu","SPDR S&P US Financials Select Acc","ZPDF.DE","IE00BWBXM500",0.15,"ETF sectorial","Acumulación",4),
 ("finanzas_eeuu","iShares S&P 500 Financials Acc","QDVH.DE","IE00B4JNQZ49",0.15,"ETF sectorial","Acumulación",4),
-("industriales_global","Xtrackers MSCI World Industrials 1C","XDWI.DE","IE00BM67HN09",0.25,"ETF sectorial","Acumulación",3),
+("industriales_global","Xtrackers MSCI World Industrials 1C","XDWI.DE","IE00BM67HV82",0.25,"ETF sectorial","Acumulación",3),
 ("industriales_eeuu","SPDR S&P US Industrials Select Acc","ZPDI.DE","IE00BWBXM724",0.15,"ETF sectorial","Acumulación",3),
 ("consumo_global","Xtrackers MSCI World Consumer Discretionary 1C","XDWC.DE","IE00BM67HP23",0.25,"ETF sectorial","Acumulación",3),
 ("consumo_eeuu","SPDR S&P US Consumer Discretionary Select Acc","ZPDD.DE","IE00BWBXM278",0.15,"ETF sectorial","Acumulación",3),
@@ -318,11 +316,10 @@ PRODUCTS = [
 ("factores_valor_momentum","iShares Edge MSCI USA Momentum Factor Acc","IUMO.L","IE00BD1F4N44",0.20,"ETF factorial","Acumulación",4),
 ("factores_valor_momentum","iShares Edge MSCI USA Value Factor Acc","IUVL.L","IE00BD1F4M37",0.20,"ETF factorial","Acumulación",4),
 ("factores_valor_momentum","iShares Edge MSCI USA Quality Factor Acc","IUQA.L","IE00BD1F4L37",0.20,"ETF factorial","Acumulación",4),
-("ia_robotica","ARK Innovation UCITS ETF Acc","ARKK.L","IE000KTTA9E0",0.75,"ETF temático","Acumulación",3),
+("ia_robotica","ARK Innovation UCITS ETF Acc","ARKK.L","IE000GA3D489",0.75,"ETF temático","Acumulación",3),
 ("rf_credito_usd_cubierta","iShares $ Corp Bond EUR Hedged Acc","LQDE.L","IE00BYT56Y37",0.25,"ETF renta fija","Acumulación",4),
-("mixtos_defensivos","Dunas Valor Prudente FI","0P00000J0R.F","ES0175437039",0.90,"Fondo mixto activo","Acumulación",4),
+("mixtos_defensivos","Dunas Valor Prudente FI Clase I","0P00000J0R.F","ES0175437039",0.40,"Fondo mixto activo","Acumulación",4),
 ("gestion_activa_espanola","Cobas Internacional FI B","0P0001LFVN.F","ES0119199026",1.31,"Fondo activo","Acumulación",4),
-("gestion_activa_espanola","Magallanes Microcaps Europe FI","0P0001572Y.F","ES0159259029",1.84,"Fondo activo","Acumulación",3),
 # Refuerzo de categorías finas y renta fija empresarial/activa
 ("finanzas_global","SPDR MSCI World Financials Acc","WFIN.AS","IE00BYTRR970",0.30,"ETF sectorial","Acumulación",3),
 # Refuerzo 2026-12-14: categorías flojas y renta fija separada por divisa/cobertura.
@@ -399,11 +396,10 @@ CATEGORIES = {
 # 7. Diversificadores
 "oro_fisico":("Materias primas","Oro físico","ETC respaldados por oro físico."),
 "plata_fisica":("Materias primas","Plata física","ETC respaldados por plata física."),
-"cobre_fisico":("Materias primas","Cobre físico","ETC respaldado por cobre."),
+"cobre_fisico":("Materias primas","Cobre (futuros)","Exposición al precio del cobre vía futuros/swap, no cobre físico en custodia. Coste de swap y contango aparte del TER."),
 "mineras_cobre":("Materias primas","Mineras de cobre","Productoras de cobre."),
 "cripto_bitcoin":("Cripto","Bitcoin","ETP respaldados por bitcoin físico. No son fondos UCITS: son títulos de deuda del emisor con respaldo en bitcoin."),
 "cripto_ethereum":("Cripto","Ethereum","ETP respaldados por ether físico."),
-"materias_amplias_petroleo":("Diversificadores","Materias primas amplias","Cestas amplias de materias primas y ETC de crudo."),
 "rv_small_eeuu":("Renta variable por región","Small caps EE. UU.","Empresas pequeñas estadounidenses."),
 "rv_small_emergentes":("Renta variable por región","Small caps emergentes","Empresas pequeñas emergentes."),
 "nasdaq_eeuu":("Sectores y temas","Nasdaq 100 (EE. UU.)","Las 100 grandes no financieras del Nasdaq."),
@@ -440,4 +436,30 @@ CATEGORIES = {
 "agricultura":("Materias primas","Agricultura","Empresas del negocio agrícola mundial: fertilizantes, maquinaria y alimentación."),
 "value_global":("Sectores y temas","Value (empresas baratas)","Empresas cotizando baratas frente a sus beneficios y activos: ETF factoriales value y fondos activos value."),
 "mixtos_defensivos":("Núcleo de cartera","Mixtos defensivos","Poca bolsa (20-40 %) y mucha renta fija: para perfiles conservadores."),
+}
+
+
+# Disponibilidad evidenciada en brókers de Borja (auditoría 2026-12-27).
+# Solo se marca lo evidenciado en fuentes abiertas o confirmado por Borja;
+# el resto queda "Sin confirmar" por defecto en update.py. Que cotice en
+# Xetra o tenga KID en español NO prueba que esté en el catálogo.
+AVAILABILITY = {
+    # Confirmado por Borja en su app / tenencia
+    "IE000KJPDY61": "Ambos",            # WINC: captura Borja (MyInvestor) + justETF Trade Republic
+    "XS2434891219": "MyInvestor",       # Fidelity Physical Bitcoin: comprado por Borja en MyInvestor
+    # justETF ES (plan de ahorro Trade Republic) y/o Rankia, dic-2026
+    "IE00BYZK4669": "Trade Republic",   # iShares Ageing Population
+    "IE00BF0M2Z96": "Trade Republic",   # L&G Battery Value-Chain
+    "IE00BGL86Z12": "Trade Republic",   # iShares Electric Vehicles
+    "IE00BJGWQN72": "Trade Republic",   # WisdomTree Cloud Computing
+    "IE00BFD2H405": "Trade Republic",   # First Trust Cloud Computing
+    "IE00BP3QZB59": "Trade Republic",   # iShares World Value Factor
+    "IE00BM67HT60": "Trade Republic",   # Xtrackers World IT
+    "IE000U9J8HX9": "Trade Republic",   # JEPQ
+    "IE00082MOBL9": "Trade Republic",   # EUSD
+    "IE00B4LHWP62": "Trade Republic",   # iShares Physical Platinum (Rankia)
+    "XS2940466316": "Ambos",            # iShares Bitcoin ETP (MyInvestor listado + Rankia Trade Republic)
+    "IE00BYX5NX33": "Ambos",            # Fidelity MSCI World (MyInvestor oficial + Rankia)
+    "LU0996177134": "MyInvestor",       # Amundi Index MSCI EM (clase AE; ver aviso TER)
+    "LU1279334210": "MyInvestor",       # Pictet Robotics P EUR (Rankia)
 }

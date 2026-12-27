@@ -8,7 +8,7 @@ en un programador local; no llama a ningún modelo de IA.
 """
 import bisect, concurrent.futures, datetime as dt, json, math, os, statistics, sys, time, urllib.request
 from pathlib import Path
-from universe import PRODUCTS, CATEGORIES
+from universe import PRODUCTS, CATEGORIES, AVAILABILITY
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "site" / "data.json"
@@ -40,10 +40,19 @@ def fetch_chart(symbol):
             divs = (result.get("events") or {}).get("dividends") or {}
             last_close = next((x for x in reversed(close or []) if x), None)
             cutoff = ts[-1] - 365*86400 if ts else 0
-            paid = sum(float(v.get("amount", 0)) for v in divs.values()
-                       if int(v.get("date", 0)) >= cutoff)
+            # Yahoo duplica a veces un dividendo en dias consecutivos con el
+            # mismo importe (detectado en JEPG: yield 8,7% frente a ~8,0%).
+            # Se salta el duplicado a <=3 dias con importe identico, el mismo
+            # criterio que ya usaba la cartera cash flow.
+            div_events = []
+            for v in sorted(divs.values(), key=lambda v: int(v.get("date", 0))):
+                d0, amt = int(v.get("date", 0)), float(v.get("amount", 0))
+                if div_events and d0 - div_events[-1][0] <= 3*86400 and abs(amt - div_events[-1][1]) < 1e-9:
+                    continue
+                div_events.append((d0, amt))
+            paid = sum(amt for d0, amt in div_events if d0 >= cutoff)
             div_yield = paid/last_close if paid and last_close else None
-            div_list = sorted([dt.datetime.fromtimestamp(int(v["date"]), dt.timezone.utc).date().isoformat(), float(v.get("amount", 0))] for v in divs.values())
+            div_list = sorted([dt.datetime.fromtimestamp(d0, dt.timezone.utc).date().isoformat(), amt] for d0, amt in div_events)
             close_series = [[dt.datetime.fromtimestamp(t, dt.timezone.utc).date().isoformat(), float(p)] for t, p in zip(ts, close or []) if p]
             return {"symbol": symbol, "currency": meta.get("currency", "EUR"), "dividends": div_list, "close_series": close_series,
                     "exchange": meta.get("fullExchangeName") or meta.get("exchangeName"),
@@ -295,14 +304,14 @@ def score_category(items, cid=""):
         x["strengths"] = [k for k, v in sorted(rel.items(), key=lambda kv: -kv[1]) if v >= 70][:3]
         x["weaknesses"] = [k for k, v in sorted(rel.items(), key=lambda kv: kv[1]) if v <= 35][:2]
     items.sort(key=lambda x: -x["score"])
+    # Solo duplicado exacto de ISIN dentro de la categoria. Antes se
+    # deduplicaba por nombre normalizado y eso ocultaba la clase Acc o Dist
+    # de cada par (VWCE, S&P 500, LifeStrategy): auditoria 2026-12-27.
     seen, deduped = set(), []
     for x in items:
-        key = x["name"].lower()
-        for word in [" acc", " dist", " 1c", " 1d", " accumulating", " distributing"]:
-            key = key.replace(word, "")
-        if key in seen:
+        if x["isin"] in seen:
             continue
-        seen.add(key)
+        seen.add(x["isin"])
         deduped.append(x)
     items = deduped
     for i, x in enumerate(items, 1):
@@ -596,6 +605,7 @@ def _model_year(categories, series_by_ticker, year, today, macro=None, slots=Non
             holdings_now = [{"name": p["name"], "isin": p["isin"], "weight": w,
                              "role": role, "score": p["score"], "rank": p["rank"],
                              "cat": p.get("_cat", cid), "ticker": p["ticker"], "type": p.get("type"),
+                             "availability": p.get("availability", "Sin confirmar"),
                              "ytd": p["metrics"].get("ytd"), "since": pick_since.get(cid)}
                             for cid, w, role, p in picks if w > 0]
         # dias del trimestre
@@ -700,6 +710,7 @@ def cashflow_portfolio(raw_by_symbol, fx, start=dt.date(2025, 1, 1), capital=100
         meta = next((r for r in PRODUCTS if r[2] == ticker), None)
         holdings.append({"name": name, "ticker": ticker, "weight": w, "since": buy_day.isoformat(),
                          "isin": meta[3] if meta else "", "type": meta[5] if meta else "ETF",
+                         "availability": AVAILABILITY.get(meta[3], "Sin confirmar") if meta else "Sin confirmar",
                          "cat": meta[0] if meta else "",
                          "dividends": round(h_div, 2), "dividends_year": round(sum(a for d, a in divs if d.year == dt.date.today().year), 2), "value": round(h_value, 2),
                          "price_return": h_value / (capital * w) - 1})
@@ -736,6 +747,9 @@ def validate_payload(payload, old_total):
     if old_total and total < 0.90 * old_total:
         problems.append(f"productos {total} frente a {old_total} anteriores (<90%)")
     empty = [c["id"] for c in payload["categories"] if not c["candidates"]]
+    sin_productos = [cid for cid in CATEGORIES if not any(p[0] == cid for p in PRODUCTS)]
+    if sin_productos:
+        problems.append(f"categorías definidas sin productos en el universo: {', '.join(sin_productos)}")
     if len(empty) > max(2, 0.05 * len(payload["categories"])):
         problems.append(f"{len(empty)} categorías vacías: {', '.join(empty[:8])}")
     if len(payload["errors"]) > 0.15 * universe:
@@ -809,6 +823,7 @@ def build_payload(previous=None):
             errors[ticker] = "datos descartados por rentabilidad/volatilidad imposible"
             continue
         by_cat[cat].append({"name": name, "ticker": ticker, "isin": isin, "ter": ter,
+                            "availability": AVAILABILITY.get(isin, "Sin confirmar"),
                             "duration": DURATION_BY_TICKER.get(ticker, DURATION_BY_CAT.get(cat)),
                             "type": typ, "distribution": dist, "quality": quality,
                             "currency": raw["currency"], "exchange": raw["exchange"],

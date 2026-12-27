@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1798363934">
+<meta name="build" content="2798364666">
 <script>
 // Comprobación de versión independiente del script principal: si este
 // fallara o el acceso directo reanuda una copia antigua, la página se
@@ -409,6 +409,8 @@ const fmt=v=>v==null?'—':(v>=0?'+':'')+(v*100).toLocaleString('es-ES',{minimum
 const fmtPlain=v=>v==null?'—':(v*100).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
 const cls=v=>v==null?'neu':v>=0?'pos':'neg';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const availLabel=p=>{const a=(p&&p.availability)||'Sin confirmar';return a==='Ambos'?'Trade Republic y MyInvestor':a;};
+const availBadge=p=>{const a=(p&&p.availability)||'Sin confirmar';const ok=a!=='Sin confirmar';return `<span style="display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;${ok?'background:rgba(62,207,154,.20);color:var(--green)':'background:rgba(245,197,66,.14);color:var(--gold)'}">Disponibilidad: ${esc(availLabel(p))}</span>`;};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('radar-'+k))??d}catch(e){return d}},
  set(k,v){try{localStorage.setItem('radar-'+k,JSON.stringify(v))}catch(e){}}};
 /* Tipos de activo y sus categorías: pocas y claras */
@@ -452,11 +454,10 @@ const TYPES=[
  {id:'materias',label:'Materias Primas',cats:[
   ['oro_fisico','Oro Físico'],['plata_fisica','Plata Física'],['platino_fisico','Platino Físico'],['agricultura','Agricultura'],
   ['mineras_oro','Mineras de Oro'],['mineras_plata','Mineras de Plata'],
-  ['cobre_fisico','Cobre Físico'],['mineras_cobre','Mineras de Cobre'],
+  ['cobre_fisico','Cobre (futuros)'],['mineras_cobre','Mineras de Cobre'],
   ['recursos_estrategicos','Uranio y Recursos'],
   ['oro_plata','Oro y Plata Juntos'],['petroleo_brent_wti','Petróleo Brent/WTI'],
   ['gas_natural','Gas Natural'],
-  ['materias_amplias_petroleo','Materias Primas Amplias'],
   ['infraestructura_transicion','Infraestructura y Transición']]},
  {id:'cripto',label:'Cripto',cats:[['cripto_bitcoin','Bitcoin'],['cripto_ethereum','Ethereum']]},
  {id:'favs',label:'★ Favoritos',cats:[]}
@@ -636,7 +637,7 @@ function render(){
  ${rows.map(({c,p})=>{const key=c.id+'|'+p.ticker,m=p.metrics;return `
  <tr class="${p.rank===1&&!query&&type!=='favs'?'first':''}" tabindex="0" onclick="showDetail('${key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDetail('${key}')}">
   <td><div class="fname">${!query&&type!=='favs'&&sort==='ranking'&&p.rank<=3?['🥇','🥈','🥉'][p.rank-1]+' ':p.rank+'º · '}${esc(p.name)}${p.rank_change?`<span class="rc ${p.rank_change>0?'up':'down'}">${p.rank_change>0?'▲':'▼'}${Math.abs(p.rank_change)}</span>`:''}</div>
-   <div class="fsub">${esc(c.title)} · ${p.rank}º de ${c.candidates}${p.provisional?' · nota provisional':''}</div></td>
+   <div class="fsub">${esc(c.title)} · ${p.rank}º de ${c.candidates}${p.provisional?' · nota provisional':''} · ${esc(availLabel(p))}</div></td>
   <td data-col="isin" class="isin">${esc(p.isin)}</td>
   <td data-col="tipo" class="neu">${esc((p.type||'').replace('ETF ','ETF · ').replace('Fondo ','Fondo · '))}<div class="fsub">${esc(p.distribution)}</div></td>
   <td data-col="ytd" data-label="YTD" class="${cls(m.ytd)}">${fmt(m.ytd)}</td>
@@ -1217,6 +1218,9 @@ function showDetail(key){
  <h2>${esc(p.name)}</h2>
  <p style="color:var(--faint);font-size:13px;margin:0">${esc(p.type)} · ${esc(p.distribution)} · <button class="copyisin" onclick="copyIsin('${p.isin}',this)" title="Copiar ISIN">${esc(p.isin)} ⧉</button> · ${esc(p.ticker)}${p.exchange?' · '+esc(p.exchange):''}${p.currency?' · '+esc(p.currency):''} · dato ${m.last_date}</p>
  <p style="color:var(--muted);font-size:13px;margin:6px 0 0">${p.type.startsWith('Fondo')?'Fondo de inversión: traspasable sin tributar en España. Se contrata en plataformas de fondos (p. ej. MyInvestor, Renta 4); mínimo según plataforma y clase.':'ETF/ETC cotizado: NO permite traspaso sin tributar en España. Se compra en un bróker desde 1 participación.'}</p>
+ <p style="margin:8px 0 0">${availBadge(p)}</p>
+ <details style="margin:6px 0 0"><summary style="color:var(--muted);font-size:13px;cursor:pointer">Qué significa la disponibilidad</summary>
+ <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:6px 0 0">Solo se marca Trade Republic o MyInvestor cuando hay evidencia de que ese ISIN consta en ese bróker. «Sin confirmar» no significa que no esté: significa que no consta en fuentes abiertas, porque ninguno publica su catálogo completo fuera de la app. Antes de contar con un producto, busca su ISIN en tu app y comprueba que aparece con botón de compra.</p></details>
  <div class="kpis">
   <div class="kpi"><span>Posición en su categoría</span><b>nº ${p.rank} de ${c.candidates}</b></div>
   <div class="kpi"><span>Ranking</span><b>${p.score.toLocaleString('es-ES')} /100</b></div>
