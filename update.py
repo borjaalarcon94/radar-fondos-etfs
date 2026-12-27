@@ -652,10 +652,15 @@ def _model_year(categories, series_by_ticker, year, today, macro=None, slots=Non
 
 
 # --- Cartera cash flow: reparto mensual simulado con 10.000 EUR ---
+# Composicion aprobada por Borja el 2026-12-27 tras simulaciones de pesos:
+# JEPQ 25 / WINC 30 / GLDI 20 / EUSD 25. WINC sustituye a JGPI/JEPG
+# (mas sueldo mundial con opciones, menos estabilizador: vigilar erosion
+# del precio en la revision mensual). GLDI minimo 20%: oro, unico
+# diversificador que no es renta variable (criterio de Borja).
 CASHFLOW_SLOTS = [
     ("JEPQ.L", "JPM Nasdaq Equity Premium Income UCITS (JEPQ)", 0.25),
-    ("JEPG.L", "JPM Global Equity Premium Income UCITS (JGPI/JEPG)", 0.25),
-    ("YGLD.DE", "IncomeShares Gold+ Yield ETP (GLDI)", 0.25),
+    ("WINC.AS", "iShares World Equity High Income Active UCITS (WINC)", 0.30),
+    ("YGLD.DE", "IncomeShares Gold+ Yield ETP (GLDI)", 0.20),
     ("EVSD.DE", "Global X European SuperDividend UCITS (EUSD)", 0.25),
 ]
 
@@ -678,15 +683,24 @@ def cashflow_portfolio(raw_by_symbol, fx, start=dt.date(2025, 1, 1), capital=100
         buy_day = next((d for d, _ in closes if d >= start), None)
         if not buy_day: continue
         shares = capital * w / eur[buy_day]
-        divs = [(dt.date.fromisoformat(d), _eur_amount(raw, fx, dt.date.fromisoformat(d), a) * shares)
-                for d, a in raw.get("dividends", []) if dt.date.fromisoformat(d) >= buy_day]
+        divs = []
+        for d, a in raw.get("dividends", []):
+            day = dt.date.fromisoformat(d)
+            if day < buy_day: continue
+            amt = _eur_amount(raw, fx, day, a) * shares
+            if divs and abs((day - divs[-1][0]).days) <= 3 and abs(amt - divs[-1][1]) < 1e-6:
+                continue  # duplicado de dividendo en dias consecutivos (Yahoo)
+            divs.append((day, amt))
         for d, amt in divs:
             monthly.setdefault(d.strftime("%Y-%m"), 0.0)
             monthly[d.strftime("%Y-%m")] += amt
         h_div = sum(a for _, a in divs)
         last_day = closes[-1][0]; h_value = shares * eur[last_day]
         total_div += h_div; end_value += h_value
+        meta = next((r for r in PRODUCTS if r[2] == ticker), None)
         holdings.append({"name": name, "ticker": ticker, "weight": w, "since": buy_day.isoformat(),
+                         "isin": meta[3] if meta else "", "type": meta[5] if meta else "ETF",
+                         "cat": meta[0] if meta else "",
                          "dividends": round(h_div, 2), "dividends_year": round(sum(a for d, a in divs if d.year == dt.date.today().year), 2), "value": round(h_value, 2),
                          "price_return": h_value / (capital * w) - 1})
     months = []
