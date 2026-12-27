@@ -54,7 +54,7 @@ PRODUCTS = [
 ("rv_emergentes","SPDR MSCI Emerging Markets Acc","SPYM.DE","IE00B469F816",0.42,"ETF indexado","Acumulación",3),
 ("rv_emergentes","UBS Core MSCI EM Dist","EMMUSA.SW","LU0480132876",0.23,"ETF indexado","Reparto",3),
 ("rv_emergentes","iShares MSCI EM Dist","IEMM.AS","IE00B0M63177",0.18,"ETF indexado","Reparto",5),
-("rv_emergentes","Amundi Index MSCI Emerging Markets","0P00012TNM.F","LU0996177134",0.20,"Fondo indexado","Acumulación",4),
+("rv_emergentes","Amundi Index MSCI Emerging Markets IE-C","0P00012TNM.F","LU0996175948",0.20,"Fondo indexado","Acumulación",4),
 # Small caps
 ("rv_small_global","iShares MSCI World Small Cap Acc","IUSN.DE","IE00BF4RFH31",0.35,"ETF indexado","Acumulación",5),
 ("rv_small_global","SPDR MSCI World Small Cap Acc","ZPRS.DE","IE00BCBJNT11",0.45,"ETF indexado","Acumulación",4),
@@ -460,6 +460,6 @@ AVAILABILITY = {
     "IE00B4LHWP62": "Trade Republic",   # iShares Physical Platinum (Rankia)
     "XS2940466316": "Ambos",            # iShares Bitcoin ETP (MyInvestor listado + Rankia Trade Republic)
     "IE00BYX5NX33": "Ambos",            # Fidelity MSCI World (MyInvestor oficial + Rankia)
-    "LU0996177134": "MyInvestor",       # Amundi Index MSCI EM (clase AE; ver aviso TER)
+    "LU0996175948": "MyInvestor",       # Amundi Index MSCI EM clase IE-C 0,20% (MyInvestor sin mínimo, verificado 2026-12-27; AE LU0996177134 es 0,45%)
     "LU1279334210": "MyInvestor",       # Pictet Robotics P EUR (Rankia)
 }
