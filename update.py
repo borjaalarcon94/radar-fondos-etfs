@@ -750,6 +750,7 @@ def cashflow_portfolio(raw_by_symbol, fx, start=dt.date(2025, 1, 1), capital=100
                       "capital_end": round(cap_end, 2),
                       "capital_change": round(cap_end - cap_start, 2),
                       "capital_return": cap_end / cap_start - 1 if cap_start else 0,
+                      "dividend_return": net_y / cap_start if cap_start else 0,
                       "total_return": (cap_end + net_y) / cap_start - 1 if cap_start else 0})
         cap_start = cap_end
     return {"capital": capital, "since": start.isoformat(), "holdings": holdings,
