@@ -230,7 +230,7 @@ def score_category(items, cid=""):
                 return "inmobiliario"
             if cid.startswith("cripto"):
                 return "cripto"
-            if any(k in cid for k in ("oro", "plata", "platino", "cobre", "gas", "mineras", "materias", "recursos")):
+            if any(k in cid for k in ("oro", "plata", "platino", "cobre", "gas", "mineras", "materias", "recursos", "petroleo", "agricultura")):
                 return "materias"
             return "renta_variable"
         WEIGHTS = {
@@ -287,10 +287,10 @@ def score_category(items, cid=""):
         parts = {labels[k]: vals[k] * wt for k, wt in w.items()}
         total = sum(parts.values())
         provisional = m["history_years"] < 5
-        if m["history_years"] < 3:
-            total = min(total, 55)
-        elif provisional:
-            total = min(total, 68)
+        cap = 55 if m["history_years"] < 3 else 68 if provisional else None
+        if cap is not None and total > cap:
+            parts = {k: v * cap / total for k, v in parts.items()}
+            total = cap
         x["score"] = round(total, 1)
         x["provisional"] = provisional
         x["components"] = {k: round(v, 1) for k, v in parts.items()}
@@ -658,7 +658,7 @@ def _model_year(categories, series_by_ticker, year, today, macro=None, slots=Non
             "benchmark_return_ytd": bench_value/100 - 1, "benchmark_vol": bvol,
             "benchmark_maxdd": bmaxdd, "curve": curve_w, "benchmark_curve": bench_w,
             "rotations": rotations, "contributions": sorted(contributions.values(), key=lambda x: -x["points"]),
-            "regime": regime, "signals": signals, "rule": "Revisión trimestral (1 ene, 1 abr, 1 jul, 1 oct): en cada hueco se queda el fondo de acumulación con mejor rentabilidad a 3 años ajustada por volatilidad, pero el actual solo sale si otro lo supera con claridad, porque vender ETFs tributa en España (sin traspaso gratuito como los fondos). Se rebalancea a los pesos objetivo. Sin ETFs de reparto: eso va en la cartera cash flow. Adaptación macro: si se activa alguna señal de riesgo (índice mundial bajo su media de 200 días, VIX por encima de 25, tipos de EE. UU. subiendo fuerte o dólar fortaleciéndose), la cartera se pone defensiva (núcleo 35 %, emergentes 5 %, value 15 %, oro 25 %, tecnología 10 %, bitcoin 10 %; tecnología siempre presente, también en defensivo); sin señales, ofensiva (núcleo 45 %, emergentes 5 %, value 15 %, oro 10 %, tecnología 15 %, bitcoin 10 %). Objetivo: superar al índice mundial controlando volatilidad y caída máxima."}
+            "regime": regime, "signals": signals, "rule": ("Pesos fijos: bolsa mundial desarrollada 60 %, emergentes 10 %, oro 20 % y bitcoin 10 %. Aportar en estos porcentajes y rebalancear una vez al año. Sin régimen macro ni rotaciones. Simulación, no recomendación." if fixed else "Revisión trimestral (1 ene, 1 abr, 1 jul, 1 oct): en cada hueco se queda el fondo de acumulación con mejor rentabilidad a 3 años ajustada por volatilidad, pero el actual solo sale si otro lo supera con claridad, porque vender ETFs tributa en España (sin traspaso gratuito como los fondos). Se rebalancea a los pesos objetivo. Sin ETFs de reparto: eso va en la cartera cash flow. Adaptación macro: si se activa alguna señal de riesgo (índice mundial bajo su media de 200 días, VIX por encima de 25, tipos de EE. UU. subiendo fuerte o dólar fortaleciéndose), la cartera se pone defensiva (núcleo 35 %, emergentes 5 %, value 15 %, oro 25 %, tecnología 10 %, bitcoin 10 %; tecnología siempre presente, también en defensivo); sin señales, ofensiva (núcleo 45 %, emergentes 5 %, value 15 %, oro 10 %, tecnología 15 %, bitcoin 10 %). Objetivo: superar al índice mundial controlando volatilidad y caída máxima.")}
 
 
 # --- Cartera cash flow: reparto mensual simulado con 10.000 EUR ---
@@ -805,6 +805,36 @@ def validate_payload(payload, old_total):
     for isin, names in names_by_isin.items():
         if len(names) > 1:
             problems.append(f"ISIN {isin} con nombres distintos: {sorted(names)}")
+        # Digito de control ISIN (Luhn sobre letras convertidas).
+        digits = "".join(str(int(ch, 36)) for ch in isin)
+        total_luhn = 0
+        for i, ch in enumerate(reversed(digits)):
+            d = int(ch)
+            if i % 2 == 1:
+                d *= 2
+                if d > 9:
+                    d -= 9
+            total_luhn += d
+        if len(isin) != 12 or total_luhn % 10:
+            problems.append(f"ISIN con digito de control invalido: {isin}")
+    for key in ("simple_portfolio", "cashflow_portfolio"):
+        pf = payload.get(key) or {}
+        ws = sum(h.get("weight", 0) for h in pf.get("holdings", []))
+        if pf and abs(ws - 1) > 0.001:
+            problems.append(f"pesos {key} suman {ws:.3f}, no 1")
+    cf = payload.get("cashflow_portfolio") or {}
+    if cf and not cf.get("years"):
+        problems.append("cashflow sin tabla anual reparto/capital")
+    for y in cf.get("years", []):
+        if abs((y.get("dividend_return") or 0) + (y.get("capital_return") or 0)
+               - (y.get("total_return") or 0)) > 0.001:
+            problems.append(f"cashflow {y.get('year')}: reparto+capital no suma total")
+    for c in payload["categories"]:
+        for p in c["products"]:
+            if not 0 <= (p.get("score") or -1) <= 100:
+                problems.append(f"nota fuera de rango: {p['name']}")
+            if p.get("distribution") != "Reparto" and p["metrics"].get("div_yield") is not None:
+                problems.append(f"yield en producto de acumulacion: {p['name']}")
     return problems
 
 def build_payload(previous=None):
@@ -843,7 +873,7 @@ def build_payload(previous=None):
         try:
             series = to_eur(raw, fx)
             series_by_ticker[ticker] = clean_series(series)
-            m = metrics(series); m["div_yield"] = raw.get("div_yield")
+            m = metrics(series); m["div_yield"] = raw.get("div_yield") if dist == "Reparto" else None
         except Exception as e:
             errors[ticker] = str(e)
             continue
@@ -878,7 +908,7 @@ def build_payload(previous=None):
         "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "methodology": {
             "score": "Fórmula por familia de activo (auditoría 2026-12-14): percentiles dentro de cada categoría; comisiones con más peso en indexados/materias/cripto, constancia y caída en gestión activa y mixtos, no perder en monetarios, reparto 36 en dividendos. Sin momento reciente.",
-            "warning": "Radar informativo con un universo curado. No es una recomendación de inversión. Verifica disponibilidad, KID y comisiones en MyInvestor antes de contratar.",
+            "warning": "Radar informativo con un universo curado. No es una recomendación de inversión. Verifica disponibilidad, KID y comisiones en Trade Republic o MyInvestor antes de contratar.",
             "source": "Precios diarios públicos de Yahoo Finance convertidos a euros; comisiones revisadas manualmente en fichas públicas."
         },
         "errors": errors,
