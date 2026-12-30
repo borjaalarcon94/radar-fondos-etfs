@@ -360,8 +360,36 @@ def _price_at(series, day):
         v = p
     return v
 
+# Correccion de la revision del 2026-12-30, efectiva desde la revision
+# trimestral del 2027-01-01 para no reescribir la simulacion historica ya
+# publicada ni mover las cifras sobre las que Borja esta decidiendo:
+# 1) la histeresis fiscal reconoce cualquier fondo traspasable
+#    ("Fondo indexado" / "Fondo activo"), no solo el tipo exacto "Fondo";
+# 2) ningun producto nuevo entra en la cartera modelo o la simple sin
+#    disponibilidad evidenciada en Trade Republic o MyInvestor. El actual
+#    puede quedarse aunque este sin confirmar (hoy, Xetra-Gold), y si un
+#    hueco no tiene ningun producto evidenciado se mantiene el criterio
+#    anterior en ese hueco, marcado "Sin confirmar" en la app.
+# El patrimonio minimo no se puede aplicar como puerta dura todavia: el
+# universo no guarda el patrimonio de forma sistematica. Queda para la
+# revision mensual, sin inventar el dato.
+ROTATION_FIX_FROM = dt.date(2027, 1, 1)
+
+def _evidenced(x):
+    return x.get("availability") not in (None, "", "Sin confirmar")
+
 def _pick_at(items, series_by_ticker, day, incumbent=None):
     """Mejor del hueco en esa fecha: rentabilidad 3 años menos volatilidad."""
+    if day >= ROTATION_FIX_FROM:
+        evidenced = [x for x in items if _evidenced(x)]
+        if incumbent:
+            eligible = [x for x in items
+                        if x["name"] == incumbent or _evidenced(x)]
+        elif evidenced:
+            eligible = evidenced
+        else:
+            eligible = items
+        items = eligible or items
     # Preferencia expresa Borja bitcoin: iShares (BlackRock) por confianza
     # y liquidez, desde que existe (2025). Antes, el mejor disponible.
     for x in items:
@@ -400,11 +428,22 @@ def _pick_at(items, series_by_ticker, day, incumbent=None):
             score += 0.01
         if incumbent and x["name"] == incumbent:
             # Fondos: traspaso sin tributar, margen pequeno. ETFs/ETCs: margen
-            # amplio, porque vender tributa.
-            score += 0.01 if x.get("type") == "Fondo" else 0.04
+            # amplio, porque vender tributa. Antes de 2027 se conserva la
+            # regla historica tal como se publico.
+            if day >= ROTATION_FIX_FROM:
+                is_fund = (x.get("type") or "").startswith("Fondo")
+            else:
+                is_fund = x.get("type") == "Fondo"
+            score += 0.01 if is_fund else 0.04
         if best_score is None or score > best_score:
             best, best_score = x, score
-    return best or (items[0] if items else None)
+    if best:
+        return best
+    if incumbent:
+        current = next((x for x in items if x["name"] == incumbent), None)
+        if current:
+            return current
+    return items[0] if items else None
 
 def _pick_momentum(items, series_by_ticker, day):
     """Tematica con viento de cola: momentum 6 meses menos volatilidad."""
