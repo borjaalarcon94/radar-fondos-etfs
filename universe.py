@@ -18,11 +18,13 @@ PRODUCTS = [
 ("nucleo_global_total","Vanguard FTSE All-World Acc","VWCE.DE","IE00BK5BQT80",0.14,"ETF indexado","Acumulación",5),
 ("nucleo_global_total","iShares MSCI ACWI Acc","ISAC.L","IE00B6R52259",0.20,"ETF indexado","Acumulación",5),
 ("nucleo_global_total","Invesco FTSE All-World Acc","FWIA.DE","IE000716YHJ7",0.15,"ETF indexado","Acumulación",3),
-("nucleo_global_total","Amundi MSCI ACWI Acc","ACWI.PA","LU1829220216",0.45,"ETF indexado","Acumulación",3),
-("nucleo_global_total","UBS MSCI ACWI Acc","ACWIA.SW","IE00BYM11H29",0.21,"ETF indexado","Acumulación",3),
-("nucleo_global_total","Xtrackers MSCI ACWI 1C","XMAW.DE","IE00BGHQ0G80",0.25,"ETF indexado","Acumulación",4),
+("nucleo_global_total","Amundi MSCI ACWI Swap Acc","ACWI.PA","LU1829220216",0.45,"ETF indexado","Acumulación",3),
+("nucleo_global_total","UBS MSCI ACWI SF Acc (sintético)","ACWIA.SW","IE00BYM11H29",0.21,"ETF indexado","Acumulación",3),
+("nucleo_global_total","Xtrackers MSCI AC World Screened 1C","XMAW.DE","IE00BGHQ0G80",0.25,"ETF indexado","Acumulación",4),
 ("nucleo_global_total","SPDR MSCI ACWI IMI Acc","SPYI.DE","IE00B3YLTY66",0.17,"ETF indexado","Acumulación",4),
 ("nucleo_global_total","Vanguard FTSE All-World Dist","VWRL.AS","IE00B3RBWM25",0.14,"ETF indexado","Reparto",5),
+("nucleo_global_total","L&G MSCI ACWI IMI Index I EUR Acc (fondo)","0P0001TKQY.F","IE0003PI5332",0.16,"Fondo indexado","Acumulación",5),
+("nucleo_global_total","Scalable MSCI AC World Xtrackers 1C","SCWX.DE","LU2903252349",0.15,"ETF indexado","Acumulación",4),
 # EEUU
 ("rv_eeuu","Invesco S&P 500 Acc","SPXS.L","IE00B3YCGJ38",0.05,"ETF indexado","Acumulación",5),
 ("rv_eeuu","Vanguard S&P 500 Acc","VUAA.DE","IE00BFMXXD54",0.07,"ETF indexado","Acumulación",5),
@@ -342,7 +344,7 @@ PRODUCTS = [
 CATEGORIES = {
 # 1. Núcleo de cartera: la base sobre la que construir
 "nucleo_global_desarrollado":("Núcleo de cartera","Global desarrollado","Países desarrollados de todo el mundo, sin emergentes. La base clásica de una cartera."),
-"nucleo_global_total":("Núcleo de cartera","Global total con emergentes","Desarrollados y emergentes en un solo producto: casi todo el mercado mundial."),
+"nucleo_global_total":("Núcleo de cartera","Global total con emergentes","Desarrollados y emergentes en un solo producto (MSCI ACWI, FTSE All-World y variantes IMI/All-Cap con empresas pequeñas): casi todo el mercado mundial, en fondo indexado traspasable o en ETF."),
 "mixtos_dinamicos":("Núcleo de cartera","Carteras mixtas todo en uno","Acciones y bonos ya combinados (20 %, 40 %, 60 % u 80 % en bolsa). Para quien quiere una sola posición."),
 # 2. Renta variable por región
 "rv_eeuu":("Renta variable por región","EE. UU.","S&P 500 y mercado estadounidense amplio."),
@@ -454,4 +456,7 @@ AVAILABILITY = {
     "IE00BYX5NX33": "Ambos",            # Fidelity MSCI World (MyInvestor oficial + Rankia)
     "LU0996175948": "MyInvestor",       # Amundi Index MSCI EM clase IE-C 0,20% (MyInvestor sin mínimo, verificado 2026-12-27; AE LU0996177134 es 0,45%)
     "LU1279334210": "MyInvestor",       # Pictet Robotics P EUR (Rankia)
+    "IE0003PI5332": "MyInvestor",       # L&G MSCI ACWI IMI clase I (guía MyInvestor dic-2026)
+    "IE00BK5BQT80": "Trade Republic",   # Vanguard FTSE All-World Acc VWCE (Rankia: entre los más comprados en TR España 2026)
+    "IE00B6R52259": "Trade Republic",   # iShares MSCI ACWI Acc (justETF ES: plan de inversión Trade Republic)
 }
