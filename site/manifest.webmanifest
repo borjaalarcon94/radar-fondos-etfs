@@ -3,13 +3,25 @@
  "short_name": "Radar ETFs",
  "start_url": ".",
  "display": "standalone",
- "background_color": "#070b24",
- "theme_color": "#3e4854",
+ "background_color": "#141a23",
+ "theme_color": "#141a23",
  "icons": [
   {
    "src": "icon.svg",
    "sizes": "any",
    "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png",
    "purpose": "any"
   }
  ]
