@@ -491,11 +491,17 @@ SIMPLE_SLOTS = [
 ]
 def model_portfolio(categories, series_by_ticker, macro=None, slots=None, fixed=False):
     today = max(d for s in series_by_ticker.values() for d, _ in s[-1:])
-    current = _model_year(categories, series_by_ticker, today.year, today, macro, slots, fixed)
+    # Revision 2027-01-01: el titular de cada hueco al cerrar el ano
+    # anterior es el actual en la revision de enero (histeresis fiscal y
+    # registro de rotacion). Solo desde 2027, para no reescribir el
+    # historial ya publicado.
     history = []
+    initial = None
     for y in range(today.year - 4, today.year):
         try:
-            past = _model_year(categories, series_by_ticker, y, dt.date(y, 12, 31), macro, slots, fixed)
+            past = _model_year(categories, series_by_ticker, y, dt.date(y, 12, 31), macro, slots, fixed,
+                               initial if y >= 2027 else None)
+            initial = past.pop("_final_picks", None)
             history.append({"year": y, "return": past["return_ytd"],
                             "benchmark_return": past["benchmark_return_ytd"],
                             "vol": past["vol"], "benchmark_vol": past["benchmark_vol"], "maxdd": past["maxdd"], "benchmark_maxdd": past["benchmark_maxdd"], "contributions": past["contributions"], "_curve": past["curve"], "_bench_curve": past["benchmark_curve"]})
@@ -511,6 +517,9 @@ def model_portfolio(categories, series_by_ticker, macro=None, slots=None, fixed=
                 out.append((d, base*v/100))
             if cur: base=base*cur[-1][1]/100
         return out
+    current = _model_year(categories, series_by_ticker, today.year, today, macro, slots, fixed,
+                          initial if today.year >= 2027 else None)
+    current.pop("_final_picks", None)
     all_curves=[h.pop("_curve") for h in history]+[current["curve"]]
     all_bench=[h.pop("_bench_curve") for h in history]+[current["benchmark_curve"]]
     def metrics_of(series):
@@ -545,7 +554,7 @@ def model_portfolio(categories, series_by_ticker, macro=None, slots=None, fixed=
     current["history"]=history
     return current
 
-def _model_year(categories, series_by_ticker, year, today, macro=None, slots=None, fixed=False):
+def _model_year(categories, series_by_ticker, year, today, macro=None, slots=None, fixed=False, initial_picks=None):
     slots = slots or MODEL_SLOTS
     by_id = {c["id"]: c for c in categories}
     year_start = dt.date(year, 1, 1)
@@ -557,8 +566,8 @@ def _model_year(categories, series_by_ticker, year, today, macro=None, slots=Non
     curve, bench_curve = [], []
     bench_items = by_id.get("nucleo_global_desarrollado", {}).get("products", [])
     bench = next((x for x in bench_items if x["isin"] == "IE00BYX5NX33"), bench_items[0] if bench_items else None)  # Fidelity MSCI World en euros, referencia pedida por Borja
-    prev_pick = {}
-    pick_since = {}
+    prev_pick = dict(initial_picks or {})
+    pick_since = {cid: f"{year}-01-01" for cid in prev_pick}
     for qi, qstart in enumerate(quarters):
         qend = quarters[qi+1] if qi+1 < len(quarters) else today + dt.timedelta(days=1)
         # Regimen macro mensual (backtest 2019-2026: revision mensual con
@@ -691,7 +700,7 @@ def _model_year(categories, series_by_ticker, year, today, macro=None, slots=Non
     # curva semanal para no engordar el fichero
     curve_w = curve[::5] + ([curve[-1]] if curve and curve[-1] not in curve[::5] else [])
     bench_w = bench_curve[::5] + ([bench_curve[-1]] if bench_curve and bench_curve[-1] not in bench_curve[::5] else [])
-    return {"since": year_start.isoformat(), "holdings": holdings_now,
+    return {"since": year_start.isoformat(), "holdings": holdings_now, "_final_picks": dict(prev_pick),
             "return_ytd": value/100 - 1, "vol": vol, "maxdd": maxdd,
             "benchmark_name": bench["name"] if bench else None,
             "benchmark_return_ytd": bench_value/100 - 1, "benchmark_vol": bvol,
@@ -763,7 +772,10 @@ def cashflow_portfolio(raw_by_symbol, fx, start=dt.date(2025, 1, 1), capital=100
         months.append({"month": key, "dividends": round(monthly.get(key, 0.0), 2)})
         m += 1
         if m > 12: m = 1; y += 1
-    last12 = sum(x["dividends"] for x in months[-12:])
+    # Ultimos 12 meses completos: el mes en curso (aun sin repartos el
+    # dia 1) no debe bajar el sueldo medio ni la calculadora.
+    completed = months[:-1] if months and months[-1]["month"] == today.strftime("%Y-%m") else months
+    last12 = sum(x["dividends"] for x in completed[-12:])
     # Tabla anual: reparto neto, variacion del capital y rentabilidad total
     # del ano (capital final + reparto neto del ano, sobre capital inicial
     # del ano; repartos en efectivo sin reinvertir). Antes de que un ETF
